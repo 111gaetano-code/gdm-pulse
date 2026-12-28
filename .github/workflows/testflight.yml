@@ -10,7 +10,7 @@ concurrency:
   group: testflight
 jobs:
   enviar:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -25,9 +25,9 @@ jobs:
           for n in TIME ASC_KEY_ID ASC_ISSUER_ID P8; do [ -n "${!n}" ] || { echo "::error::Falta guardar uma chave no GitHub (Settings > Secrets and variables > Actions): $n"; exit 1; }; done
           umask 077; printf '%s\n' "$P8" > "$RUNNER_TEMP/chave.p8"
           ASC_KEY_FILE="$RUNNER_TEMP/chave.p8" node ios/apple.mjs
+      - run: ios/pega-xcodegen.sh
       - name: Testar e montar
         run: |
-          brew install xcodegen
           ios/monta.sh
           node ios/testa-motor.mjs
           node ios/testa-apple.mjs

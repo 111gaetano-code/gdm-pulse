@@ -1,0 +1,6 @@
+#!/bin/bash
+# Baixa o XcodeGen oficial, versão fixa e conferida, sem depender do Homebrew.
+set -e; cd "${RUNNER_TEMP:-/tmp}"
+curl -fsSL --retry 3 -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/latest/xcodegen.zip
+echo "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5  xcodegen.zip" | shasum -a 256 -c -
+unzip -qo xcodegen.zip; echo "$PWD/xcodegen/bin" >> "$GITHUB_PATH"
