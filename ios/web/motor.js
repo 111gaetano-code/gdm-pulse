@@ -85,6 +85,7 @@ const ops = {
   sesFim: () => { const s = ses; if (!s) return null; ses = null; s.t1 = Math.round(Date.now() / 1000); put('sessions', s.t0, s); put('kv', 'sesfalta', (get('kv', 'sesfalta') || []).concat(s.t0)); H.save('kv', 'sesviva', ''); ajustaVivo(); root.setTimeout(() => sync(true), 1500); return s; } };
 M.call = async (id, op, args) => { try { const r = await ops[op](...JSON.parse(args)); H.reply(id, JSON.stringify(r === undefined ? null : r), null); } catch (e) { log(op + ': ' + msg(e)); H.reply(id, null, msg(e)); } };
 leCfg(); pul = { ...pul, ...(get('kv', 'pul') || {}), chg: null, worn: null }; { const s = get('kv', 'sesviva'); if (s && Date.now() / 1000 - s.t0 < 43200) ses = s; }
+if (get('kv', 'calc') !== 5) { for (const h of keys('hours')) { const d = iso(new Date(h * 3.6e6)); tocados.add(d); tocados.add(shift(d, 1)); } if (tocados.size) put('kv', 'tocados', [...tocados]); put('kv', 'calc', 5); }
 if (tocados.size) root.setTimeout(() => calcula().catch(e => log('cálculo: ' + msg(e))), 1000); log('motor ligado');
 M.ops = ops; return M; };
 })(typeof window !== 'undefined' ? window : globalThis);

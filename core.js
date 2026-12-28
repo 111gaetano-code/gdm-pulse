@@ -118,11 +118,16 @@ function findSleep(mins, fix) { // fix: horário corrigido à mão, em segundos
   const w = mins.filter(e => e.hr); if (w.length < (fix ? 20 : 90)) return null;
   const lim = quant(w.map(e => e.hr), .1) * 1.25, quiet = (i) => { let s = 0, h = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(w.length - 1, i + 2); k++) { s += w[k].mot; h += w[k].hr; n++; } return { mot: s / n, hr: h / n }; };
   const a = w.map((e, i) => { const q = quiet(i); return (q.mot < .045 && q.hr < lim) || (e.slp && q.mot < .09); });
-  if (fix) { const f = w.map((e, i) => ({ t: e.t, on: a[i], hr: e.hr })).filter(e => e.t >= fix[0] && e.t < fix[1]); return f.length < 20 ? null : { start: fix[0], end: fix[1], asleep: f.filter(e => e.on).length, flags: f }; }
+  const base = median(w.filter((_, i) => a[i]).map(e => e.mot)) || 0, mexe = Math.max(.05, base * 6); // despertar curto: o minuto teve movimento forte, ou o batimento saltou com algum movimento
+  const local = i => median(w.slice(Math.max(0, i - 10), i + 11).map(e => e.hr)), solto = w.map((e, i) => a[i] && !(e.mot >= mexe * 1.6 || (e.mot >= mexe * .5 && e.hr >= local(i) + 10)));
+  if (fix) { const f = w.map((e, i) => ({ t: e.t, on: solto[i], hr: e.hr })).filter(e => e.t >= fix[0] && e.t < fix[1]); return f.length < 20 ? null : { start: fix[0], end: fix[1], asleep: f.filter(e => e.on).length, flags: f }; }
   let best = null, cur = null; const close = () => { if (cur && (!best || cur.asleep > best.asleep)) best = cur; };
   w.forEach((e, i) => { if (!a[i]) return; if (cur && e.t - cur.end <= 30 * 60) { cur.end = e.t + 60; cur.asleep++; } else { close(); cur = { start: e.t, end: e.t + 60, asleep: 1 }; } }); close();
   if (!best || best.asleep < 90) return null;
-  best.flags = w.map((e, i) => ({ t: e.t, on: a[i], hr: e.hr })).filter(e => e.t >= best.start && e.t < best.end); return best;
+  // a própria pulseira marca o sono: ela decide o minuto de pegar no sono e de acordar, se discordar pouco
+  { const d = w.filter(e => e.t >= best.start && e.t < best.end), z = d.filter(e => e.slp), n = best.start; best.lat = 0; if (z.length >= d.length * .5) { if (z[0].t - best.start <= 45 * 60) best.start = z[0].t; if (best.end - z.at(-1).t - 60 <= 45 * 60) best.end = z.at(-1).t + 60; best.lat = Math.min(30, Math.round((best.start - n) / 60)); best.antes = n; } }
+  best.flags = w.map((e, i) => ({ t: e.t, on: solto[i], hr: e.hr })).filter(e => e.t >= best.start && e.t < best.end); best.asleep = best.flags.filter(e => e.on).length;
+  let k = w.findIndex(e => e.t >= (best.antes ?? best.start)), t = best.antes ?? best.start; while (--k >= 0 && t - w[k].t <= 120 && best.lat < 30 && quiet(k).mot < .03 && w[k].hr < lim * 1.35) { t = w[k].t; best.lat++; } return best; // deitado e parado antes de dormir
 }
 // Fases estimadas: quem decide é o balanço do batimento em volta do próprio ritmo da noite, mais a hora da noite. Não foi validado com exame.
 function stages(flags, recs) {
@@ -174,8 +179,8 @@ function coach(days, cfg, today) { // sono da semana, regularidade e hora de dei
   const w = days.filter(d => d.date >= lim && d.date <= today && d.asleep != null), need = cfg.need || 480; if (w.length < 3) return null;
   const debt = Math.max(0, w.reduce((s, d) => s + need - d.asleep, 0)), t = w.filter(d => d.start), mod = x => { const d = new Date(x * 1000); return d.getHours() * 60 + d.getMinutes(); };
   const near = a => { const c = Math.atan2(mean(a.map(x => Math.sin(x / 720 * Math.PI))), mean(a.map(x => Math.cos(x / 720 * Math.PI)))) * 720 / Math.PI; return { mid: (c + 1440) % 1440, sd: Math.sqrt(mean(a.map(x => { const d = ((x - c + 2160) % 1440 + 1440) % 1440 - 720; return d * d; }))) }; };
-  const wake = cfg.wake ?? (t.length >= 3 ? near(t.map(d => mod(d.end))).mid : null), extra = Math.min(60, debt / 7), awake = t.length ? mean(t.map(d => d.awake)) : 15;
-  return { n: w.length, debt: Math.round(debt), want: Math.round(need + extra), wake, bed: wake == null ? null : Math.round((wake - need - extra - awake + 2880) % 1440), sd: t.length >= 3 ? Math.round(near(t.map(d => mod((d.start + d.end) / 2))).sd) : null };
+  const wake = cfg.wake ?? (t.length >= 3 ? near(t.map(d => mod(d.end))).mid : null), nx = sleepNeed(daysAgo(today, -1), days, cfg), extra = nx.total - need, awake = t.length ? mean(t.map(d => d.awake)) : 15;
+  return { nx, n: w.length, debt: Math.round(debt), want: Math.round(need + extra), wake, bed: wake == null ? null : Math.round((wake - need - extra - awake + 2880) % 1440), sd: t.length >= 3 ? Math.round(near(t.map(d => mod((d.start + d.end) / 2))).sd) : null };
 }
 function load(mins, rhr, max) { let T = 0; for (const e of mins) { if (!e.hr) continue; const x = clamp((e.hr - rhr) / (max - rhr), 0, 1); if (x >= .3) T += x * .64 * Math.exp(1.92 * x); } return Math.round(100 * (1 - Math.exp(-T / 140))); }
 function stepCount(recs) { let s = 0, p = null; for (const r of recs) { if (p != null) { const d = (r.steps - p) & 0xFFFF; if (d > 0 && d < 500) s += d; } p = r.steps; } return s; }
@@ -186,7 +191,7 @@ function summarize(date, night, day, cfg, fix) {
     const inS = night.filter(r => r.ts >= sl.start && r.ts < sl.end), hv = [], br = []; 
     for (let t = sl.start; t < sl.end; t += 300) { const rr = []; for (const r of inS) if (r.ts >= t && r.ts < t + 300) rr.push(...r.rr); const h = rmssd(rr, 100); if (h) hv.push(h); if (((t - sl.start) / 300) % 3 === 0) { const b = breaths(rr); if (b) br.push(b); } }
     const hr = sl.flags.map(f => f.hr), roll = hr.map((_, i) => mean(hr.slice(i, i + 10))).slice(0, Math.max(1, hr.length - 9));
-    Object.assign(o, { start: sl.start, end: sl.end, bed: Math.round((sl.end - sl.start) / 60), asleep: sl.asleep, awake: Math.round((sl.end - sl.start) / 60) - sl.asleep,
+    Object.assign(o, { start: sl.start, end: sl.end, lat: sl.lat || 0, bed: Math.round((sl.end - sl.start) / 60), asleep: sl.asleep, awake: Math.round((sl.end - sl.start) / 60) - sl.asleep,
       rhr: Math.round(Math.min(...roll)), hrv: hv.length >= 6 ? Math.round(median(hv)) : null, resp: br.length >= 4 ? Math.round(median(br) * 10) / 10 : null,
       temp: (x => x == null ? null : Math.round(x * 100) / 100)(median(inS.map(r => r.temp).filter(x => x != null))), curve: sl.flags.map(f => [f.t, Math.round(f.hr), f.on ? 1 : 0]) });
     if (fix) o.fix = 1; const st = stages(sl.flags, inS); if (st) { st.forEach((x, i) => o.curve[i].push(x)); o.st = [0, 1, 2, 3].map(x => st.filter(y => y === x).length); }
@@ -199,14 +204,21 @@ function summarize(date, night, day, cfg, fix) {
     const nap = e => o.naps.some(a => e.t >= a.t - 300 && e.t < a.t + a.min * 60 + 300), hrs = new Map(); for (const e of w) if (!busy(e) && !nap(e) && e.mot < .05) { const k = Math.floor(e.t / 3600) * 3600; (hrs.get(k) || hrs.set(k, []).get(k)).push(e.hr); } o.quiet = [...hrs].filter(x => x[1].length >= 10).map(([t, a]) => [t, Math.round(mean(a) * 10) / 10, a.length]); }
   return o;
 }
-// Nota do sono, 0 a 100, desde a primeira noite: quanto dormiu (60%), quanto ficou acordado no meio (20%) e se manteve o horário (20%, a partir de 3 noites anteriores)
+// Necessidade de sono da noite que termina em `date`: base, mais carga da véspera, mais dívida recente, menos cochilo
+function sleepNeed(date, days, cfg) {
+  const base = cfg.need || 480, by = new Map(days.map(d => [d.date, d])), v = by.get(daysAgo(date, 1)), load = v && v.load != null ? Math.round(45 * clamp((v.load - 30) / 60, 0, 1)) : 0; let debt = 0;
+  for (let k = 1, w = .5; k <= 5; k++, w /= 2) { const d = by.get(daysAgo(date, k)); if (d && d.asleep != null) debt += w * clamp(base - d.asleep, -60, 240); }
+  debt = Math.round(clamp(debt, 0, 75)); const nap = Math.min(90, v && v.naps ? v.naps.reduce((a, x) => a + x.min, 0) : 0); return { base, load, debt, nap, total: Math.max(300, base + load + debt - nap) };
+}
+// Nota do sono, 0 a 100, com os quatro fatores que a WHOOP usa. Os pesos dela não são públicos; estes são nossos: horas 50, consistência 20, eficiência 15, estresse 15.
 function sleepScore(day, days, cfg) {
-  if (!day || day.asleep == null) return null; const need = cfg.need || 480, parts = [{ k: 'tempo', w: 60, v: clamp(day.asleep / need, 0, 1) ** 1.6 }]; let off = null;
-  const bed = day.bed || (day.awake != null ? day.asleep + day.awake : null); if (bed) parts.push({ k: 'acordado', w: 20, v: clamp((day.asleep / bed - .7) / .24, 0, 1), eff: day.asleep / bed });
-  if (day.start) { const mid = d => { const x = new Date((d.start + d.end) * 500); return x.getHours() * 60 + x.getMinutes(); }, past = days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 14) && d.start).map(mid);
-    if (past.length >= 3) { const c = Math.atan2(mean(past.map(x => Math.sin(x / 720 * Math.PI))), mean(past.map(x => Math.cos(x / 720 * Math.PI)))) * 720 / Math.PI; off = Math.abs(((mid(day) - c + 2160) % 1440 + 1440) % 1440 - 720); parts.push({ k: 'horario', w: 20, v: clamp(1 - (off - 30) / 120, 0, 1), off: Math.round(off) }); } }
-  const score = Math.round(clamp(parts.reduce((s, p) => s + p.w * p.v, 0) / parts.reduce((s, p) => s + p.w, 0) * 100, 1, 100)), pior = parts.map(p => [p.k, p.w * (1 - p.v)]).sort((a, b) => b[1] - a[1])[0];
-  return { score, parts, pior: pior[1] > 4 ? pior[0] : null, tag: score >= 85 ? 'otimo' : score >= 70 ? 'bom' : score >= 50 ? 'regular' : 'fraco' };
+  if (!day || day.asleep == null) return null; const need = sleepNeed(day.date, days, cfg), h = day.asleep / need.total, parts = [{ k: 'horas', w: 50, v: clamp(h, 0, 1) ** 1.5, x: h }];
+  const past = days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 4) && d.start), cama = day.bed ? day.bed + (day.lat || 0) : day.awake != null ? day.asleep + day.awake : null; let falta = 0;
+  if (day.start) { if (past.length >= 2) { const m = x => { const d = new Date(x * 1000); return d.getHours() * 60 + d.getMinutes(); }, dif = f => { const c = Math.atan2(mean(past.map(d => Math.sin(m(d[f]) / 720 * Math.PI))), mean(past.map(d => Math.cos(m(d[f]) / 720 * Math.PI)))) * 720 / Math.PI; return Math.abs(((m(day[f]) - c + 2160) % 1440 + 1440) % 1440 - 720); }, off = (dif('start') + dif('end')) / 2, v = clamp(1 - (off - 5) / 125, 0, 1); parts.push({ k: 'consistencia', w: 20, v, x: v, off: Math.round(off) }); } else falta = 2 - past.length; }
+  if (cama) { const e = day.asleep / cama; parts.push({ k: 'eficiencia', w: 15, v: clamp((e - .65) / .33, 0, 1), x: e, cama }); }
+  const on = (day.curve || []).filter(c => c[2]); if (on.length > 60 && day.rhr) { const ref = median(days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 14) && d.rhr).map(d => d.rhr).concat(day.rhr)), p = on.filter(c => c[1] >= ref + 12).length / on.length; parts.push({ k: 'estresse', w: 15, v: clamp(1 - (p - .01) / .35, 0, 1), x: p }); }
+  const W = parts.reduce((a, p) => a + p.w, 0), score = Math.round(clamp(parts.reduce((a, p) => a + p.w * p.v, 0) / W * 100, 1, 100)), pior = parts.map(p => [p.k, p.w * (1 - p.v)]).sort((a, b) => b[1] - a[1])[0];
+  return { score, parts, need, falta, pior: pior[1] > 2.5 ? pior[0] : null, tag: score >= 85 ? 'otimo' : score >= 70 ? 'bom' : 'fraco' };
 }
 function baseline(days, key, date) {
   const past = days.filter(d => d.date < date && d[key] != null).sort((a, b) => a.date < b.date ? 1 : -1), own = past.filter(d => d.src !== 'whoop');
@@ -270,5 +282,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { sleepScore, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);
