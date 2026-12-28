@@ -53,10 +53,12 @@ function parse(f) {
     return { kind: 'ecg', ts: v.getUint32(15, true), q: f[21], contact: !!(f[22] & 8), result: f[23], state: f[24], prog: f[25], why: f[26], avg: f[27], hr: f[28], x };
   }
   if (type === 47) return { kind: 'other', layout: f[9], ts: f.length > 19 ? v.getUint32(15, true) : 0 };
-  if (type === 48) return { kind: 'event', id: v.getUint16(10, true), ts: v.getUint32(12, true) };
+  if (type === 48) { const o = { kind: 'event', id: v.getUint16(10, true), ts: v.getUint32(12, true) }; if (o.id === 109) o.pack = pack151(f.subarray(20, end)); return o; }
   if (type === 49 || type === 56) return { kind: 'meta', meta: f[10], token: f[10] === 2 && f.length >= 33 ? f.slice(21, 29) : null };
   return { kind: 'unknown', type };
 }
+// carregador deslizante: 1 byte presente, 6 de endereço, 16 de série, carga em décimos de %
+function pack151(b) { if (b.length < 1) return null; if (b[0] !== 1) return { on: false }; if (b.length < 25) return null; const c = (b[23] | b[24] << 8) / 10; return c >= 0 && c <= 100 ? { on: true, soc: c } : null; }
 function hello(body) {
   if (body.length < 107) return null;
   const v = new DataView(body.buffer, body.byteOffset, body.length), o = { rev: body[0], battery: v.getUint32(1, true) / 10, fw: [body[91], body[92], body[93], v.getUint32(94, true)].join('.') };
@@ -253,10 +255,11 @@ class Strap {
   async ecgStop() { let ok = true; for (const [c, b] of [[124, [1, 1]], [125, [1, 0]], [139, [1, 0]]]) { const r = await this.ask(c, b, 4000); ok = ok && !!r && r.result === 1; } return ok; }
   async battery() { const r = await this.ask(26, [0]); if (!r || r.result !== 1 || r.body.length < 4) return null; const x = new DataView(r.body.buffer, r.body.byteOffset).getUint32(0, true); return x > 0 && x <= 100 ? x : null; }
   async worn() { const r = await this.ask(84, [1]); return r && r.result === 1 && r.body.length >= 4 ? r.body[3] === 1 : null; }
+  async charger() { const r = await this.ask(151, [0]); return r && r.result === 1 ? pack151(r.body.subarray(1)) : null; } // em algumas versões só vem pelo evento 109
   live(on) { return this.ask(3, [on ? 1 : 0]); }
   beat() { clearTimeout(this.timer); if (this.hist) this.timer = setTimeout(() => this.finish('parou'), this.idle); }
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);

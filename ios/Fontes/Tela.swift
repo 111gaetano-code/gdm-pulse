@@ -27,6 +27,8 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
             partilha(s(1), s(2)); fim(nil, nil)
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (a.count > 1 ? a[1] as? Bool : nil) ?? false; fim(nil, nil)
+        case "toque":
+            DispatchQueue.main.async { UIImpactFeedbackGenerator(style: .light).impactOccurred() }; fim(nil, nil)
         case "pronta":
             motor.visivel(UIApplication.shared.applicationState == .active); fim(nil, nil)
         default:
@@ -74,7 +76,7 @@ struct Tela: UIViewRepresentable {
         w.scrollView.showsVerticalScrollIndicator = false
         w.allowsLinkPreview = false
         w.isOpaque = false
-        w.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.11, green: 0.04, blue: 0.12, alpha: 1) : .white }
+        w.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.075, green: 0.027, blue: 0.086, alpha: 1) : UIColor(red: 0.969, green: 0.945, blue: 0.965, alpha: 1) }
         w.navigationDelegate = context.coordinator
         if #available(iOS 16.4, *) { w.isInspectable = true }
         context.coordinator.web = w
