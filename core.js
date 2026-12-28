@@ -112,15 +112,55 @@ function minutes(recs) {
   const m = new Map(); for (const r of recs) { const k = Math.floor(r.ts / 60); let e = m.get(k); if (!e) m.set(k, e = { t: k * 60, h: [], m: [], s: 0, c: [], n: 0 }); e.n++; if (r.hr >= 25 && r.hr <= 230) e.h.push(r.hr); if (r.mot != null) e.m.push(r.mot); if (r.state === 2) e.s++; if (r.temp != null) e.c.push(r.temp); }
   return [...m.values()].sort((a, b) => a.t - b.t).map(e => ({ t: e.t, hr: mean(e.h), mot: mean(e.m) ?? 0, slp: e.s / e.n > .5, temp: mean(e.c) }));
 }
-function findSleep(mins) {
-  const w = mins.filter(e => e.hr); if (w.length < 90) return null;
+function findSleep(mins, fix) { // fix: horário corrigido à mão, em segundos
+  const w = mins.filter(e => e.hr); if (w.length < (fix ? 20 : 90)) return null;
   const lim = quant(w.map(e => e.hr), .1) * 1.25, quiet = (i) => { let s = 0, h = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(w.length - 1, i + 2); k++) { s += w[k].mot; h += w[k].hr; n++; } return { mot: s / n, hr: h / n }; };
   const a = w.map((e, i) => { const q = quiet(i); return (q.mot < .045 && q.hr < lim) || (e.slp && q.mot < .09); });
+  if (fix) { const f = w.map((e, i) => ({ t: e.t, on: a[i], hr: e.hr })).filter(e => e.t >= fix[0] && e.t < fix[1]); return f.length < 20 ? null : { start: fix[0], end: fix[1], asleep: f.filter(e => e.on).length, flags: f }; }
   let best = null, cur = null; const close = () => { if (cur && (!best || cur.asleep > best.asleep)) best = cur; };
   w.forEach((e, i) => { if (!a[i]) return; if (cur && e.t - cur.end <= 30 * 60) { cur.end = e.t + 60; cur.asleep++; } else { close(); cur = { start: e.t, end: e.t + 60, asleep: 1 }; } }); close();
   if (!best || best.asleep < 90) return null;
   best.flags = w.map((e, i) => ({ t: e.t, on: a[i], hr: e.hr })).filter(e => e.t >= best.start && e.t < best.end); return best;
 }
+// Fases estimadas: quem decide é o balanço do batimento em volta do próprio ritmo da noite, mais a hora da noite. Não foi validado com exame.
+function stages(flags, recs) {
+  const n = flags.length, half = new Map(), rr = new Map(); for (const r of recs) { const k = Math.floor(r.ts / 30), m = Math.floor(r.ts / 60); if (r.hr > 25) { const e = half.get(k) || [0, 0]; e[0] += r.hr; e[1]++; half.set(k, e); } if (r.rr.length) (rr.get(m) || rr.set(m, []).get(m)).push(...r.rr); }
+  const hr = flags.map(f => f.hr), v = [], d = [], q = [];
+  for (let i = 0; i < n; i++) { const m = Math.floor(flags[i].t / 60), h = [], b = []; for (let k = m - 2; k <= m + 2; k++) { for (const j of [2 * k, 2 * k + 1]) { const e = half.get(j); if (e) h.push(e[0] / e[1]); } const x = rr.get(k); if (x) b.push(...x); }
+    v.push(Math.log(sd(h) + .2)); d.push(mean(hr.slice(Math.max(0, i - 2), i + 3)) - median(hr.slice(Math.max(0, i - 45), i + 46))); q.push(rmssd(b, 60)); }
+  const on = flags.map((f, i) => f.on ? i : -1).filter(i => i >= 0), z = a => { const x = on.map(i => a[i]).filter(y => y != null), m = median(x), s = 1.48 * median(x.map(y => Math.abs(y - m))) || 1; return a.map(y => y == null ? 0 : clamp((y - m) / s, -2.5, 2.5)); };
+  if (on.length < 60) return null; const V = z(v), D = z(d), Q = z(q.map(x => x == null ? null : Math.log(x))), t0 = flags[on[0]].t, span = flags[n - 1].t - t0 || 1, best = [], from = [];
+  for (let i = 0; i < n; i++) { const f = clamp((flags[i].t - t0) / span, 0, 1), min = (flags[i].t - t0) / 60, e = flags[i].on ? [-9, .35, .9 * V[i] + .8 * D[i] + (min < 60 ? -4 : 1.3 * f - .9), -.9 * V[i] - .5 * D[i] + .3 * Q[i] + .2 - 2.4 * f + (min < 8 ? -3 : 0)] : [9, -9, -9, -9];
+    best[i] = []; from[i] = []; for (let s = 0; s < 4; s++) { let b = -1e9, w = 0; for (let p = 0; p < 4; p++) { const c = (i ? best[i - 1][p] : 0) - (p === s ? 0 : p === 0 || s === 0 ? .5 : 5); if (c > b) { b = c; w = p; } } best[i][s] = b + e[s]; from[i][s] = w; } }
+  const out = Array(n); let s = best[n - 1].indexOf(Math.max(...best[n - 1])); for (let i = n - 1; i >= 0; i--) { out[i] = s; s = from[i][s]; } return out; // 0 acordado, 1 leve, 2 REM, 3 profundo
+}
+function naps(mins, night) { // só conta se a própria pulseira também marcou sono
+  const out = []; let c = null; const end = () => { if (c) { const m = Math.round((c.e - c.t) / 60); if (m >= 20 && m <= 200 && c.s / c.n >= .7) out.push({ t: c.t, min: m }); } c = null; };
+  for (const e of mins) { if (night && e.t > night[0] - 3600 && e.t < night[1] + 3600) { end(); continue; } if (e.hr && e.mot < .05 && e.slp) { if (c && e.t - c.e > 300) end(); if (!c) c = { t: e.t, n: 0, s: 0 }; c.e = e.t + 60; c.n++; c.s++; } else if (c) { c.n++; if (e.t - c.e > 300) end(); } } end(); return out;
+}
+function drop(data) { // maior queda do batimento em 1 minuto depois de um pico; data: [segundo, bpm]
+  if (data.length < 90) return null; const m = new Map(data.map(x => [x[0], x[1]])), top = Math.max(...data.map(x => x[1])); let b = null; const g = t => m.get(t) ?? m.get(t - 1) ?? m.get(t + 1);
+  for (const [t, h] of data) { if (h < top - 8) continue; const x = g(t + 60); if (x != null && (b == null || h - x > b)) b = h - x; } return b != null && b > 0 ? Math.round(b) : null;
+}
+const daysAgo = (date, n) => { const [y, m, d] = date.split('-').map(Number), x = new Date(y, m - 1, d - n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+function training(days, date, tag) { // carga dos últimos 7 dias contra a média de 28, e alvo de hoje
+  const pick = (a, z) => days.filter(d => d.date >= daysAgo(date, a) && d.date <= daysAgo(date, z) && d.load != null).map(d => d.load), w = pick(7, 1), l = pick(28, 1); if (w.length < 4 || l.length < 10) return { n: l.length };
+  const a = mean(w), c = Math.max(8, mean(l)), x = a / c, f = { forcar: [1.05, 1.4], manter: [.75, 1.05], leve: [.25, .55] }[tag], soft = x > 1.4 ? .8 : 1; // já subiu demais: alvo menor
+  return { n: l.length, week: Math.round(a), month: Math.round(c), ratio: x, tag: x < .75 ? 'abaixo' : x <= 1.25 ? 'medida' : x <= 1.5 ? 'subindo' : 'acima', goal: f ? f.map(k => Math.round(clamp(c * k * soft, 5, 95))) : null };
+}
+function signals(r) { // quantos sinais da noite saíram do seu normal para o lado ruim
+  const bad = { hrv: z => z <= -1.5, rhr: z => z >= 1.5, resp: z => z >= 1.5, temp: z => z >= 1.5 }, k = Object.keys(bad).filter(x => r.z[x] != null); return { n: k.length, out: k.filter(x => bad[x](r.z[x])) };
+}
+function tension(day, days) { // 0 a 3 por hora: batimento parado contra o seu batimento parado de costume
+  if (!day.quiet || !day.quiet.length) return null; const past = days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 28) && d.quiet && d.quiet.length).map(d => median(d.quiet.map(x => x[1]))), own = past.length >= 5, ref = own ? median(past) : (day.rhr || 55) + 14;
+  return { own, ref: Math.round(ref), h: day.quiet.map(([t, h, n]) => [t, Math.round(clamp((h - ref + 7) / 10, 0, 3) * 10) / 10, n]) };
+}
+function effects(days, diary, tags) { // o hábito de um dia contra a noite seguinte
+  const by = new Map(days.map(d => [d.date, d])), out = []; for (const tag of tags) for (const k of ['hrv', 'rhr', 'asleep']) { const g = [[], []]; for (const d in diary) { const x = by.get(daysAgo(d, -1)); if (x && x[k] != null) g[diary[d][tag] ? 1 : 0].push(x[k]); }
+    if (g[0].length < 5 || g[1].length < 5) continue; const a = mean(g[1]), b = mean(g[0]), se = Math.sqrt(sd(g[1]) ** 2 / g[1].length + sd(g[0]) ** 2 / g[0].length) || 1e-6; out.push({ tag, k, with: a, without: b, n: [g[1].length, g[0].length], t: (a - b) / se, sure: Math.abs((a - b) / se) >= 2.9 }); }
+  return out.sort((x, y) => Math.abs(y.t) - Math.abs(x.t));
+}
+function week(days, date) { const m = (a, z, k) => { const v = days.filter(d => d.date >= daysAgo(date, a) && d.date <= daysAgo(date, z) && d[k] != null).map(d => d[k]); return v.length >= 3 ? mean(v) : null; }; return ['hrv', 'rhr', 'asleep', 'load'].map(k => ({ k, now: m(6, 0, k), before: m(13, 7, k) })); }
 function efforts(w, rhr, max) { // esforço: 10 min ou mais acima de 40% da reserva
   const out = []; let c = null; const end = () => { if (c && c.n >= 10) out.push({ t: c.t, min: Math.round((c.e - c.t) / 60), avg: Math.round(mean(c.h)), max: Math.round(Math.max(...c.h)), load: load(c.m, rhr, max) }); c = null; };
   for (const e of w) { if ((e.hr - rhr) / (max - rhr) >= .4) { if (c && e.t - c.e > 240) end(); if (!c) c = { t: e.t, n: 0, h: [], m: [] }; c.e = e.t + 60; c.n++; c.h.push(e.hr); c.m.push(e); } else if (c && e.t - c.e > 240) end(); } end(); return out;
@@ -138,8 +178,8 @@ function coach(days, cfg, today) { // sono da semana, regularidade e hora de dei
 function load(mins, rhr, max) { let T = 0; for (const e of mins) { if (!e.hr) continue; const x = clamp((e.hr - rhr) / (max - rhr), 0, 1); if (x >= .3) T += x * .64 * Math.exp(1.92 * x); } return Math.round(100 * (1 - Math.exp(-T / 140))); }
 function stepCount(recs) { let s = 0, p = null; for (const r of recs) { if (p != null) { const d = (r.steps - p) & 0xFFFF; if (d > 0 && d < 500) s += d; } p = r.steps; } return s; }
 // night: registros de 18h da véspera às 15h; day: registros de 0h a 24h.
-function summarize(date, night, day, cfg) {
-  const sl = findSleep(minutes(night)), o = { date, src: 'pulseira' }; 
+function summarize(date, night, day, cfg, fix) {
+  const sl = findSleep(minutes(night), fix), o = { date, src: 'pulseira' }; 
   if (sl) {
     const inS = night.filter(r => r.ts >= sl.start && r.ts < sl.end), hv = [], br = []; 
     for (let t = sl.start; t < sl.end; t += 300) { const rr = []; for (const r of inS) if (r.ts >= t && r.ts < t + 300) rr.push(...r.rr); const h = rmssd(rr, 100); if (h) hv.push(h); if (((t - sl.start) / 300) % 3 === 0) { const b = breaths(rr); if (b) br.push(b); } }
@@ -147,11 +187,14 @@ function summarize(date, night, day, cfg) {
     Object.assign(o, { start: sl.start, end: sl.end, bed: Math.round((sl.end - sl.start) / 60), asleep: sl.asleep, awake: Math.round((sl.end - sl.start) / 60) - sl.asleep,
       rhr: Math.round(Math.min(...roll)), hrv: hv.length >= 6 ? Math.round(median(hv)) : null, resp: br.length >= 4 ? Math.round(median(br) * 10) / 10 : null,
       temp: (x => x == null ? null : Math.round(x * 100) / 100)(median(inS.map(r => r.temp).filter(x => x != null))), curve: sl.flags.map(f => [f.t, Math.round(f.hr), f.on ? 1 : 0]) });
+    if (fix) o.fix = 1; const st = stages(sl.flags, inS); if (st) { st.forEach((x, i) => o.curve[i].push(x)); o.st = [0, 1, 2, 3].map(x => st.filter(y => y === x).length); }
   }
   if (day.length) { const m = minutes(day); o.load = load(m, o.rhr || cfg.rhr || 55, cfg.max || 190); o.steps = stepCount(day); o.peak = Math.round(Math.max(0, ...m.map(e => e.hr || 0))); o.cover = Math.round(m.length / 14.4);
     const base = o.rhr || cfg.rhr || 55, max = cfg.max || 190, w = m.filter(e => e.hr), five = new Map(); for (const e of w) { const k = Math.floor(e.t / 300) * 300; (five.get(k) || five.set(k, []).get(k)).push(e.hr); }
     o.dayc = [...five].map(([t, a]) => [t, Math.round(mean(a))]); o.acts = efforts(w, base, max);
-    const busy = e => o.acts.some(a => e.t >= a.t - 300 && e.t < a.t + a.min * 60 + 1200) || (o.start && e.t >= o.start && e.t < o.end); o.tense = w.filter(e => !busy(e) && e.mot < .05 && e.hr >= base + 25).length; }
+    for (const a of o.acts) { const q = drop(day.filter(r => r.ts >= a.t && r.ts < a.t + a.min * 60 + 240 && r.hr > 25).map(r => [r.ts, r.hr])); if (q) a.drop = q; } o.naps = naps(m, o.start ? [o.start, o.end] : null);
+    const busy = e => o.acts.some(a => e.t >= a.t - 300 && e.t < a.t + a.min * 60 + 1200) || (o.start && e.t >= o.start && e.t < o.end); o.tense = w.filter(e => !busy(e) && e.mot < .05 && e.hr >= base + 25).length;
+    const nap = e => o.naps.some(a => e.t >= a.t - 300 && e.t < a.t + a.min * 60 + 300), hrs = new Map(); for (const e of w) if (!busy(e) && !nap(e) && e.mot < .05) { const k = Math.floor(e.t / 3600) * 3600; (hrs.get(k) || hrs.set(k, []).get(k)).push(e.hr); } o.quiet = [...hrs].filter(x => x[1].length >= 10).map(([t, a]) => [t, Math.round(mean(a) * 10) / 10, a.length]); }
   return o;
 }
 function baseline(days, key, date) {
@@ -215,5 +258,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);
