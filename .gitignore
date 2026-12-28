@@ -4,3 +4,6 @@ ios/web/fontes
 dist
 ios/GDMPulse.xcodeproj
 ios/Info.plist
+*.p8
+*.p12
+*.mobileprovision

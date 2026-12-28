@@ -1,0 +1,50 @@
+name: enviar para o TestFlight
+# Só roda quando o dono manda: botão "Run workflow" ou uma marca testflight-*. Pull request de fora nunca chega nas chaves.
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ['testflight-*']
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+jobs:
+  enviar:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Conferir as chaves da Apple
+        env:
+          TIME: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for n in TIME ASC_KEY_ID ASC_ISSUER_ID P8; do [ -n "${!n}" ] || { echo "::error::Falta guardar uma chave no GitHub (Settings > Secrets and variables > Actions): $n"; exit 1; }; done
+          umask 077; printf '%s\n' "$P8" > "$RUNNER_TEMP/chave.p8"
+          ASC_KEY_FILE="$RUNNER_TEMP/chave.p8" node ios/apple.mjs
+      - name: Testar e montar
+        run: |
+          brew install xcodegen
+          ios/monta.sh
+          node ios/testa-motor.mjs
+          node ios/testa-apple.mjs
+          cd ios && xcodegen generate
+          xcodebuild -project GDMPulse.xcodeproj -scheme GDMPulse -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/GDMPulse.xcarchive" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} archive > arq.log 2>&1 || { grep -E 'error:' arq.log | sort -u | head -40; tail -20 arq.log; exit 1; }
+      - name: Assinar e enviar
+        env:
+          TIME: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          O="$RUNNER_TEMP/opcoes.plist"; plutil -create xml1 "$O"
+          plutil -insert method -string app-store-connect "$O"; plutil -insert destination -string upload "$O"
+          plutil -insert signingStyle -string automatic "$O"; plutil -insert teamID -string "$TIME" "$O"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$O"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/GDMPulse.xcarchive" -exportOptionsPlist "$O" -exportPath "$RUNNER_TEMP/saida" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/chave.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Enviado: versão $(plutil -extract ApplicationProperties.CFBundleShortVersionString raw "$RUNNER_TEMP/GDMPulse.xcarchive/Info.plist") (${{ github.run_number }}). A Apple leva alguns minutos para liberar no TestFlight."
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chave.p8"
