@@ -218,7 +218,7 @@ function sleepScore(day, days, cfg) {
   if (cama) { const e = day.asleep / cama; parts.push({ k: 'eficiencia', w: 15, v: clamp((e - .65) / .33, 0, 1), x: e, cama }); }
   const on = (day.curve || []).filter(c => c[2]); if (on.length > 60 && day.rhr) { const ref = median(days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 14) && d.rhr).map(d => d.rhr).concat(day.rhr)), p = on.filter(c => c[1] >= ref + 12).length / on.length; parts.push({ k: 'estresse', w: 15, v: clamp(1 - (p - .01) / .35, 0, 1), x: p }); }
   if (on.length > 60) { let n = 0; day.curve.forEach((c, i, a) => { if (!c[2] && i && a[i - 1][2] && a.slice(i + 1).some(q => q[2])) n++; }); parts.push({ k: 'inquietacao', w: 10, v: clamp(1 - (n / (on.length / 60) - .4) / 3, 0, 1), x: n }); }
-  const W = parts.reduce((a, p) => a + p.w, 0), score = Math.round(clamp(parts.reduce((a, p) => a + p.w * p.v, 0) / W * 100, 1, 100)), pior = parts.map(p => [p.k, p.w * (1 - p.v)]).sort((a, b) => b[1] - a[1])[0];
+  const W = parts.reduce((a, p) => a + p.w, 0), score = Math.round(clamp(Math.min(parts.reduce((a, p) => a + p.w * p.v, 0) / W * 100, h * 100 + 3), 1, 100)), pior = parts.map(p => [p.k, p.w * (1 - p.v)]).sort((a, b) => b[1] - a[1])[0];
   return { score, parts, need, falta, pior: pior[1] > 2.5 ? pior[0] : null, tag: score >= 85 ? 'otimo' : score >= 70 ? 'bom' : 'fraco' };
 }
 function baseline(days, key, date) {
