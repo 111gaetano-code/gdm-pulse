@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>GDM Pulse</title>
+<meta name="claude:search" content="App de celular em português que lê uma pulseira de saúde por Bluetooth e mostra prontidão do dia, sono, HRV, batimento de repouso, respiração, temperatura da pele, carga e batimento ao vivo com sessões de pista. Tela rosa com números grandes e quatro abas embaixo. Abre com dados de exemplo.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Rosa do capacete manda; ameixa apoia; verde só para "bom" e laranja para "atenção". */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0a1f);--ink:light-dark(#2a0d2e,#fdeef7);--mute:light-dark(#765a78,#c3a2c2);--line:light-dark(#eedbe9,#43234a);--soft:light-dark(#fdf0f7,#2a1230);--pink:#d6006c;--deep:#8e0a5e;--hot:light-dark(#c70064,#ff6db2);--good:light-dark(#0b7a4b,#5fdc9f);--warn:light-dark(#b34700,#ffa35c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:26px;margin-bottom:12px}p{margin:0 0 10px;max-width:62ch}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+section>.wrap{padding-block:26px}section+section{border-top:1px solid var(--line)}
+button,.btn,select,input{font:600 16px Barlow,system-ui,sans-serif;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}.main{background:var(--pink);border-color:var(--pink);color:#fff}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mute{color:var(--mute);font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#demo{background:var(--ink);color:var(--bg);font-size:14px;text-align:center;padding:calc(7px + env(safe-area-inset-top,0px)) 14px 7px}
+.hero{background:linear-gradient(170deg,var(--pink),var(--deep));color:#fff;position:relative;overflow:hidden}
+.hero .wrap{padding-block:20px 0}.hero .top{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.hero .big{font-size:clamp(108px,34vw,168px);line-height:.86;margin-top:14px;letter-spacing:-.02em}
+.hero h1{font-size:34px;margin:8px 0 6px}.hero p{color:#ffe1f0;max-width:44ch}
+.hero svg{display:block;width:100%;height:150px;margin-top:8px}.hero button{background:#ffffff24;border-color:#ffffff40;color:#fff;min-height:44px;padding:0 13px}
+</style>
+<div id="demo">Dados de exemplo, ainda não são os seus</div>
+<main>
+<div id="v-hoje">
+<section class="hero"><div class="wrap"><div class="top"><button id="prev" aria-label="Dia anterior">&lsaquo;</button><span id="dia"></span><button id="next" aria-label="Próximo dia">&rsaquo;</button></div>
+<div class="num big" id="score">--</div><h1 id="fala"></h1><p id="porque"></p></div><svg id="onda" role="img" aria-label="Batimento durante a noite"></svg></section>
+<style>
+.met{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 0;border-top:1px solid var(--line)}.met:first-of-type{border:0;padding-top:0}
+.met b{font-weight:600}.met .num{font-size:30px;text-align:right}.met .num small{font:500 14px Barlow,sans-serif;color:var(--mute)}
+.faixa{grid-column:1/-1;position:relative;height:22px}.faixa i{position:absolute;top:9px;height:6px;border-radius:3px;background:var(--line);left:0;right:0}.faixa u{position:absolute;top:9px;height:6px;border-radius:3px;background:light-dark(#efb4d3,#7a2f63)}.faixa em{position:absolute;top:3px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--hot);border:3px solid var(--bg)}
+.met span.t{grid-column:1/-1;font-size:14px;color:var(--mute)}.ok{color:var(--good)!important}.al{color:var(--warn)!important}
+.duo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.duo .num{font-size:44px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:130px}.bars button{flex:1;padding:0;border:0;min-height:0;background:none;height:100%;flex-direction:column;justify-content:flex-end;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}.bars i{display:block;width:100%;border-radius:5px 5px 0 0;background:light-dark(#efb4d3,#7a2f63)}.bars .on i{background:var(--hot)}.bars .on{color:var(--ink)}
+</style>
+<section><div class="wrap"><h2>Seu corpo contra o seu normal</h2><div id="mets"></div><p class="mute" style="margin-top:12px">A faixa clara é onde você costuma ficar nas últimas 4 semanas. Mostra tendência, não é diagnóstico.</p></div></section>
+<section><div class="wrap"><h2>Esforço do dia</h2><div class="duo" id="esf"></div></div></section>
+<section><div class="wrap"><h2>Últimas duas semanas</h2><div class="row" id="qual" style="margin-bottom:16px"></div><div class="bars" id="bars"></div></div></section>
+</div>
+<div id="v-sono" hidden><section><div class="wrap"><h2 id="s-tit"></h2><p id="s-txt"></p><svg id="s-svg" style="width:100%;height:230px;display:block" role="img" aria-label="Batimento e momentos acordado na noite"></svg><div class="duo" id="s-num" style="margin-top:18px"></div></div></section>
+<section><div class="wrap"><h2>Noites</h2><div id="s-list"></div><p class="mute" style="margin-top:14px">Fases leve, REM e profundo ainda não aparecem: a pulseira não envia isso pronto, e um chute seria pior que nada.</p></div></section></div>
+<div id="v-vivo" hidden>
+<style>
+.vivo .wrap{padding-block:26px 30px;text-align:center}.vivo .big{font-size:clamp(130px,42vw,210px)}.zonas{display:flex;gap:4px;margin-top:16px}.zonas i{flex:1;height:12px;border-radius:6px;background:#ffffff30}.zonas i.on{background:#fff}
+.ses{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+</style>
+<section class="hero vivo"><div class="wrap"><div class="num big" id="bpm">--</div><p id="v-sub" style="margin:10px auto 0">Conecte na aba Pulseira para ver o batimento ao vivo.</p><div class="zonas" id="zonas"></div></div><svg id="v-svg" aria-hidden="true"></svg></section>
+<section><div class="wrap"><h2>Sessão</h2><div class="row"><select id="tipo" aria-label="Tipo de sessão"><option>Corrida</option><option>Classificação</option><option>Treino de pista</option><option>Kart</option><option>Simulador</option><option>Academia</option><option>Corrida a pé</option></select><button class="main" id="ini">Começar</button><button id="marca" hidden>Marcar volta</button></div><p class="mute" id="ses-txt" style="margin-top:12px">Grava o batimento segundo a segundo e exporta em CSV com horário, para alinhar com a telemetria.</p><div id="sessoes"></div></div></section></div>
+<div id="v-puls" hidden>
+<style>
+.passo{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}.passo:first-child{border:0}.passo i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);margin-top:1px;display:grid;place-items:center;font:700 14px/1 Barlow,sans-serif}.passo.ok i{background:var(--good);border-color:var(--good);color:var(--bg)}.passo.al i{background:var(--warn);border-color:var(--warn);color:var(--bg)}.passo.ir i{border-color:var(--hot);border-top-color:transparent;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(1turn)}}
+.passo b,.passo span{display:block;color:var(--ink)}.passo span{font-size:14px;color:var(--mute)}
+label{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0}label input{width:110px;text-align:right}details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+#log{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;background:var(--soft);padding:12px;border-radius:12px;max-height:260px;overflow:auto;margin:0 0 10px}
+</style>
+<section><div class="wrap"><h2>Pulseira</h2><p id="p-txt">Feche o app da WHOOP antes. Na primeira vez, toque várias vezes na pulseira até a luz piscar azul.</p><div class="row"><button class="main" id="con">Conectar</button><button id="sync" hidden>Buscar histórico</button></div><p id="p-av" class="al" style="margin-top:12px" hidden></p><div id="passos" style="margin-top:16px"></div>
+<details><summary>Relatório técnico</summary><pre id="log"></pre><button id="copia">Copiar relatório</button></details></div></section>
+<section><div class="wrap"><h2>Seus números</h2><label>Batimento máximo<input id="c-max" type="number" inputmode="numeric" min="120" max="230"></label><label>Sono que você precisa (horas)<input id="c-need" type="number" inputmode="decimal" step="0.5" min="5" max="11"></label></div></section>
+<section><div class="wrap"><h2>Dados</h2><p>Tudo fica neste aparelho. Guarde uma cópia de vez em quando: limpar o navegador apaga os dados.</p><div class="row"><button id="bkp">Salvar cópia</button><label class="btn" style="padding:0 16px">Trazer cópia ou CSV da WHOOP<input id="imp" type="file" accept=".json,.csv" style="position:absolute;opacity:0;width:1px"></label></div><p id="d-txt" class="mute" style="margin-top:12px"></p></div></section></div>
+</main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}nav div{display:flex;max-width:760px;margin:0 auto}nav button{flex:1;flex-direction:column;gap:2px;border:0;border-radius:0;background:none;min-height:62px;font-size:13px;color:var(--mute);padding:0}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current=page]{color:var(--hot)}
+</style>
+<nav aria-label="Telas"><div>
+<button data-v="hoje"><svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 1 1 16 0M12 14l4-5M4 19h16"/></svg>Hoje</button>
+<button data-v="sono"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg>Sono</button>
+<button data-v="vivo"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>Ao vivo</button>
+<button data-v="puls"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7V2h6v5M9 17v5h6v-5"/></svg>Pulseira</button></div></nav>
+<script>// GDM Pulse, núcleo: protocolo da pulseira 5.0, registros e análise. Sem dependências.
+(function (root) {
+'use strict';
+const SVC = 'fd4b0001-cce1-4033-93ce-002d5875f58a';
+const CH = n => 'fd4b000' + n + '-cce1-4033-93ce-002d5875f58a';
+
+/* ---------- quadros ---------- */
+function crc16(b, n) { let c = 0xFFFF; for (let i = 0; i < n; i++) { c ^= b[i]; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xA001 : c >>> 1; } return c; }
+const T32 = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; t[i] = c >>> 0; } return t; })();
+function crc32(b, a, z) { let c = 0xFFFFFFFF; for (let i = a; i < z; i++) c = T32[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function command(seq, cmd, body) {
+  const inner = [35, seq & 255, cmd, ...body]; while (inner.length % 4) inner.push(0);
+  const f = new Uint8Array(inner.length + 12), v = new DataView(f.buffer);
+  f[0] = 0xAA; f[1] = 1; v.setUint16(2, inner.length + 4, true); f[4] = 0; f[5] = 1;
+  v.setUint16(6, crc16(f, 6), true); f.set(inner, 8); v.setUint32(8 + inner.length, crc32(f, 8, 8 + inner.length), true);
+  return f;
+}
+// Junta os pedaços que chegam por Bluetooth e só entrega quadro íntegro.
+class Assembler {
+  constructor() { this.buf = new Uint8Array(0); this.bad = 0; }
+  push(chunk) {
+    const j = new Uint8Array(this.buf.length + chunk.length); j.set(this.buf); j.set(chunk, this.buf.length);
+    const out = []; let i = 0;
+    while (i < j.length) {
+      if (j[i] !== 0xAA) { i++; continue; }
+      if (j.length - i < 8) break;
+      const h = j.subarray(i, i + 8), size = (h[2] | h[3] << 8) + 8;
+      if (h[1] !== 1 || size < 16 || size > 4096 || crc16(h, 6) !== (h[6] | h[7] << 8)) { this.bad++; i++; continue; }
+      if (j.length - i < size) break;
+      const f = j.slice(i, i + size), v = new DataView(f.buffer);
+      if (v.getUint32(size - 4, true) === crc32(f, 8, size - 4)) { out.push(f); i += size; } else { this.bad++; i++; }
+    }
+    this.buf = j.slice(i); return out;
+  }
+}
+const ms = t => Math.floor((t * 1000 + 512) / 1024);
+function parse(f) {
+  const v = new DataView(f.buffer, f.byteOffset, f.length), type = f[8], end = f.length - 4;
+  if (type === 36) return { kind: 'resp', cmd: f[10], origin: f[11], result: f[12], body: f.slice(13, end) };
+  if (type === 40 && f.length >= 22) {
+    const rr = []; for (let i = 0; i < f[17] && 20 + 2 * i <= end; i++) { const t = v.getUint16(18 + 2 * i, true); if (t) rr.push(ms(t)); }
+    return { kind: 'live', ts: v.getUint32(10, true), hr: f[16], rr };
+  }
+  if (type === 47 && f[9] === 18 && f.length === 124) {
+    const rr = []; for (let i = 0; i < Math.min(f[23], 4); i++) { const t = v.getUint16(24 + 2 * i, true); if (t) rr.push(ms(t)); }
+    const mot = v.getFloat32(41, true), temp = v.getUint16(73, true) / 100;
+    return { kind: 'rec', ts: v.getUint32(15, true), hr: f[22], rr, mot: mot >= 0 && mot <= 8 ? mot : null,
+      g: [45, 49, 53].map(o => v.getFloat32(o, true)), steps: v.getUint16(57, true), act: f[63] <= 2 ? f[63] : 3,
+      temp: temp >= 5 && temp <= 45 ? temp : null, state: (f[81] >> 4) & 3 };
+  }
+  if (type === 47) return { kind: 'other', layout: f[9], ts: f.length > 19 ? v.getUint32(15, true) : 0 };
+  if (type === 48) return { kind: 'event', id: v.getUint16(10, true), ts: v.getUint32(12, true) };
+  if (type === 49 || type === 56) return { kind: 'meta', meta: f[10], token: f[10] === 2 && f.length >= 33 ? f.slice(21, 29) : null };
+  return { kind: 'unknown', type };
+}
+function hello(body) {
+  if (body.length < 107) return null;
+  const v = new DataView(body.buffer, body.byteOffset, body.length), o = { rev: body[0], battery: v.getUint32(1, true) / 10, fw: [body[91], body[92], body[93], v.getUint32(94, true)].join('.') };
+  if (body[0] === 3) { o.lock = body[103] & 0x80 ? 'indefinido' : body[103] & 0x40 ? 'travada' : 'livre'; if (body.length >= 111) o.left = v.getUint32(107, true); }
+  return o;
+}
+function heartRate(dv) { // característica pública 0x2A37
+  const fl = dv.getUint8(0); let i = 1, hr; if (fl & 1) { hr = dv.getUint16(1, true); i = 3; } else { hr = dv.getUint8(1); i = 2; }
+  if (fl & 8) i += 2; const rr = []; if (fl & 16) for (; i + 1 < dv.byteLength; i += 2) rr.push(ms(dv.getUint16(i, true)));
+  return { hr, rr };
+}
+
+/* ---------- registros compactos: 20 bytes por segundo ---------- */
+const SZ = 20;
+function pack(recs) {
+  const b = new Uint8Array(recs.length * SZ), v = new DataView(b.buffer);
+  recs.forEach((r, k) => { const o = k * SZ; v.setUint32(o, r.ts, true); b[o + 4] = r.hr; b[o + 5] = (r.state & 3) | (r.act & 3) << 2;
+    b[o + 6] = r.mot == null ? 255 : Math.min(254, Math.round(r.mot * 200)); b[o + 7] = Math.min(4, r.rr.length);
+    for (let i = 0; i < 4 && i < r.rr.length; i++) v.setUint16(o + 8 + 2 * i, r.rr[i], true);
+    v.setUint16(o + 16, r.temp == null ? 0 : Math.round(r.temp * 100), true); v.setUint16(o + 18, r.steps & 0xFFFF, true); });
+  return b;
+}
+function unpack(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.length), out = [];
+  for (let o = 0; o + SZ <= b.length; o += SZ) { const rr = []; for (let i = 0; i < b[o + 7]; i++) rr.push(v.getUint16(o + 8 + 2 * i, true)); const t = v.getUint16(o + 16, true);
+    out.push({ ts: v.getUint32(o, true), hr: b[o + 4], state: b[o + 5] & 3, act: b[o + 5] >> 2 & 3, mot: b[o + 6] === 255 ? null : b[o + 6] / 200, rr, temp: t ? t / 100 : null, steps: v.getUint16(o + 18, true) }); }
+  return out;
+}
+function merge(a, b) { const m = new Map(); for (const r of a) m.set(r.ts, r); for (const r of b) m.set(r.ts, r); return [...m.values()].sort((x, y) => x.ts - y.ts); }
+
+/* ---------- análise ---------- */
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const sd = a => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const quant = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); };
+const median = a => quant(a, .5);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+function rmssd(rr, minPairs = 20) {
+  let s = 0, n = 0; for (let i = 1; i < rr.length; i++) { const a = rr[i - 1], b = rr[i]; if (a < 300 || a > 2000 || b < 300 || b > 2000 || Math.abs(b - a) > .2 * a) continue; s += (b - a) ** 2; n++; }
+  return n >= minPairs ? Math.sqrt(s / n) : null;
+}
+function breaths(rr) { // respiração pela oscilação do intervalo entre batimentos
+  const x = rr.filter(r => r >= 300 && r <= 2000); if (x.length < 150) return null;
+  const t = [0]; for (let i = 1; i < x.length; i++) t.push(t[i - 1] + x[i] / 1000);
+  const fs = 4, N = Math.floor(t[t.length - 1] * fs); if (N < 400) return null; const y = new Float64Array(N); let k = 0;
+  for (let i = 0; i < N; i++) { const s = i / fs; while (k < t.length - 2 && t[k + 1] < s) k++; const w = (s - t[k]) / (t[k + 1] - t[k] || 1); y[i] = x[k] + (x[k + 1] - x[k]) * clamp(w, 0, 1); }
+  const W = 16; let run = 0; const z = new Float64Array(N); for (let i = 0; i < N; i++) { run += y[i]; if (i >= W) run -= y[i - W]; const c = i - W / 2; if (c >= 0 && i >= W - 1) z[c] = y[c] - run / W; }
+  let best = 0, bf = 0, sum = 0, n = 0;
+  for (let f = .13; f <= .42; f += .005) { let re = 0, im = 0; for (let i = 0; i < N; i++) { const a = 2 * Math.PI * f * i / fs, h = .5 - .5 * Math.cos(2 * Math.PI * i / (N - 1)); re += z[i] * h * Math.cos(a); im += z[i] * h * Math.sin(a); } const p = re * re + im * im; sum += p; n++; if (p > best) { best = p; bf = f; } }
+  return best / (sum / n) > 3 ? bf * 60 : null;
+}
+function minutes(recs) {
+  const m = new Map(); for (const r of recs) { const k = Math.floor(r.ts / 60); let e = m.get(k); if (!e) m.set(k, e = { t: k * 60, h: [], m: [], s: 0, c: [], n: 0 }); e.n++; if (r.hr >= 25 && r.hr <= 230) e.h.push(r.hr); if (r.mot != null) e.m.push(r.mot); if (r.state === 2) e.s++; if (r.temp != null) e.c.push(r.temp); }
+  return [...m.values()].sort((a, b) => a.t - b.t).map(e => ({ t: e.t, hr: mean(e.h), mot: mean(e.m) ?? 0, slp: e.s / e.n > .5, temp: mean(e.c) }));
+}
+function findSleep(mins) {
+  const w = mins.filter(e => e.hr); if (w.length < 90) return null;
+  const lim = quant(w.map(e => e.hr), .1) * 1.25, quiet = (i) => { let s = 0, h = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(w.length - 1, i + 2); k++) { s += w[k].mot; h += w[k].hr; n++; } return { mot: s / n, hr: h / n }; };
+  const a = w.map((e, i) => { const q = quiet(i); return (q.mot < .045 && q.hr < lim) || (e.slp && q.mot < .09); });
+  let best = null, cur = null; const close = () => { if (cur && (!best || cur.asleep > best.asleep)) best = cur; };
+  w.forEach((e, i) => { if (!a[i]) return; if (cur && e.t - cur.end <= 30 * 60) { cur.end = e.t + 60; cur.asleep++; } else { close(); cur = { start: e.t, end: e.t + 60, asleep: 1 }; } }); close();
+  if (!best || best.asleep < 90) return null;
+  best.flags = w.map((e, i) => ({ t: e.t, on: a[i], hr: e.hr })).filter(e => e.t >= best.start && e.t < best.end); return best;
+}
+function load(mins, rhr, max) { let T = 0; for (const e of mins) { if (!e.hr) continue; const x = clamp((e.hr - rhr) / (max - rhr), 0, 1); if (x >= .3) T += x * .64 * Math.exp(1.92 * x); } return Math.round(100 * (1 - Math.exp(-T / 140))); }
+function stepCount(recs) { let s = 0, p = null; for (const r of recs) { if (p != null) { const d = (r.steps - p) & 0xFFFF; if (d > 0 && d < 500) s += d; } p = r.steps; } return s; }
+// night: registros de 18h da véspera às 15h; day: registros de 0h a 24h.
+function summarize(date, night, day, cfg) {
+  const sl = findSleep(minutes(night)), o = { date, src: 'pulseira' }; 
+  if (sl) {
+    const inS = night.filter(r => r.ts >= sl.start && r.ts < sl.end), hv = [], br = []; 
+    for (let t = sl.start; t < sl.end; t += 300) { const rr = []; for (const r of inS) if (r.ts >= t && r.ts < t + 300) rr.push(...r.rr); const h = rmssd(rr, 100); if (h) hv.push(h); if (((t - sl.start) / 300) % 3 === 0) { const b = breaths(rr); if (b) br.push(b); } }
+    const hr = sl.flags.map(f => f.hr), roll = hr.map((_, i) => mean(hr.slice(i, i + 10))).slice(0, Math.max(1, hr.length - 9));
+    Object.assign(o, { start: sl.start, end: sl.end, bed: Math.round((sl.end - sl.start) / 60), asleep: sl.asleep, awake: Math.round((sl.end - sl.start) / 60) - sl.asleep,
+      rhr: Math.round(Math.min(...roll)), hrv: hv.length >= 6 ? Math.round(median(hv)) : null, resp: br.length >= 4 ? Math.round(median(br) * 10) / 10 : null,
+      temp: (x => x == null ? null : Math.round(x * 100) / 100)(median(inS.map(r => r.temp).filter(x => x != null))), curve: sl.flags.map(f => [f.t, Math.round(f.hr), f.on ? 1 : 0]) });
+  }
+  if (day.length) { const m = minutes(day); o.load = load(m, o.rhr || cfg.rhr || 55, cfg.max || 190); o.steps = stepCount(day); o.peak = Math.round(Math.max(0, ...m.map(e => e.hr || 0))); o.cover = Math.round(m.length / 14.4); }
+  return o;
+}
+function baseline(days, key, date) {
+  const past = days.filter(d => d.date < date && d[key] != null).sort((a, b) => a.date < b.date ? 1 : -1), own = past.filter(d => d.src !== 'whoop');
+  const use = (own.length >= 7 ? own : past).slice(0, 28).map(d => key === 'hrv' ? Math.log(d[key]) : d[key]); if (use.length < 7) return { n: use.length };
+  const floor = { hrv: .06, rhr: 1.2, resp: .35, temp: .15, asleep: 25 }[key] || 0, m = mean(use), s = Math.max(sd(use), floor), back = key === 'hrv' ? Math.exp : x => x;
+  return { n: use.length, m, s, lo: back(m - s), hi: back(m + s), mid: back(m) };
+}
+function readiness(day, days, cfg) {
+  const b = {}, z = {}; for (const k of ['hrv', 'rhr', 'resp', 'temp', 'asleep']) { b[k] = baseline(days, k, day.date); if (b[k].m != null && day[k] != null) z[k] = clamp(((k === 'hrv' ? Math.log(day[k]) : day[k]) - b[k].m) / b[k].s, -3, 3); }
+  const need = cfg.need || 480, parts = {};
+  if (z.hrv == null || z.rhr == null || day.asleep == null) return { base: b, z, n: Math.min(b.hrv.n || 0, b.rhr.n || 0), score: null, parts };
+  parts.hrv = 13 * z.hrv; parts.rhr = -9 * z.rhr; parts.asleep = 45 * clamp((day.asleep - need) / need, -.5, .15);
+  parts.resp = z.resp != null ? -7 * Math.max(0, z.resp - 1) : 0; parts.temp = z.temp != null ? -7 * Math.max(0, Math.abs(z.temp) - 1.5) : 0;
+  const score = Math.round(clamp(62 + Object.values(parts).reduce((s, x) => s + x, 0), 1, 99));
+  return { base: b, z, parts, score, n: b.hrv.n, tag: score >= 70 ? 'forcar' : score >= 45 ? 'manter' : 'leve' };
+}
+
+/* ---------- conversa com a pulseira (não sabe de rádio nem de tela) ---------- */
+class Strap {
+  // write(bytes) envia; save(regs) só resolve com os dados gravados; on(evento, dado)
+  constructor({ write, save, on, now = () => Date.now(), wait = 6000, idle = 15000 }) { Object.assign(this, { write, save, on, now, wait, idle }); this.seq = 1; this.pend = new Map(); this.asm = {}; this.chain = Promise.resolve(); this.reset(); }
+  reset() { this.hist = null; this.chunk = []; this.tot = { recs: 0, chunks: 0, other: 0, first: null, last: null }; }
+  feed(channel, bytes) { for (const f of (this.asm[channel] ||= new Assembler()).push(bytes)) { const p = parse(f); this.route(p, f); } }
+  route(p, f) {
+    if (p.kind === 'resp') { const q = this.pend.get(p.cmd + ':' + p.origin); if (q && p.result !== 2) { this.pend.delete(p.cmd + ':' + p.origin); q(p); } }
+    else if (p.kind === 'live') this.on('live', p);
+    else if (p.kind === 'event') this.on('event', p);
+    else if (this.hist && (p.kind === 'rec' || p.kind === 'other' || p.kind === 'meta')) { this.beat(); 
+      if (p.kind === 'rec') this.chunk.push(p); else if (p.kind === 'other') { this.tot.other++; (this.tot.layouts ||= {})[p.layout] = (this.tot.layouts[p.layout] || 0) + 1; }
+      else if (p.meta === 2 && p.token) { const recs = this.chunk; this.chunk = []; this.chain = this.chain.then(() => this.commit(recs, p.token)).catch(e => this.finish('erro', e)); }
+      else if (p.meta === 3) this.chain = this.chain.then(() => this.finish('completo')); }
+    else if (p.kind === 'unknown') this.on('unknown', p);
+  }
+  async commit(recs, token) {
+    if (!this.hist) return; const now = this.now() / 1000, ok = recs.filter(r => r.ts > 1.6e9 && r.ts < now + 86400);
+    if (ok.length) await this.save(ok);                       // grava primeiro...
+    this.tot.recs += ok.length; this.tot.chunks++; for (const r of ok) { if (!this.tot.first || r.ts < this.tot.first) this.tot.first = r.ts; if (!this.tot.last || r.ts > this.tot.last) this.tot.last = r.ts; }
+    await this.write(command(this.next(), 23, [1, ...token])); // ...e só então confirma à pulseira
+    this.on('progress', { ...this.tot }); this.beat();
+  }
+  next() { this.seq = this.seq % 255 + 1; return this.seq; }
+  async ask(cmd, body, wait = this.wait) { const s = this.next(), key = cmd + ':' + s; const ans = new Promise(r => { const t = setTimeout(() => { this.pend.delete(key); r(null); }, wait); this.pend.set(key, p => { clearTimeout(t); r(p); }); }); await this.write(command(s, cmd, body)); return ans; }
+  async open() {
+    await this.write(command(1, 145, [1])); const r = await this.ask(145, [3]); return r && r.result === 1 ? hello(r.body) : null;
+  }
+  async clock() { const t = this.now(), s = Math.floor(t / 1000), k = Math.floor((t % 1000) * 32768 / 1000);
+    await this.ask(146, [1, s & 255, s >>> 8 & 255, s >>> 16 & 255, s >>> 24 & 255, k & 255, k >> 8]); const r = await this.ask(147, [1]); if (!r || r.body.length < 5) return null;
+    return new DataView(r.body.buffer, r.body.byteOffset).getUint32(1, true) - Math.floor(this.now() / 1000); }
+  live(on) { return this.ask(3, [on ? 1 : 0]); }
+  beat() { clearTimeout(this.timer); if (this.hist) this.timer = setTimeout(() => this.finish('parou'), this.idle); }
+  finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
+  async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
+}
+root.Pulse = { SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, summarize, baseline, readiness, load, mean, median, clamp, Strap };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>{
+const P = Pulse, $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), at = (s, h) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, h).getTime() / 1000; };
+const shift = (s, n) => { const [y, m, d] = s.split('-').map(Number); return iso(new Date(y, m - 1, d + n)); }, hm = t => new Date(t * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const dur = m => m == null ? '--' : Math.floor(m / 60) + 'h' + String(Math.round(m % 60)).padStart(2, '0'), nome = s => { const t = iso(new Date()); return s === t ? 'Hoje' : s === shift(t, -1) ? 'Ontem' : new Date(at(s, 12) * 1000).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '') + ' ' + +s.slice(8) + '/' + +s.slice(5, 7); };
+const br = (x, d = 0) => x == null ? '--' : x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ---- gravação no aparelho ---- */
+const DB = { db: null, mem: { hours: new Map, days: new Map, sessions: new Map, kv: new Map },
+  open() { return new Promise(r => { try { const q = indexedDB.open('gdm-pulse', 1); q.onupgradeneeded = () => ['hours', 'days', 'sessions', 'kv'].forEach(s => q.result.createObjectStore(s)); q.onsuccess = () => { this.db = q.result; r(true); }; q.onerror = () => r(false); } catch { r(false); } }); },
+  tx(store, mode, fn) { return new Promise((ok, no) => { const t = this.db.transaction(store, mode), s = t.objectStore(store), q = fn(s); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error || new Error('gravação recusada')); }); },
+  async get(s, k) { return this.db ? this.tx(s, 'readonly', o => o.get(k)) : this.mem[s].get(k); },
+  async put(s, k, v) { return this.db ? this.tx(s, 'readwrite', o => o.put(v, k)) : void this.mem[s].set(k, v); },
+  async del(s, k) { return this.db ? this.tx(s, 'readwrite', o => o.delete(k)) : void this.mem[s].delete(k); },
+  async all(s) { return this.db ? this.tx(s, 'readonly', o => o.getAll()) : [...this.mem[s].values()]; },
+  async keys(s) { return this.db ? this.tx(s, 'readonly', o => o.getAllKeys()) : [...this.mem[s].keys()]; } };
+async function saveRecs(recs) { const by = new Map; for (const r of recs) { const h = Math.floor(r.ts / 3600); (by.get(h) || by.set(h, []).get(h)).push(r); } for (const [h, a] of by) { const old = await DB.get('hours', h); await DB.put('hours', h, P.pack(P.merge(old ? P.unpack(old) : [], a))); touched.add(iso(new Date(h * 3.6e6))); touched.add(shift(iso(new Date(h * 3.6e6)), 1)); } }
+async function readRecs(a, z) { const out = []; for (let h = Math.floor(a / 3600); h < Math.ceil(z / 3600); h++) { const b = await DB.get('hours', h); if (b) for (const r of P.unpack(b)) if (r.ts >= a && r.ts < z) out.push(r); } return out; }
+const touched = new Set; let days = [], cfg = { max: 190, need: 480 }, demo = true, sel = null, sessions = [];
+
+/* ---- exemplo: 21 dias inventados, sempre marcados na faixa do topo ---- */
+function example() { const t = iso(new Date()), out = [], R = [62, 58, 66, 71, 64, 49, 57, 68, 73, 70, 61, 66, 75, 69, 54, 60, 67, 72, 65, 63, 74]; for (let i = 20; i >= 0; i--) { const d = shift(t, -i), h = R[20 - i], late = h < 56, s = at(d, 0) - (late ? -4200 : 1500) + (i * 397 % 1500), asleep = late ? 348 : 432 + i * 37 % 55, awake = late ? 46 : 17 + i * 7 % 15, bed = asleep + awake, c = []; 
+    for (let m = 0; m < bed; m++) { const w = (m > 170 && m < 170 + awake * .6) || m > bed - awake * .4; c.push([s + m * 60, Math.round((late ? 55 : 48) + 9 * Math.exp(-m / 70) + 2.6 * Math.sin(m / 14) + 2 * Math.sin(m / 43 + i) + (m / bed) * 2 + (w ? 11 : 0)), w ? 0 : 1]); }
+    out.push({ date: d, src: 'exemplo', start: s, end: s + bed * 60, bed, asleep, awake, hrv: h, rhr: Math.round(61 - h / 5.4), resp: 14.1 + (i % 5) * .12 + (late ? .9 : 0), temp: 34.1 + (i % 4) * .07 + (late ? .35 : 0), load: i ? [38, 71, 52, 18, 84, 45, 63][i % 7] : 24, steps: 5200 + i * 1733 % 7000, peak: 128 + i * 11 % 52, curve: c }); } return out; }
+
+/* ---- telas ---- */
+const svg = (el, h, body) => { const w = el.clientWidth || 360; el.setAttribute('viewBox', `0 0 ${w} ${h}`); el.innerHTML = body(w); };
+const path = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+const cur = () => days.find(d => d.date === sel) || { date: sel };
+const M = [{ k: 'hrv', n: 'HRV', u: 'ms', up: 1, d: 0 }, { k: 'rhr', n: 'Batimento de repouso', u: 'bpm', up: -1, d: 0 }, { k: 'asleep', n: 'Sono', u: '', up: 1, f: dur }, { k: 'resp', n: 'Respiração', u: 'por min', up: -1, d: 1 }, { k: 'temp', n: 'Temperatura da pele', u: '°C', up: 0, d: 1 }];
+let trend = 'hrv';
+function hoje() { const d = cur(), r = P.readiness(d, days, cfg); $('dia').textContent = nome(sel); const ds = days.map(x => x.date).sort(); $('prev').disabled = !ds.some(x => x < sel); $('next').disabled = !ds.some(x => x > sel);
+  $('score').textContent = r.score ?? '--'; const F = { forcar: 'Pode forçar', manter: 'Mantenha o ritmo', leve: 'Pegue leve hoje' };
+  $('fala').textContent = r.score != null ? F[r.tag] : d.asleep == null ? 'Sem noite registrada' : 'Conhecendo você';
+  const N = { hrv: ['HRV acima do normal', 'HRV abaixo do normal'], rhr: ['batimento de repouso baixo', 'batimento de repouso alto'], asleep: ['sono em dia', 'faltou sono'], resp: ['', 'respiração acelerada'], temp: ['', 'temperatura fora do normal'] };
+  const w = Object.entries(r.parts || {}).filter(x => Math.abs(x[1]) > 3).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2).map(([k, v]) => N[k][v > 0 ? 0 : 1]).filter(Boolean).join(' e ');
+  $('porque').textContent = r.score != null ? (w ? w[0].toUpperCase() + w.slice(1) + '.' : 'Tudo perto do seu normal.') : d.asleep == null ? 'Durma com a pulseira e busque o histórico de manhã.' : `Preciso de 7 noites para saber o seu normal. Já tenho ${r.n}.`;
+  svg($('onda'), 150, w => { const c = d.curve; if (!c || c.length < 2) return ''; const lo = Math.min(...c.map(x => x[1])) - 3, hi = Math.max(...c.map(x => x[1])) + 4, X = i => i / (c.length - 1) * w, Y = v => 128 - (v - lo) / (hi - lo) * 104, p = path(c.map((x, i) => [X(i), Y(x[1])])); return `<path d="${p}L${w} 150L0 150Z" fill="#ffffff26"/><path d="${p}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><text x="18" y="143" fill="#fff" font-size="13" font-weight="600">${hm(d.start)}</text><text x="${w - 18}" y="143" text-anchor="end" fill="#fff" font-size="13" font-weight="600">${hm(d.end)}</text>`; });
+  $('mets').innerHTML = M.map(m => { const v = d[m.k], b = r.base[m.k]; let t = b.m == null ? 'Ainda sem faixa normal' : v == null ? 'Sem leitura nesta noite' : '', cls = '', f = ''; if (b.m != null && v != null) { const a = b.lo - (b.hi - b.lo), z = b.hi + (b.hi - b.lo), q = x => P.clamp((x - a) / (z - a) * 100, 3, 97), hi = v > b.hi, lo = v < b.lo, F = m.f || (x => br(x, m.d)); t = (hi ? 'Acima' : lo ? 'Abaixo' : 'Dentro') + ` do seu normal, ${F(b.lo)} a ${F(b.hi)}`; cls = !hi && !lo ? '' : m.up && (hi ? 1 : -1) === m.up ? 'ok' : 'al'; f = `<div class="faixa"><i></i><u style="left:${q(b.lo)}%;right:${100 - q(b.hi)}%"></u><em style="left:${q(v)}%"></em></div>`; }
+    return `<div class="met"><b>${m.n}</b><div class="num">${m.f ? m.f(v) : br(v, m.d)} <small>${m.u}</small></div>${f}<span class="t ${cls}">${t}</span></div>`; }).join('');
+  $('esf').innerHTML = [['Carga, de 0 a 100', br(d.load)], ['Passos', br(d.steps)], ['Pico de batimento', br(d.peak)]].map(x => `<div><div class="num">${x[1]}</div><span class="mute">${x[0]}</span></div>`).join('');
+  const T = [['hrv', 'HRV'], ['rhr', 'Repouso'], ['asleep', 'Sono'], ['load', 'Carga']]; $('qual').innerHTML = T.map(t => `<button data-t="${t[0]}" class="${t[0] === trend ? 'main' : ''}">${t[1]}</button>`).join('');
+  const last = [...Array(14)].map((_, i) => shift(iso(new Date()), i - 13)), vs = last.map(x => days.find(y => y.date === x)?.[trend]), ok = vs.filter(x => x != null), lo = trend === 'load' ? 0 : Math.min(...ok) * .8, hi = Math.max(...ok, 1);
+  $('bars').innerHTML = last.map((x, i) => `<button data-d="${x}" class="${x === sel ? 'on' : ''}" aria-label="${esc(nome(x))}: ${vs[i] ?? 'sem dado'}"><i style="height:${vs[i] == null ? 0 : Math.max(4, (vs[i] - lo) / (hi - lo || 1) * 100)}px"></i>${+x.slice(8)}</button>`).join(''); }
+function sono() { const d = cur(); $('s-tit').textContent = d.asleep == null ? nome(sel) + ', sem noite registrada' : 'Você dormiu ' + dur(d.asleep); $('s-txt').textContent = d.asleep == null ? '' : d.start ? `De ${hm(d.start)} a ${hm(d.end)}. ${d.awake} minutos acordado no meio.` : 'Noite trazida do histórico da WHOOP.';
+  svg($('s-svg'), 230, w => { const c = d.curve; if (!c || c.length < 2) return ''; const lo = Math.floor(Math.min(...c.map(x => x[1])) / 10) * 10, hi = Math.ceil(Math.max(...c.map(x => x[1])) / 10) * 10, X = i => 34 + i / (c.length - 1) * (w - 36), Y = v => 190 - (v - lo) / (hi - lo || 1) * 176; let g = ''; for (let v = lo; v <= hi; v += 10) g += `<path d="M34 ${Y(v)}H${w}" stroke="var(--line)"/><text x="0" y="${Y(v) + 5}" font-size="13" fill="var(--mute)">${v}</text>`; let a = null; c.forEach((x, i) => { if (!x[2] && a == null) a = i; if ((x[2] || i === c.length - 1) && a != null) { g += `<rect x="${X(a)}" y="14" width="${Math.max(2, X(i) - X(a))}" height="176" fill="var(--warn)" opacity=".2"/>`; a = null; } });
+    const n = w > 520 ? 6 : 3; for (let i = 0; i <= n; i++) g += `<text x="${X(i * (c.length - 1) / n)}" y="216" font-size="13" fill="var(--mute)" text-anchor="${i ? i === n ? 'end' : 'middle' : 'start'}">${hm(c[Math.round(i * (c.length - 1) / n)][0])}</text>`; return g + `<path d="${path(c.map((x, i) => [X(i), Y(x[1])]))}" fill="none" stroke="var(--hot)" stroke-width="2.5" stroke-linejoin="round"/>`; });
+  $('s-num').innerHTML = d.asleep == null ? '' : [['do que precisa', Math.round(d.asleep / cfg.need * 100) + '%'], ['do tempo dormindo', d.bed ? Math.round(d.asleep / d.bed * 100) + '%' : '--'], ['HRV, em ms', br(d.hrv)]].map(x => `<div><div class="num">${x[1]}</div><span class="mute">${x[0]}</span></div>`).join('');
+  $('s-list').innerHTML = days.filter(x => x.asleep != null).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 14).map(x => `<button data-d="${x.date}" style="display:grid;grid-template-columns:92px minmax(0,1fr) 58px;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;text-align:left;font-weight:500"><span>${esc(nome(x.date))}</span><i style="height:12px;border-radius:6px;background:${x.date === sel ? 'var(--hot)' : 'light-dark(#efb4d3,#7a2f63)'};width:${Math.min(100, x.asleep / 600 * 100)}%"></i><b style="text-align:right">${dur(x.asleep)}</b></button>`).join(''); }
+let view = 'hoje', live = { hr: null, rr: [], hist: [] }, ses = null;
+function vivo() { const h = live.hr; $('bpm').textContent = h || '--'; const z = h ? P.clamp(Math.floor((h / cfg.max - .5) * 10) + 1, 0, 5) : 0; $('zonas').innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= z ? 'on' : ''}"></i>`).join('');
+  if (h) { const v = P.rmssd(live.rr.slice(-90)); $('v-sub').textContent = `${Math.round(h / cfg.max * 100)}% do seu máximo${v ? `. HRV do último minuto: ${Math.round(v)} ms` : ''}`; }
+  svg($('v-svg'), 150, w => { const c = live.hist.slice(-180); if (c.length < 2) return ''; const lo = Math.min(...c) - 5, hi = Math.max(...c) + 5; return `<path d="${path(c.map((v, i) => [i / (c.length - 1) * w, 140 - (v - lo) / (hi - lo) * 125]))}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`; });
+  $('ini').textContent = ses ? 'Terminar' : 'Começar'; $('marca').hidden = !ses; $('ini').disabled = !ses && !h; if (ses) { const a = ses.data.map(x => x[1]); $('ses-txt').textContent = `${esc(ses.tipo)}: ${dur((Date.now() / 1000 - ses.t0) / 60)}, média ${br(P.mean(a))}, pico ${a.length ? Math.max(...a) : '--'}, voltas marcadas: ${ses.laps.length}. Deixe a tela ligada.`; } }
+function listSes() { $('sessoes').innerHTML = sessions.sort((a, b) => b.t0 - a.t0).map(s => { const a = s.data.map(x => x[1]); return `<div class="ses"><b>${esc(s.tipo)}</b><button data-csv="${s.t0}">Exportar</button><span class="mute">${esc(nome(iso(new Date(s.t0 * 1000))))}, ${hm(s.t0)}. Média ${br(P.mean(a))}, pico ${a.length ? Math.max(...a) : '--'}${s.laps.length ? ', voltas: ' + s.laps.length : ''}</span></div>`; }).join(''); }
+function draw() { $('demo').hidden = !demo; ({ hoje, sono, vivo, puls: passos })[view](); }
+function go(v) { view = v; for (const x of ['hoje', 'sono', 'vivo', 'puls']) $('v-' + x).hidden = x !== v; document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); scrollTo(0, 0); draw(); }
+
+/* ---- pulseira ---- */
+const U = n => '0000' + n + '-0000-1000-8000-00805f9b34fb', ST = [['radio', 'Bluetooth'], ['fw', 'Versão da pulseira'], ['par', 'Pareamento'], ['trava', 'Liberação dos dados'], ['relogio', 'Relógio'], ['vivo', 'Batimento ao vivo'], ['hist', 'Histórico guardado']], step = {}, lines = [];
+const set = (k, s, t) => { step[k] = { s, t }; log(k + ': ' + t); if (view === 'puls') passos(); }, log = t => { lines.push(new Date().toLocaleTimeString('pt-BR') + ' ' + t); $('log').textContent = lines.slice(-200).join('\n'); };
+function passos() { $('passos').innerHTML = ST.map(([k, n]) => { const x = step[k] || { s: '', t: 'Ainda não testado' }; return `<div class="passo ${x.s}"><i>${x.s === 'ok' ? '✓' : x.s === 'al' ? '!' : ''}</i><div><b>${n}</b><span>${esc(x.t)}</span></div></div>`; }).join(''); }
+const warn = t => { $('p-av').hidden = !t; $('p-av').textContent = t || ''; };
+let strap = null, dev = null, gotLive = false;
+function onLive(hr, rr) { if (!hr) return; if (!gotLive) { gotLive = true; set('vivo', 'ok', 'Chegando agora'); } live.hr = hr; live.rr.push(...rr); live.rr = live.rr.slice(-600); live.hist.push(hr); live.hist = live.hist.slice(-600); if (ses) ses.data.push([Math.round(Date.now() / 1000), hr, ...rr]); if (view === 'vivo') vivo(); }
+async function connect() { warn(''); if (!navigator.bluetooth) { set('radio', 'al', 'Este navegador não tem Bluetooth'); warn('Abra este app no navegador Bluefy do iPhone. Safari e o app do Claude não dão acesso ao Bluetooth.'); return; }
+  $('con').disabled = true; for (const k in step) delete step[k]; gotLive = false; try {
+    set('radio', 'ir', 'Procurando a pulseira'); dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [P.SVC] }, { namePrefix: 'WHOOP' }], optionalServices: [P.SVC, U('180d'), U('180f'), U('180a')] });
+    dev.addEventListener('gattserverdisconnected', () => { set('radio', 'al', 'Desconectou'); live.hr = null; strap && strap.finish('desconectou'); $('sync').hidden = true; draw(); }); const g = await dev.gatt.connect(); set('radio', 'ok', 'Conectado');
+    try { const s = await g.getPrimaryService(U('180a')), rd = async u => { try { return new TextDecoder().decode((await (await s.getCharacteristic(u)).readValue())).replace(/\0/g, ''); } catch { return ''; } }; const fw = await rd(U('2a26')), hw = await rd(U('2a27')); set('fw', fw ? (/^50\.43/.test(fw) ? 'al' : 'ok') : 'al', fw ? 'Firmware ' + fw + (hw ? ', ' + hw : '') + (/^50\.43/.test(fw) ? '. Há relatos de histórico bloqueado nesta versão' : '') : 'Não informou a versão'); } catch (e) { set('fw', 'al', 'Não consegui ler: ' + e.message); }
+    try { const c = await (await g.getPrimaryService(U('180d'))).getCharacteristic(U('2a37')); c.addEventListener('characteristicvaluechanged', e => { const h = P.heartRate(e.target.value); if (!live.own) onLive(h.hr, h.rr); }); await c.startNotifications(); } catch (e) { log('batimento público: ' + e.message); }
+    set('par', 'ir', 'Aceite o pedido de emparelhar no iPhone'); const s = await g.getPrimaryService(P.SVC), tx = await s.getCharacteristic(P.CH(2)); let q = Promise.resolve();
+    strap = new P.Strap({ save: saveRecs, write: b => q = q.catch(() => { }).then(() => tx.writeValueWithResponse ? tx.writeValueWithResponse(b) : tx.writeValue(b)), on: (k, x) => { if (k === 'live') { live.own = true; onLive(x.hr, x.rr); } else if (k === 'progress') set('hist', 'ir', `${br(x.recs)} segundos recebidos, até ${x.last ? nome(iso(new Date(x.last * 1000))) + ' ' + hm(x.last) : '--'}`); else if (k === 'event') log('evento ' + x.id); } });
+    for (const n of [3, 4, 5, 7]) { const c = await s.getCharacteristic(P.CH(n)); c.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; strap.feed(n, new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); }); await c.startNotifications(); }
+    const h = await strap.open(); set('par', h ? 'ok' : 'al', h ? 'Pareada e respondendo' : 'Conectou, mas não respondeu ao nosso comando'); if (h) { log('resposta ' + JSON.stringify(h)); if (step.fw.s !== 'ok') set('fw', /^50\.43/.test(h.fw) ? 'al' : 'ok', 'Firmware ' + h.fw); set('trava', h.lock === 'livre' ? 'ok' : 'al', { livre: 'A pulseira diz que está livre', travada: 'A pulseira diz que está bloqueada', indefinido: 'A pulseira ainda não sabe dizer' }[h.lock] || 'Não informou'); if (h.lock === 'travada') warn('A própria pulseira está segurando os dados e pede assinatura ativa da WHOOP. Este app não contorna esse bloqueio.'); }
+    const k = await strap.clock(); set('relogio', k != null && Math.abs(k) < 5 ? 'ok' : 'al', k == null ? 'Sem resposta' : Math.abs(k) < 5 ? 'Certo' : `Diferença de ${k} s`); await strap.live(1); setTimeout(() => gotLive || set('vivo', 'al', 'Nada chegou em 15 segundos. A pulseira está no pulso?'), 15000); $('sync').hidden = false; await sync();
+  } catch (e) { const m = String(e.message || e); log('erro: ' + e.name + ' ' + m); if (/cancel|chooser/i.test(m) || e.name === 'NotFoundError') set('radio', 'al', 'Nenhuma pulseira escolhida'); else { set(step.radio?.s === 'ok' ? 'par' : 'radio', 'al', m); warn('Se falhou ao parear: feche o app da WHOOP, toque várias vezes na pulseira até a luz piscar azul e tente de novo.'); } } $('con').disabled = false; draw(); }
+async function sync() { $('sync').disabled = true; set('hist', 'ir', 'Pedindo à pulseira'); const r = await strap.history(); log('histórico ' + JSON.stringify(r)); if (r.recs) { set('hist', r.why === 'erro' ? 'al' : 'ok', `${br(r.recs)} segundos, de ${nome(iso(new Date(r.first * 1000)))} a ${nome(iso(new Date(r.last * 1000)))}` + (r.why === 'completo' ? '' : '. Parou antes do fim: toque em Buscar histórico')); await compute(); } else set('hist', 'al', r.why === 'completo' ? 'A pulseira disse que não tem nada novo' : r.err ? 'Erro: ' + r.err : 'Nada chegou'); $('sync').disabled = false; draw(); }
+async function compute() { if (demo) { demo = false; days = await DB.all('days'); } for (const d of [...touched].sort()) { if (d > iso(new Date())) continue; const n = await readRecs(at(shift(d, -1), 18), at(d, 15)), t = await readRecs(at(d, 0), at(shift(d, 1), 0)); if (!n.length && !t.length) continue; const o = P.summarize(d, n, t, cfg); if (o.asleep == null && o.load == null) continue; await DB.put('days', d, o); days = days.filter(x => x.date !== d).concat(o); } touched.clear(); sel = days.map(d => d.date).sort().pop() || iso(new Date()); info(); }
+async function info() { const h = await DB.keys('hours'); $('d-txt').textContent = demo ? 'Nenhum dado seu guardado ainda.' : `${days.length} dias, ${h.length} horas de registros e ${sessions.length} sessões guardadas.`; }
+
+/* ---- cópia, exportar, trazer ---- */
+async function out(name, text, type) { const f = new File([text], name, { type }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); $('d-txt').textContent = 'Arquivo enviado: ' + name; }
+const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+async function backup() { const ks = await DB.keys('hours'), hours = {}; for (const k of ks) hours[k] = b64(await DB.get('hours', k)); out('gdm-pulse-' + iso(new Date()) + '.json', JSON.stringify({ app: 'gdm-pulse', v: 1, cfg, days: demo ? [] : days, sessions, hours }), 'application/json'); }
+function csvRows(t) { const rows = [[]]; let c = '', q = false; for (let i = 0; i < t.length; i++) { const x = t[i]; if (q) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; } else if (x === '"') q = true; else if (x === ',') { rows.at(-1).push(c); c = ''; } else if (x === '\n') { rows.at(-1).push(c.replace(/\r$/, '')); c = ''; rows.push([]); } else c += x; } rows.at(-1).push(c); return rows.filter(r => r.length > 2); }
+function whoopDays(t) { const [h, ...rows] = csvRows(t.replace(/^\uFEFF/, '')), ix = re => h.findIndex(x => re.test(x)), I = { w: ix(/wake onset/i), e: ix(/cycle end/i), s: ix(/cycle start/i), hrv: ix(/heart rate variability/i), rhr: ix(/resting heart rate/i), asleep: ix(/asleep duration/i), resp: ix(/respiratory rate/i), temp: ix(/skin temp/i) }; if (I.hrv < 0 || I.rhr < 0) throw new Error('não achei as colunas de HRV e batimento de repouso. O arquivo certo é o physiological_cycles.csv.');
+  return rows.map(r => { const w = (r[I.w] || r[I.e] || r[I.s] || '').slice(0, 10), n = k => { const v = I[k] < 0 ? NaN : parseFloat(r[I[k]]); return isFinite(v) ? v : null; }; return /^\d{4}-\d\d-\d\d$/.test(w) ? { date: w, src: 'whoop', hrv: n('hrv'), rhr: n('rhr'), asleep: n('asleep'), resp: n('resp'), temp: n('temp') } : null; }).filter(d => d && (d.hrv || d.rhr)); }
+async function bring(f) { try { const t = await f.text(); let add; if (/\.csv$/i.test(f.name)) add = whoopDays(t); else { const j = JSON.parse(t); if (j.app !== 'gdm-pulse') throw new Error('este arquivo não é uma cópia do GDM Pulse.'); for (const [k, v] of Object.entries(j.hours || {})) { const nb = Uint8Array.from(atob(v), c => c.charCodeAt(0)), o = await DB.get('hours', +k); await DB.put('hours', +k, o ? P.pack(P.merge(P.unpack(nb), P.unpack(o))) : nb); } for (const s of j.sessions || []) { await DB.put('sessions', s.t0, s); sessions = sessions.filter(x => x.t0 !== s.t0).concat(s); } add = j.days || []; } if (demo) { demo = false; days = await DB.all('days'); }
+    let n = 0; for (const d of add) { const o = days.find(x => x.date === d.date); if (o && o.src !== 'whoop' && d.src === 'whoop') continue; await DB.put('days', d.date, d); days = days.filter(x => x.date !== d.date).concat(d); n++; } sel = days.map(d => d.date).sort().pop() || iso(new Date()); await info(); $('d-txt').textContent = `Trouxe ${n} dias. ` + $('d-txt').textContent; listSes(); draw(); } catch (e) { $('d-txt').textContent = 'Não consegui ler: ' + e.message; } }
+
+/* ---- botões ---- */
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); };
+document.querySelector('main').addEventListener('click', e => { const b = e.target.closest('[data-d],[data-t],[data-csv]'); if (!b) return; if (b.dataset.t) { trend = b.dataset.t; hoje(); } else if (b.dataset.csv) { const s = sessions.find(x => x.t0 == b.dataset.csv); out('sessao-' + iso(new Date(s.t0 * 1000)) + '.csv', 'unix_s,bpm,rr_ms,volta\n' + s.data.map(x => [x[0], x[1], x.slice(2).join(' '), s.laps.filter(l => l <= x[0]).length].join(',')).join('\n'), 'text/csv'); } else if (days.some(d => d.date === b.dataset.d)) { sel = b.dataset.d; draw(); if (view === 'sono') scrollTo(0, 0); } });
+const mv = n => { const ds = days.map(d => d.date).sort(), i = n > 0 ? ds.find(x => x > sel) : ds.filter(x => x < sel).pop(); if (i) { sel = i; draw(); } }; $('prev').onclick = () => mv(-1); $('next').onclick = () => mv(1);
+$('con').onclick = connect; $('sync').onclick = sync; $('copia').onclick = async e => { try { await navigator.clipboard.writeText(ST.map(([k, n]) => n + ': ' + (step[k]?.t || '-')).join('\n') + '\n\n' + lines.join('\n')); e.target.textContent = 'Copiado'; } catch { e.target.textContent = 'Selecione o texto acima e copie'; } setTimeout(() => e.target.textContent = 'Copiar relatório', 2500); };
+$('bkp').onclick = backup; $('imp').onchange = e => { if (e.target.files[0]) bring(e.target.files[0]); e.target.value = ''; };
+let lock = null; $('ini').onclick = async () => { if (!ses) { ses = { t0: Math.round(Date.now() / 1000), tipo: $('tipo').value, data: [], laps: [] }; try { lock = await navigator.wakeLock.request('screen'); } catch { } } else { const s = ses; ses = null; try { lock && lock.release(); } catch { } if (s.data.length) { await DB.put('sessions', s.t0, s); sessions.push(s); $('ses-txt').textContent = 'Sessão guardada.'; listSes(); info(); } } vivo(); }; $('marca').onclick = () => { ses.laps.push(Math.round(Date.now() / 1000)); vivo(); };
+for (const [i, k, f] of [['c-max', 'max', 1], ['c-need', 'need', 60]]) $(i).onchange = async e => { const v = parseFloat(e.target.value) * f; if (v > 0) { cfg[k] = v; await DB.put('kv', 'cfg', cfg); } };
+const ro = new ResizeObserver(() => draw());
+(async () => { days = example(); sel = days.at(-1).date; go('hoje'); await DB.open(); try { cfg = { ...cfg, ...(await DB.get('kv', 'cfg')) }; const mine = await DB.all('days'); sessions = await DB.all('sessions'); if (mine.length) { demo = false; days = mine; sel = days.map(d => d.date).sort().pop(); } } catch (e) { log('gravação: ' + e.message); } $('c-max').value = cfg.max; $('c-need').value = cfg.need / 60; listSes(); await info(); draw(); ro.observe(document.body); })();
+}</script></body></html>
