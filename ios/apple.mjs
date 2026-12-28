@@ -56,7 +56,14 @@ export async function libera(pede, versao, { espera = ms => new Promise(f => set
       const d = (await pede('GET', `builds/${b.id}/buildBetaDetail`)).data.attributes
       console.log(`Versão ${b.attributes.version} processada. Teste interno: ${d.internalBuildState}.`)
       if (d.internalBuildState === 'MISSING_EXPORT_COMPLIANCE') throw new Error('Falta responder a pergunta de criptografia na Apple.')
-      if (['IN_BETA_TESTING', 'READY_FOR_BETA_TESTING'].includes(d.internalBuildState)) return d.internalBuildState
+      if (d.internalBuildState === 'IN_BETA_TESTING' || (d.internalBuildState === 'READY_FOR_BETA_TESTING' && i > 6)) {
+        const t = await dentro(); console.log('Convite: ' + (t?.attributes?.state || 'sem informação'))
+        if (t?.attributes?.state === 'NOT_INVITED') {
+          await pede('POST', 'betaTesterInvitations', { data: { type: 'betaTesterInvitations', relationships: { app: { data: { type: 'apps', id: app.id } }, betaTester: { data: { type: 'betaTesters', id: t.id } } } } })
+          console.log('Convite enviado agora.')
+        }
+        return d.internalBuildState
+      }
     } else if (e === 'INVALID' || e === 'FAILED') throw new Error('A Apple recusou a versão no processamento: ' + e)
     else if (i % 4 === 0) console.log('Ainda processando: ' + (e || 'a versão ainda não apareceu'))
     await espera(20000)
