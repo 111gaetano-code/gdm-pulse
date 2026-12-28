@@ -30,7 +30,7 @@ jobs:
         run: |
           cd ios && mkdir -p prova
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[x for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; print(l[-1]['udid'])")
-          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b; xcrun simctl ui $ID appearance dark
           xcrun simctl install $ID sim/Build/Products/Debug-iphonesimulator/GDMPulse.app
           (xcrun simctl spawn $ID log stream --style compact --predicate 'process == "GDMPulse" AND eventMessage CONTAINS "GDM "' > prova/log.txt &) ; sleep 3
           xcrun simctl launch $ID br.gdm.pulse -simular -aba puls; sleep 40
@@ -54,7 +54,7 @@ jobs:
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          cd ios; mkdir -p /tmp/p && cp -R prova/* /tmp/p/ 2>/dev/null || true
+          cd ios; mkdir -p /tmp/p && cp -R prova/* /tmp/p/ 2>/dev/null || true; cp GDM-Pulse.ipa /tmp/p/ 2>/dev/null || true
           cd /tmp/p && for f in *.png; do sips -Z 1400 "$f" >/dev/null || true; done
           git init -q -b prova && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "prova ${{ github.run_number }}" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" prova
           cd "$GITHUB_WORKSPACE/ios"; [ -f GDM-Pulse.ipa ] || exit 0
