@@ -1,0 +1,219 @@
+// GDM Pulse, núcleo: protocolo da pulseira 5.0, registros e análise. Sem dependências.
+(function (root) {
+'use strict';
+const SVC = 'fd4b0001-cce1-4033-93ce-002d5875f58a';
+const CH = n => 'fd4b000' + n + '-cce1-4033-93ce-002d5875f58a';
+
+/* ---------- quadros ---------- */
+function crc16(b, n) { let c = 0xFFFF; for (let i = 0; i < n; i++) { c ^= b[i]; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xA001 : c >>> 1; } return c; }
+const T32 = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; t[i] = c >>> 0; } return t; })();
+function crc32(b, a, z) { let c = 0xFFFFFFFF; for (let i = a; i < z; i++) c = T32[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function command(seq, cmd, body) {
+  const inner = [35, seq & 255, cmd, ...body]; while (inner.length % 4) inner.push(0);
+  const f = new Uint8Array(inner.length + 12), v = new DataView(f.buffer);
+  f[0] = 0xAA; f[1] = 1; v.setUint16(2, inner.length + 4, true); f[4] = 0; f[5] = 1;
+  v.setUint16(6, crc16(f, 6), true); f.set(inner, 8); v.setUint32(8 + inner.length, crc32(f, 8, 8 + inner.length), true);
+  return f;
+}
+// Junta os pedaços que chegam por Bluetooth e só entrega quadro íntegro.
+class Assembler {
+  constructor() { this.buf = new Uint8Array(0); this.bad = 0; }
+  push(chunk) {
+    const j = new Uint8Array(this.buf.length + chunk.length); j.set(this.buf); j.set(chunk, this.buf.length);
+    const out = []; let i = 0;
+    while (i < j.length) {
+      if (j[i] !== 0xAA) { i++; continue; }
+      if (j.length - i < 8) break;
+      const h = j.subarray(i, i + 8), size = (h[2] | h[3] << 8) + 8;
+      if (h[1] !== 1 || size < 16 || size > 4096 || crc16(h, 6) !== (h[6] | h[7] << 8)) { this.bad++; i++; continue; }
+      if (j.length - i < size) break;
+      const f = j.slice(i, i + size), v = new DataView(f.buffer);
+      if (v.getUint32(size - 4, true) === crc32(f, 8, size - 4)) { out.push(f); i += size; } else { this.bad++; i++; }
+    }
+    this.buf = j.slice(i); return out;
+  }
+}
+const ms = t => Math.floor((t * 1000 + 512) / 1024);
+function parse(f) {
+  const v = new DataView(f.buffer, f.byteOffset, f.length), type = f[8], end = f.length - 4;
+  if (type === 36) return { kind: 'resp', cmd: f[10], origin: f[11], result: f[12], body: f.slice(13, end) };
+  if (type === 40 && f.length >= 22) {
+    const rr = []; for (let i = 0; i < f[17] && 20 + 2 * i <= end; i++) { const t = v.getUint16(18 + 2 * i, true); if (t) rr.push(ms(t)); }
+    return { kind: 'live', ts: v.getUint32(10, true), hr: f[16], rr };
+  }
+  if (type === 47 && f[9] === 18 && f.length === 124) {
+    const rr = []; for (let i = 0; i < Math.min(f[23], 4); i++) { const t = v.getUint16(24 + 2 * i, true); if (t) rr.push(ms(t)); }
+    const mot = v.getFloat32(41, true), temp = v.getUint16(73, true) / 100;
+    return { kind: 'rec', ts: v.getUint32(15, true), hr: f[22], rr, mot: mot >= 0 && mot <= 8 ? mot : null,
+      g: [45, 49, 53].map(o => v.getFloat32(o, true)), steps: v.getUint16(57, true), act: f[63] <= 2 ? f[63] : 3,
+      temp: temp >= 5 && temp <= 45 ? temp : null, state: (f[81] >> 4) & 3 };
+  }
+  if (type === 43 && f[9] === 17 && f.length === 240) { // ECG filtrado da MG, ao vivo, 100 amostras por segundo
+    const n = v.getUint16(32, true); if (n > 100) return { kind: 'unknown', type }; const x = []; for (let i = 0; i < n; i++) x.push(v.getInt16(34 + 2 * i, true));
+    return { kind: 'ecg', ts: v.getUint32(15, true), q: f[21], contact: !!(f[22] & 8), result: f[23], state: f[24], prog: f[25], why: f[26], avg: f[27], hr: f[28], x };
+  }
+  if (type === 47) return { kind: 'other', layout: f[9], ts: f.length > 19 ? v.getUint32(15, true) : 0 };
+  if (type === 48) return { kind: 'event', id: v.getUint16(10, true), ts: v.getUint32(12, true) };
+  if (type === 49 || type === 56) return { kind: 'meta', meta: f[10], token: f[10] === 2 && f.length >= 33 ? f.slice(21, 29) : null };
+  return { kind: 'unknown', type };
+}
+function hello(body) {
+  if (body.length < 107) return null;
+  const v = new DataView(body.buffer, body.byteOffset, body.length), o = { rev: body[0], battery: v.getUint32(1, true) / 10, fw: [body[91], body[92], body[93], v.getUint32(94, true)].join('.') };
+  if (body[0] === 3) { o.lock = body[103] & 0x80 ? 'indefinido' : body[103] & 0x40 ? 'travada' : 'livre'; if (body.length >= 111) o.left = v.getUint32(107, true); }
+  return o;
+}
+function heartRate(dv) { // característica pública 0x2A37
+  const fl = dv.getUint8(0); let i = 1, hr; if (fl & 1) { hr = dv.getUint16(1, true); i = 3; } else { hr = dv.getUint8(1); i = 2; }
+  if (fl & 8) i += 2; const rr = []; if (fl & 16) for (; i + 1 < dv.byteLength; i += 2) rr.push(ms(dv.getUint16(i, true)));
+  return { hr, rr };
+}
+
+/* ---------- registros compactos: 20 bytes por segundo ---------- */
+const SZ = 20;
+function pack(recs) {
+  const b = new Uint8Array(recs.length * SZ), v = new DataView(b.buffer);
+  recs.forEach((r, k) => { const o = k * SZ; v.setUint32(o, r.ts, true); b[o + 4] = r.hr; b[o + 5] = (r.state & 3) | (r.act & 3) << 2;
+    b[o + 6] = r.mot == null ? 255 : Math.min(254, Math.round(r.mot * 200)); b[o + 7] = Math.min(4, r.rr.length);
+    for (let i = 0; i < 4 && i < r.rr.length; i++) v.setUint16(o + 8 + 2 * i, r.rr[i], true);
+    v.setUint16(o + 16, r.temp == null ? 0 : Math.round(r.temp * 100), true); v.setUint16(o + 18, r.steps & 0xFFFF, true); });
+  return b;
+}
+function unpack(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.length), out = [];
+  for (let o = 0; o + SZ <= b.length; o += SZ) { const rr = []; for (let i = 0; i < b[o + 7]; i++) rr.push(v.getUint16(o + 8 + 2 * i, true)); const t = v.getUint16(o + 16, true);
+    out.push({ ts: v.getUint32(o, true), hr: b[o + 4], state: b[o + 5] & 3, act: b[o + 5] >> 2 & 3, mot: b[o + 6] === 255 ? null : b[o + 6] / 200, rr, temp: t ? t / 100 : null, steps: v.getUint16(o + 18, true) }); }
+  return out;
+}
+function merge(a, b) { const m = new Map(); for (const r of a) m.set(r.ts, r); for (const r of b) m.set(r.ts, r); return [...m.values()].sort((x, y) => x.ts - y.ts); }
+
+/* ---------- análise ---------- */
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const sd = a => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const quant = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); };
+const median = a => quant(a, .5);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+function rmssd(rr, minPairs = 20) {
+  let s = 0, n = 0; for (let i = 1; i < rr.length; i++) { const a = rr[i - 1], b = rr[i]; if (a < 300 || a > 2000 || b < 300 || b > 2000 || Math.abs(b - a) > .2 * a) continue; s += (b - a) ** 2; n++; }
+  return n >= minPairs ? Math.sqrt(s / n) : null;
+}
+function breaths(rr) { // respiração pela oscilação do intervalo entre batimentos
+  const x = rr.filter(r => r >= 300 && r <= 2000); if (x.length < 150) return null;
+  const t = [0]; for (let i = 1; i < x.length; i++) t.push(t[i - 1] + x[i] / 1000);
+  const fs = 4, N = Math.floor(t[t.length - 1] * fs); if (N < 400) return null; const y = new Float64Array(N); let k = 0;
+  for (let i = 0; i < N; i++) { const s = i / fs; while (k < t.length - 2 && t[k + 1] < s) k++; const w = (s - t[k]) / (t[k + 1] - t[k] || 1); y[i] = x[k] + (x[k + 1] - x[k]) * clamp(w, 0, 1); }
+  const W = 16; let run = 0; const z = new Float64Array(N); for (let i = 0; i < N; i++) { run += y[i]; if (i >= W) run -= y[i - W]; const c = i - W / 2; if (c >= 0 && i >= W - 1) z[c] = y[c] - run / W; }
+  let best = 0, bf = 0, sum = 0, n = 0;
+  for (let f = .13; f <= .42; f += .005) { let re = 0, im = 0; for (let i = 0; i < N; i++) { const a = 2 * Math.PI * f * i / fs, h = .5 - .5 * Math.cos(2 * Math.PI * i / (N - 1)); re += z[i] * h * Math.cos(a); im += z[i] * h * Math.sin(a); } const p = re * re + im * im; sum += p; n++; if (p > best) { best = p; bf = f; } }
+  return best / (sum / n) > 3 ? bf * 60 : null;
+}
+function minutes(recs) {
+  const m = new Map(); for (const r of recs) { const k = Math.floor(r.ts / 60); let e = m.get(k); if (!e) m.set(k, e = { t: k * 60, h: [], m: [], s: 0, c: [], n: 0 }); e.n++; if (r.hr >= 25 && r.hr <= 230) e.h.push(r.hr); if (r.mot != null) e.m.push(r.mot); if (r.state === 2) e.s++; if (r.temp != null) e.c.push(r.temp); }
+  return [...m.values()].sort((a, b) => a.t - b.t).map(e => ({ t: e.t, hr: mean(e.h), mot: mean(e.m) ?? 0, slp: e.s / e.n > .5, temp: mean(e.c) }));
+}
+function findSleep(mins) {
+  const w = mins.filter(e => e.hr); if (w.length < 90) return null;
+  const lim = quant(w.map(e => e.hr), .1) * 1.25, quiet = (i) => { let s = 0, h = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(w.length - 1, i + 2); k++) { s += w[k].mot; h += w[k].hr; n++; } return { mot: s / n, hr: h / n }; };
+  const a = w.map((e, i) => { const q = quiet(i); return (q.mot < .045 && q.hr < lim) || (e.slp && q.mot < .09); });
+  let best = null, cur = null; const close = () => { if (cur && (!best || cur.asleep > best.asleep)) best = cur; };
+  w.forEach((e, i) => { if (!a[i]) return; if (cur && e.t - cur.end <= 30 * 60) { cur.end = e.t + 60; cur.asleep++; } else { close(); cur = { start: e.t, end: e.t + 60, asleep: 1 }; } }); close();
+  if (!best || best.asleep < 90) return null;
+  best.flags = w.map((e, i) => ({ t: e.t, on: a[i], hr: e.hr })).filter(e => e.t >= best.start && e.t < best.end); return best;
+}
+function efforts(w, rhr, max) { // esforço: 10 min ou mais acima de 40% da reserva
+  const out = []; let c = null; const end = () => { if (c && c.n >= 10) out.push({ t: c.t, min: Math.round((c.e - c.t) / 60), avg: Math.round(mean(c.h)), max: Math.round(Math.max(...c.h)), load: load(c.m, rhr, max) }); c = null; };
+  for (const e of w) { if ((e.hr - rhr) / (max - rhr) >= .4) { if (c && e.t - c.e > 240) end(); if (!c) c = { t: e.t, n: 0, h: [], m: [] }; c.e = e.t + 60; c.n++; c.h.push(e.hr); c.m.push(e); } else if (c && e.t - c.e > 240) end(); } end(); return out;
+}
+function autonomy(log) { // dias restantes pela queda desde a última carga; precisa de 12 h de leitura
+  const a = [...log].sort((x, y) => x[0] - y[0]); let i = a.length - 1; while (i > 0 && a[i - 1][1] >= a[i][1]) i--; const f = a[i], l = a[a.length - 1]; if (!f || l[0] - f[0] < 43200 || f[1] - l[1] < 2) return null; return l[1] / ((f[1] - l[1]) / ((l[0] - f[0]) / 86400)); }
+function coach(days, cfg, today) { // sono da semana, regularidade e hora de deitar
+  const from = new Date(today + 'T12:00'); from.setDate(from.getDate() - 6); const lim = from.getFullYear() + '-' + String(from.getMonth() + 1).padStart(2, '0') + '-' + String(from.getDate()).padStart(2, '0');
+  const w = days.filter(d => d.date >= lim && d.date <= today && d.asleep != null), need = cfg.need || 480; if (w.length < 3) return null;
+  const debt = Math.max(0, w.reduce((s, d) => s + need - d.asleep, 0)), t = w.filter(d => d.start), mod = x => { const d = new Date(x * 1000); return d.getHours() * 60 + d.getMinutes(); };
+  const near = a => { const c = Math.atan2(mean(a.map(x => Math.sin(x / 720 * Math.PI))), mean(a.map(x => Math.cos(x / 720 * Math.PI)))) * 720 / Math.PI; return { mid: (c + 1440) % 1440, sd: Math.sqrt(mean(a.map(x => { const d = ((x - c + 2160) % 1440 + 1440) % 1440 - 720; return d * d; }))) }; };
+  const wake = cfg.wake ?? (t.length >= 3 ? near(t.map(d => mod(d.end))).mid : null), extra = Math.min(60, debt / 7), awake = t.length ? mean(t.map(d => d.awake)) : 15;
+  return { n: w.length, debt: Math.round(debt), want: Math.round(need + extra), wake, bed: wake == null ? null : Math.round((wake - need - extra - awake + 2880) % 1440), sd: t.length >= 3 ? Math.round(near(t.map(d => mod((d.start + d.end) / 2))).sd) : null };
+}
+function load(mins, rhr, max) { let T = 0; for (const e of mins) { if (!e.hr) continue; const x = clamp((e.hr - rhr) / (max - rhr), 0, 1); if (x >= .3) T += x * .64 * Math.exp(1.92 * x); } return Math.round(100 * (1 - Math.exp(-T / 140))); }
+function stepCount(recs) { let s = 0, p = null; for (const r of recs) { if (p != null) { const d = (r.steps - p) & 0xFFFF; if (d > 0 && d < 500) s += d; } p = r.steps; } return s; }
+// night: registros de 18h da véspera às 15h; day: registros de 0h a 24h.
+function summarize(date, night, day, cfg) {
+  const sl = findSleep(minutes(night)), o = { date, src: 'pulseira' }; 
+  if (sl) {
+    const inS = night.filter(r => r.ts >= sl.start && r.ts < sl.end), hv = [], br = []; 
+    for (let t = sl.start; t < sl.end; t += 300) { const rr = []; for (const r of inS) if (r.ts >= t && r.ts < t + 300) rr.push(...r.rr); const h = rmssd(rr, 100); if (h) hv.push(h); if (((t - sl.start) / 300) % 3 === 0) { const b = breaths(rr); if (b) br.push(b); } }
+    const hr = sl.flags.map(f => f.hr), roll = hr.map((_, i) => mean(hr.slice(i, i + 10))).slice(0, Math.max(1, hr.length - 9));
+    Object.assign(o, { start: sl.start, end: sl.end, bed: Math.round((sl.end - sl.start) / 60), asleep: sl.asleep, awake: Math.round((sl.end - sl.start) / 60) - sl.asleep,
+      rhr: Math.round(Math.min(...roll)), hrv: hv.length >= 6 ? Math.round(median(hv)) : null, resp: br.length >= 4 ? Math.round(median(br) * 10) / 10 : null,
+      temp: (x => x == null ? null : Math.round(x * 100) / 100)(median(inS.map(r => r.temp).filter(x => x != null))), curve: sl.flags.map(f => [f.t, Math.round(f.hr), f.on ? 1 : 0]) });
+  }
+  if (day.length) { const m = minutes(day); o.load = load(m, o.rhr || cfg.rhr || 55, cfg.max || 190); o.steps = stepCount(day); o.peak = Math.round(Math.max(0, ...m.map(e => e.hr || 0))); o.cover = Math.round(m.length / 14.4);
+    const base = o.rhr || cfg.rhr || 55, max = cfg.max || 190, w = m.filter(e => e.hr), five = new Map(); for (const e of w) { const k = Math.floor(e.t / 300) * 300; (five.get(k) || five.set(k, []).get(k)).push(e.hr); }
+    o.dayc = [...five].map(([t, a]) => [t, Math.round(mean(a))]); o.acts = efforts(w, base, max);
+    const busy = e => o.acts.some(a => e.t >= a.t - 300 && e.t < a.t + a.min * 60 + 1200) || (o.start && e.t >= o.start && e.t < o.end); o.tense = w.filter(e => !busy(e) && e.mot < .05 && e.hr >= base + 25).length; }
+  return o;
+}
+function baseline(days, key, date) {
+  const past = days.filter(d => d.date < date && d[key] != null).sort((a, b) => a.date < b.date ? 1 : -1), own = past.filter(d => d.src !== 'whoop');
+  const use = (own.length >= 7 ? own : past).slice(0, 28).map(d => key === 'hrv' ? Math.log(d[key]) : d[key]); if (use.length < 7) return { n: use.length };
+  const floor = { hrv: .06, rhr: 1.2, resp: .35, temp: .15, asleep: 25 }[key] || 0, m = mean(use), s = Math.max(sd(use), floor), back = key === 'hrv' ? Math.exp : x => x;
+  return { n: use.length, m, s, lo: back(m - s), hi: back(m + s), mid: back(m) };
+}
+function readiness(day, days, cfg) {
+  const b = {}, z = {}; for (const k of ['hrv', 'rhr', 'resp', 'temp', 'asleep']) { b[k] = baseline(days, k, day.date); if (b[k].m != null && day[k] != null) z[k] = clamp(((k === 'hrv' ? Math.log(day[k]) : day[k]) - b[k].m) / b[k].s, -3, 3); }
+  const need = cfg.need || 480, parts = {};
+  if (z.hrv == null || z.rhr == null || day.asleep == null) return { base: b, z, n: Math.min(b.hrv.n || 0, b.rhr.n || 0), score: null, parts };
+  parts.hrv = 13 * z.hrv; parts.rhr = -9 * z.rhr; parts.asleep = 45 * clamp((day.asleep - need) / need, -.5, .15);
+  parts.resp = z.resp != null ? -7 * Math.max(0, z.resp - 1) : 0; parts.temp = z.temp != null ? -7 * Math.max(0, Math.abs(z.temp) - 1.5) : 0;
+  const score = Math.round(clamp(62 + Object.values(parts).reduce((s, x) => s + x, 0), 1, 99));
+  return { base: b, z, parts, score, n: b.hrv.n, tag: score >= 70 ? 'forcar' : score >= 45 ? 'manter' : 'leve' };
+}
+
+/* ---------- conversa com a pulseira (não sabe de rádio nem de tela) ---------- */
+class Strap {
+  // write(bytes) envia; save(regs) só resolve com os dados gravados; on(evento, dado)
+  constructor({ write, save, on, now = () => Date.now(), wait = 6000, idle = 15000 }) { Object.assign(this, { write, save, on, now, wait, idle }); this.seq = 1; this.pend = new Map(); this.asm = {}; this.chain = Promise.resolve(); this.reset(); }
+  reset() { this.hist = null; this.chunk = []; this.tot = { recs: 0, chunks: 0, other: 0, first: null, last: null }; }
+  feed(channel, bytes) { for (const f of (this.asm[channel] ||= new Assembler()).push(bytes)) { const p = parse(f); this.route(p, f); } }
+  route(p, f) {
+    if (p.kind === 'resp') { const q = this.pend.get(p.cmd + ':' + p.origin); if (q && p.result !== 2) { this.pend.delete(p.cmd + ':' + p.origin); q(p); } }
+    else if (p.kind === 'live' || p.kind === 'ecg') this.on(p.kind, p);
+    else if (p.kind === 'event') this.on('event', p);
+    else if (this.hist && (p.kind === 'rec' || p.kind === 'other' || p.kind === 'meta')) { this.beat(); 
+      if (p.kind === 'rec') this.chunk.push(p); else if (p.kind === 'other') { this.tot.other++; (this.tot.layouts ||= {})[p.layout] = (this.tot.layouts[p.layout] || 0) + 1; }
+      else if (p.meta === 2 && p.token) { const recs = this.chunk; this.chunk = []; this.chain = this.chain.then(() => this.commit(recs, p.token)).catch(e => this.finish('erro', e)); }
+      else if (p.meta === 3) this.chain = this.chain.then(() => this.finish('completo')); }
+    else if (p.kind === 'unknown') this.on('unknown', p);
+  }
+  async commit(recs, token) {
+    if (!this.hist) return; const now = this.now() / 1000, ok = recs.filter(r => r.ts > 1.6e9 && r.ts < now + 86400);
+    if (ok.length) await this.save(ok);                       // grava primeiro...
+    this.tot.recs += ok.length; this.tot.chunks++; for (const r of ok) { if (!this.tot.first || r.ts < this.tot.first) this.tot.first = r.ts; if (!this.tot.last || r.ts > this.tot.last) this.tot.last = r.ts; }
+    await this.write(command(this.next(), 23, [1, ...token])); // ...e só então confirma à pulseira
+    this.on('progress', { ...this.tot }); this.beat();
+  }
+  next() { this.seq = this.seq % 255 + 1; return this.seq; }
+  async ask(cmd, body, wait = this.wait) { const s = this.next(), key = cmd + ':' + s; const ans = new Promise(r => { const t = setTimeout(() => { this.pend.delete(key); r(null); }, wait); this.pend.set(key, p => { clearTimeout(t); r(p); }); }); await this.write(command(s, cmd, body)); return ans; }
+  async open() {
+    await this.write(command(1, 145, [1])); const r = await this.ask(145, [3]); return r && r.result === 1 ? hello(r.body) : null;
+  }
+  async clock() { const t = this.now(), s = Math.floor(t / 1000), k = Math.floor((t % 1000) * 32768 / 1000);
+    await this.ask(146, [1, s & 255, s >>> 8 & 255, s >>> 16 & 255, s >>> 24 & 255, k & 255, k >> 8]); const r = await this.ask(147, [1]); if (!r || r.body.length < 5) return null;
+    return new DataView(r.body.buffer, r.body.byteOffset).getUint32(1, true) - Math.floor(this.now() / 1000); }
+  // vibração: n toques curtos. alarme: um horário, guardado na própria pulseira, dispara uma vez.
+  async buzz(n = 1) { const r = await this.ask(19, [1, 47, 152, 0, 0, 0, 0, 0, 0, 0, 0, n - 1], 9000); return !!r && r.result === 1; }
+  async alarm(ts) { const e = [ts & 255, ts >>> 8 & 255, ts >>> 16 & 255, ts >>> 24 & 255], r = await this.ask(66, [4, 1, ...e, 0, 0, 47, 152, 0, 0, 0, 0, 0, 0, 0, 0, 7, 60, 0]); return r && r.result === 1 ? await this.alarmAt() : null; }
+  async alarmAt() { const r = await this.ask(67, [4, 1]); if (!r || r.result !== 1 || r.body.length < 6 || r.body[0] !== 4) return null; return new DataView(r.body.buffer, r.body.byteOffset).getUint32(2, true); }
+  async alarmOff() { const r = await this.ask(69, [2, 1]); return !!r && r.result === 1; }
+  async ecgStart(wrist) { this.finish('pausado para o ECG'); for (const [c, b] of [[123, [1, wrist]], [139, [1, 1]], [125, [1, 1]], [20, [0]], [124, [1, 2]]]) { const r = await this.ask(c, b, 4000); if (!r || r.result !== 1) { if (c === 20) continue; await this.ecgStop(); return { ok: false, cmd: c, result: r ? r.result : null }; } } return { ok: true }; }
+  async ecgStop() { let ok = true; for (const [c, b] of [[124, [1, 1]], [125, [1, 0]], [139, [1, 0]]]) { const r = await this.ask(c, b, 4000); ok = ok && !!r && r.result === 1; } return ok; }
+  async battery() { const r = await this.ask(26, [0]); if (!r || r.result !== 1 || r.body.length < 4) return null; const x = new DataView(r.body.buffer, r.body.byteOffset).getUint32(0, true); return x > 0 && x <= 100 ? x : null; }
+  async worn() { const r = await this.ask(84, [1]); return r && r.result === 1 && r.body.length >= 4 ? r.body[3] === 1 : null; }
+  live(on) { return this.ask(3, [on ? 1 : 0]); }
+  beat() { clearTimeout(this.timer); if (this.hist) this.timer = setTimeout(() => this.finish('parou'), this.idle); }
+  finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
+  async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
+}
+root.Pulse = { SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+})(typeof window !== 'undefined' ? window : globalThis);
