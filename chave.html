@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Tudo acontece dentro do celular: a regra abaixo proíbe a página de enviar qualquer coisa para fora. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Guardar a chave</title>
+<style>
+@font-face{font-family:Archivo;src:url(fontes/Archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f7f1f6,#130716);--p1:light-dark(#fff,#1f1024);--p2:light-dark(#efe4ed,#321d38);--ink:light-dark(#26102c,#fbf0f8);--mute:light-dark(#755c7b,#b99fbc);--pink:#dc006b;--good:light-dark(#0a7449,#58d9a0);--warn:light-dark(#ad4300,#ffa253)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Archivo,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+main{max-width:460px;margin:auto;display:grid;gap:14px}
+h1{font-size:29px;font-weight:720;font-stretch:112%;letter-spacing:-.022em;line-height:1.08;margin:0}
+p{margin:0}.mute{color:var(--mute);font-size:15px}
+section{background:var(--p1);border-radius:22px;padding:18px;display:grid;gap:12px}
+section[inert]{opacity:.4}
+h2{font-size:19px;font-weight:680;margin:0}
+.b{appearance:none;border:0;border-radius:16px;min-height:56px;width:100%;background:var(--pink);color:#fff;font:680 18px Archivo,system-ui,sans-serif;display:grid;place-items:center;text-decoration:none;text-align:center;padding:12px;cursor:pointer;position:relative}
+.b:active{opacity:.8}.b:focus-within,.b:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.b input{position:absolute;inset:0;opacity:0;width:100%;font-size:17px}
+.b.q{background:var(--p2);color:var(--ink)}
+.r{font-weight:620}.ok{color:var(--good)}.al{color:var(--warn)}.r:empty{display:none}
+dl{margin:0;display:grid;gap:8px}dl div{background:var(--p2);border-radius:14px;padding:10px 14px}dt{font-size:14px;color:var(--mute)}dd{margin:0;font-weight:680}
+</style>
+</head>
+<body>
+<main>
+<h1>Guardar a chave</h1>
+<p class="mute">A chave não sai do seu celular por esta página. Ela só é copiada para você colar no GitHub.</p>
+
+<section id="s1">
+<h2>1. Escolha o arquivo</h2>
+<p class="mute">Está em Downloads e o nome começa com AuthKey.</p>
+<label class="b">Escolher arquivo<input id="f" type="file"></label>
+<p id="r1" class="r" role="status"></p>
+</section>
+
+<section id="s2" inert>
+<h2>2. Copie</h2>
+<button id="c" class="b" type="button">Copiar chave</button>
+<p id="r2" class="r" role="status"></p>
+</section>
+
+<section id="s3" inert>
+<h2>3. Cole no GitHub</h2>
+<p class="mute">Na página que abrir, preencha assim e toque em Add secret:</p>
+<dl><div><dt>Name</dt><dd>CHAVE</dd></div><div><dt>Secret</dt><dd>Segure o dedo e toque em Colar</dd></div></dl>
+<a class="b" target="_blank" rel="noopener noreferrer" href="https://github.com/111gaetano-code/gdm-pulse/settings/secrets/actions/new">Abrir o GitHub</a>
+<button id="l" class="b q" type="button">Já colei, limpar a cópia</button>
+<p id="r3" class="r" role="status"></p>
+</section>
+</main>
+<script>
+const $ = i => document.getElementById(i), diz = (e, t, ok) => { e.textContent = t; e.className = 'r ' + (ok ? 'ok' : 'al') }
+const ids = decodeURIComponent(location.hash.slice(1)).split('.')
+const idsOk = /^[A-Z0-9]{10}$/.test(ids[0]) && /^[A-Z0-9]{10}$/.test(ids[1]) && /^[0-9a-f-]{36}$/.test(ids[2])
+let texto = ''
+if (!idsOk) { $('s1').inert = true; diz($('r1'), 'Este link veio incompleto. Abra de novo pelo botão da conversa.') }
+$('f').onchange = async e => {
+  texto = ''; $('s2').inert = $('s3').inert = true; $('r2').textContent = $('r3').textContent = ''
+  const a = e.target.files[0]; if (!a) return
+  const t = a.size < 5000 ? (await a.text()).trim() : ''
+  const id = (a.name.match(/AuthKey_([A-Z0-9]{10})/) || [])[1]
+  if (!/^-----BEGIN PRIVATE KEY-----[\s\S]+-----END PRIVATE KEY-----$/.test(t)) return diz($('r1'), 'Esse não é o arquivo da chave. Escolha o que começa com AuthKey.')
+  if (id && id !== ids[1]) return diz($('r1'), 'Essa é outra chave. Escolha a AuthKey_' + ids[1] + '.')
+  texto = ids.join(' ') + '\n' + t + '\n'; $('s2').inert = false; diz($('r1'), 'Arquivo certo.', 1)
+}
+$('c').onclick = async () => {
+  try { await navigator.clipboard.writeText(texto); $('s3').inert = false; diz($('r2'), 'Copiada. Agora é só colar.', 1); $('s3').scrollIntoView({ behavior: 'smooth' }) }
+  catch { diz($('r2'), 'O celular não deixou copiar. Abra este link no Safari e tente de novo.') }
+}
+$('l').onclick = async () => { try { await navigator.clipboard.writeText(' '); texto = ''; $('f').value = ''; diz($('r3'), 'Cópia apagada. Volte à conversa e escreva "colei".', 1) } catch { diz($('r3'), 'Não deu para limpar. Copie qualquer outra coisa para apagar a chave.') } }
+</script>
+</body>
+</html>

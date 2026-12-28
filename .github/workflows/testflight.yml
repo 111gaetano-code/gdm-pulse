@@ -17,9 +17,7 @@ jobs:
         with: { persist-credentials: false }
       - name: Conferir as chaves da Apple
         env:
-          # APPLE_IDS = equipe, id da chave e issuer, separados por espaço. ASC_KEY_P8 = texto inteiro do arquivo .p8
-          IDS: ${{ secrets.APPLE_IDS }}
-          P8: ${{ secrets.ASC_KEY_P8 }}
+          CHAVE: ${{ secrets.CHAVE }}
         run: ios/chaves.sh
       - run: ios/pega-xcodegen.sh
       - name: Testar e montar
