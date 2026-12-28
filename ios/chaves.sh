@@ -2,13 +2,16 @@
 # Lê as chaves guardadas no GitHub, esconde tudo do registro e confere com a Apple.
 set -euo pipefail
 erro() { echo "::error::$1"; exit 1; }
-# CHAVE = uma linha "equipe id-da-chave issuer" seguida do texto do arquivo .p8 (a página chave.html monta assim).
-[[ "${CHAVE:-}" == *-----BEGIN* ]] || erro "Falta guardar CHAVE no GitHub, com o texto copiado da página."
-IDS="${CHAVE%%-----BEGIN*}"; P8="-----BEGIN${CHAVE#*-----BEGIN}"
+# A chave vem do segredo CHAVE (página chave.html, já com os identificadores na 1ª linha) ou de ASC_KEY_P8.
+# Os identificadores também podem vir do pedido de envio; são lidos do arquivo do evento para não saírem no registro.
+P8="${CHAVE:-${P8:-}}"
+[[ "$P8" == *-----BEGIN* ]] || erro "Não achei a chave no GitHub. Ela precisa estar em ASC_KEY_P8 (ou CHAVE), com a linha BEGIN."
+IDS="${P8%%-----BEGIN*}"; P8="-----BEGIN${P8#*-----BEGIN}"
+[ -n "${IDS//[[:space:]]/}" ] || IDS=$(node -p 'try{JSON.parse(require("fs").readFileSync(process.env.GITHUB_EVENT_PATH)).inputs.ids||""}catch{""}')
 read -r TIME ASC_KEY_ID ASC_ISSUER_ID RESTO <<< "$(printf '%s' "$IDS" | tr '\r\n\t,;' '     ')"
-[[ "$TIME" =~ ^[A-Z0-9]{10}$ && "$ASC_KEY_ID" =~ ^[A-Z0-9]{10}$ && "$ASC_ISSUER_ID" =~ ^[0-9a-f-]{36}$ && -z "$RESTO" ]] || erro "A primeira linha da CHAVE não está no formato: equipe, id da chave, issuer."
+[[ "$TIME" =~ ^[A-Z0-9]{10}$ && "$ASC_KEY_ID" =~ ^[A-Z0-9]{10}$ && "$ASC_ISSUER_ID" =~ ^[0-9a-f-]{36}$ && -z "$RESTO" ]] || erro "Os identificadores não estão no formato: equipe, id da chave, issuer."
 for v in "$TIME" "$ASC_KEY_ID" "$ASC_ISSUER_ID"; do echo "::add-mask::$v"; done
-[[ "$P8" == *"BEGIN PRIVATE KEY"* && "$P8" == *"END PRIVATE KEY"* ]] || erro "A CHAVE precisa do texto inteiro do arquivo, com as linhas BEGIN e END."
+[[ "$P8" == *"BEGIN PRIVATE KEY"* && "$P8" == *"END PRIVATE KEY"* ]] || erro "A chave precisa do texto inteiro do arquivo, com as linhas BEGIN e END."
 umask 077
 # Refaz as quebras de linha, caso o celular tenha juntado tudo numa linha só.
 C=$(printf '%s' "$P8" | tr -d '\r\n\t ' | sed -E 's/-+BEGINPRIVATEKEY-+//; s/-+ENDPRIVATEKEY-+//')

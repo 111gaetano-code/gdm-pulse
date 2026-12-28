@@ -1,7 +1,9 @@
 name: enviar para o TestFlight
 # Só roda quando o dono manda: botão "Run workflow" ou uma marca testflight-*. Pull request de fora nunca chega nas chaves.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      ids: { description: 'Equipe, id da chave e issuer, separados por espaço', required: false, type: string }
   push:
     tags: ['testflight-*']
 permissions:
@@ -18,6 +20,7 @@ jobs:
       - name: Conferir as chaves da Apple
         env:
           CHAVE: ${{ secrets.CHAVE }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
         run: ios/chaves.sh
       - run: ios/pega-xcodegen.sh
       - name: Testar e montar
