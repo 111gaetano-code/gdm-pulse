@@ -23,14 +23,48 @@ export async function confere(pede) {
   console.log('Tudo certo com a conta. App: ' + app.attributes.name)
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
-  const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE } = process.env
-  const pede = async (metodo, rota, dados) => {
-    const r = await fetch(API + rota, { method: metodo, headers: { authorization: 'Bearer ' + cracha(readFileSync(ASC_KEY_FILE, 'utf8'), ASC_KEY_ID, ASC_ISSUER_ID), 'content-type': 'application/json' }, body: dados && JSON.stringify(dados) })
-    const j = await r.json().catch(() => ({}))
-    if (r.ok) return j
-    const m = (j.errors || []).map(e => `${e.title}: ${e.detail}`).join(' | ')
-    throw new Error(`A Apple respondeu ${r.status}. ${r.status === 401 ? 'Chave, Key ID ou Issuer ID não batem. ' : r.status === 403 ? 'A chave precisa ser Admin e os contratos da conta precisam estar aceitos. ' : ''}${m}`)
+export const ligacao = ({ ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE } = process.env) => async (metodo, rota, dados) => {
+  const r = await fetch(API + rota, { method: metodo, headers: { authorization: 'Bearer ' + cracha(readFileSync(ASC_KEY_FILE, 'utf8'), ASC_KEY_ID, ASC_ISSUER_ID), 'content-type': 'application/json' }, body: dados && JSON.stringify(dados) })
+  const j = await r.json().catch(() => ({}))
+  if (r.ok) return j
+  const m = (j.errors || []).map(e => `${e.title}: ${e.detail}`).join(' | ')
+  throw Object.assign(new Error(`A Apple respondeu ${r.status}. ${r.status === 401 ? 'Chave, Key ID ou Issuer ID não batem. ' : r.status === 403 ? 'A chave precisa ser Admin e os contratos da conta precisam estar aceitos. ' : ''}${m}`), { status: r.status })
+}
+
+// Espera a Apple processar a versão e libera no TestFlight só para o dono da conta. Nunca imprime e-mail.
+export async function libera(pede, versao, { espera = ms => new Promise(f => setTimeout(f, ms)), vezes = 80, esconde = v => console.log('::add-mask::' + v) } = {}) {
+  const app = (await pede('GET', `apps?filter[bundleId]=${BUNDLE}&limit=200`)).data.find(d => d.attributes.bundleId === BUNDLE)
+  if (!app) throw new Error('Não achei a ficha do app.')
+  const dono = (await pede('GET', 'users?filter[roles]=ACCOUNT_HOLDER&limit=2')).data[0]
+  if (!dono) throw new Error('Não achei o dono da conta.')
+  const { username: email, firstName, lastName } = dono.attributes; [email, firstName, lastName].filter(Boolean).forEach(esconde)
+  const grupos = (await pede('GET', `betaGroups?filter[app]=${app.id}&limit=200`)).data
+  let grupo = grupos.find(g => g.attributes.isInternalGroup && g.attributes.hasAccessToAllBuilds)
+  if (!grupo) {
+    grupo = (await pede('POST', 'betaGroups', { data: { type: 'betaGroups', attributes: { name: 'Dono', isInternalGroup: true, hasAccessToAllBuilds: true }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data
+    console.log('Grupo interno criado.')
   }
-  confere(pede).catch(e => { console.log('::error::' + e.message); process.exit(1) })
+  const dentro = async () => (await pede('GET', `betaTesters?filter[betaGroups]=${grupo.id}&filter[email]=${encodeURIComponent(email)}&limit=10`)).data[0]
+  if (!await dentro()) {
+    await pede('POST', 'betaTesters', { data: { type: 'betaTesters', attributes: { email, firstName, lastName }, relationships: { betaGroups: { data: [{ type: 'betaGroups', id: grupo.id }] } } } })
+    console.log(await dentro() ? 'Dono incluído como testador interno.' : 'Pedido de testador enviado, mas ainda não aparece no grupo.')
+  } else console.log('Dono já é testador interno.')
+  for (let i = 0; i < vezes; i++) {
+    const b = (await pede('GET', `builds?filter[app]=${app.id}&sort=-uploadedDate&limit=10${versao ? '&filter[version]=' + versao : ''}`)).data[0]
+    const e = b?.attributes.processingState
+    if (e === 'VALID') {
+      const d = (await pede('GET', `builds/${b.id}/buildBetaDetail`)).data.attributes
+      console.log(`Versão ${b.attributes.version} processada. Teste interno: ${d.internalBuildState}.`)
+      if (d.internalBuildState === 'MISSING_EXPORT_COMPLIANCE') throw new Error('Falta responder a pergunta de criptografia na Apple.')
+      if (['IN_BETA_TESTING', 'READY_FOR_BETA_TESTING'].includes(d.internalBuildState)) return d.internalBuildState
+    } else if (e === 'INVALID' || e === 'FAILED') throw new Error('A Apple recusou a versão no processamento: ' + e)
+    else if (i % 4 === 0) console.log('Ainda processando: ' + (e || 'a versão ainda não apareceu'))
+    await espera(20000)
+  }
+  throw new Error('A Apple ainda não terminou de processar. Rode de novo mais tarde.')
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  const pede = ligacao();
+  (process.argv[2] === 'libera' ? libera(pede, process.argv[3]) : confere(pede)).catch(e => { console.log('::error::' + e.message); process.exit(1) })
 }

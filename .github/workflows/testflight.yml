@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       ids: { description: 'Equipe, id da chave e issuer, separados por espaço', required: false, type: string }
+      so_liberar: { description: 'Não envia de novo, só libera a versão que já está na Apple', required: false, type: boolean, default: false }
   push:
     tags: ['testflight-*']
 permissions:
@@ -12,6 +13,7 @@ concurrency:
   group: testflight
 jobs:
   enviar:
+    if: ${{ !inputs.so_liberar }}
     runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
@@ -38,6 +40,24 @@ jobs:
           plutil -insert manageAppVersionAndBuildNumber -bool NO "$O"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/GDMPulse.xcarchive" -exportOptionsPlist "$O" -exportPath "$RUNNER_TEMP/saida" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/chave.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           echo "Enviado: versão $(plutil -extract ApplicationProperties.CFBundleShortVersionString raw "$RUNNER_TEMP/GDMPulse.xcarchive/Info.plist") (${{ github.run_number }}). A Apple leva alguns minutos para liberar no TestFlight."
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chave.p8"
+  liberar:
+    needs: enviar
+    if: ${{ !cancelled() && (needs.enviar.result == 'success' || inputs.so_liberar) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Conferir as chaves da Apple
+        env:
+          CHAVE: ${{ secrets.CHAVE }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: ios/chaves.sh
+      - name: Esperar a Apple e liberar para o dono
+        run: ASC_KEY_FILE="$RUNNER_TEMP/chave.p8" node ios/apple.mjs libera ${{ !inputs.so_liberar && github.run_number || '' }}
       - name: Apagar a chave
         if: always()
         run: rm -f "$RUNNER_TEMP/chave.p8"
