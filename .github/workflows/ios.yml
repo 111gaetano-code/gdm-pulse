@@ -34,12 +34,16 @@ jobs:
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b; xcrun simctl ui $ID appearance dark
           xcrun simctl install $ID sim/Build/Products/Debug-iphonesimulator/GDMPulse.app
           (xcrun simctl spawn $ID log stream --style compact --predicate 'process == "GDMPulse" AND eventMessage CONTAINS "GDM "' > prova/log.txt &) ; sleep 3
-          xcrun simctl launch $ID br.gdm.pulse -simular -aba puls; sleep 40
-          xcrun simctl io $ID screenshot prova/1-pulseira.png
-          for a in hoje sono agenda vivo corpo temp press check; do xcrun simctl terminate $ID br.gdm.pulse; xcrun simctl launch $ID br.gdm.pulse -simular -aba $a; sleep 12; xcrun simctl io $ID screenshot prova/2-$a.png; done
+          foto() { n=$(grep -c 'GDM tela desenhada' prova/log.txt || true); xcrun simctl terminate $ID br.gdm.pulse 2>/dev/null || true; xcrun simctl launch $ID br.gdm.pulse $2 >/dev/null
+            for i in $(seq 1 45); do [ "$(grep -c 'GDM tela desenhada' prova/log.txt || true)" -gt "$n" ] && break; sleep 2; done
+            [ "$(grep -c 'GDM tela desenhada' prova/log.txt || true)" -gt "$n" ] || { echo "SEM TELA: $1"; echo "$1" >> prova/sem-tela.txt; }
+            sleep $3; xcrun simctl io $ID screenshot prova/$1.png >/dev/null 2>&1; }
+          foto 1-pulseira "-simular -aba puls" 25
+          for a in hoje sono agenda vivo corpo temp press check; do foto 2-$a "-simular -aba $a" 8; done
           D=$(xcrun simctl get_app_container $ID br.gdm.pulse data); (cd "$D/Library/Application Support/dados" && find . -type f | xargs ls -la) > prova/arquivos.txt || true
-          xcrun simctl terminate $ID br.gdm.pulse; xcrun simctl launch $ID br.gdm.pulse; sleep 6; xcrun simctl io $ID screenshot prova/3-sem-simular.png
-          tail -60 prova/log.txt; tail -30 prova/arquivos.txt
+          foto 3-sem-simular "" 5
+          grep 'GDM tela' prova/log.txt; test ! -f prova/sem-tela.txt
+          tail -20 prova/log.txt; tail -30 prova/arquivos.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: prova, path: ios/prova }

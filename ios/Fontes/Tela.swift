@@ -6,16 +6,24 @@ import WebKit
 final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
     weak var web: WKWebView?
     var viva = false
+    private var inicio = Date(), refez = false
     private var motor: Motor { .shared }
 
     func recado(_ json: String) { DispatchQueue.main.async { self.web?.evaluateJavaScript("window.gdmNative&&gdmNative(\(json))", completionHandler: nil) } }
 
     func carrega() {
         guard let u = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web") else { return }
-        web?.loadFileURL(u, allowingReadAccessTo: u.deletingLastPathComponent())
+        inicio = Date(); web?.loadFileURL(u, allowingReadAccessTo: u.deletingLastPathComponent())
+        // Se a página não responder, tenta mais uma vez em vez de deixar a tela em branco.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+            guard let self, !self.viva, !self.refez, UIApplication.shared.applicationState == .active else { return }
+            self.refez = true; NSLog("GDM tela sem resposta, abrindo de novo"); self.carrega()
+        }
     }
 
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { viva = false; carrega() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { NSLog("GDM tela derrubada pelo iPhone, abrindo de novo"); viva = false; carrega() }
+    func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { NSLog("GDM tela falhou: %@", e.localizedDescription) }
+    func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { NSLog("GDM tela não abriu: %@", e.localizedDescription) }
 
     func userContentController(_ c: WKUserContentController, didReceive msg: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         let fim: (Any?, String?) -> Void = { r, e in DispatchQueue.main.async { e == nil ? replyHandler(r ?? NSNull(), nil) : replyHandler(nil, e) } }
@@ -34,6 +42,10 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
             DispatchQueue.main.async { UIImpactFeedbackGenerator(style: .light).impactOccurred() }; fim(nil, nil)
         case "fundo":
             let k = UserDefaults.standard; k.set([s(1), s(2), s(3)], forKey: "tema"); DispatchQueue.main.async { self.pinta() }; fim(nil, nil)
+        case "desenhou":
+            NSLog("GDM tela desenhada: %@, %d ms", s(1), Int(Date().timeIntervalSince(inicio) * 1000)); fim(nil, nil)
+        case "erro":
+            NSLog("GDM tela erro: %@", s(1)); fim(nil, nil)
         case "pronta":
             motor.visivel(UIApplication.shared.applicationState == .active); viva = true
             let v = motor.aAbrir; motor.aAbrir = nil; fim(v.map { "\"\($0)\"" }, nil)
