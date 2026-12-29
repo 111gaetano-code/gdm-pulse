@@ -11,6 +11,7 @@ final class Motor {
     let q = DispatchQueue(label: "gdm.motor", qos: .userInitiated)
     let cofre = Cofre()
     weak var tela: Ponte?
+    var aAbrir: String? // tela pedida por um aviso antes de a página carregar
     private var js: JSContext!
     private var m: JSValue!
     private var radioBT: Radio!
@@ -55,8 +56,8 @@ final class Motor {
         let log: @convention(block) (String) -> Void = { t in NSLog("GDM %@", t) }
         let busy: @convention(block) (Bool) -> Void = { [weak self] b in self?.segura(b) }
         let ask: @convention(block) () -> Void = { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
-        let notify: @convention(block) (String, String, String, Double) -> Void = { id, titulo, texto, seg in
-            let c = UNMutableNotificationContent(); c.title = titulo; c.body = texto; c.sound = .default
+        let notify: @convention(block) (String, String, String, Double, String) -> Void = { id, titulo, texto, seg, tipo in
+            let c = UNMutableNotificationContent(); c.title = titulo; c.body = texto; c.sound = .default; c.categoryIdentifier = tipo
             let t = seg > 0 ? UNTimeIntervalNotificationTrigger(timeInterval: seg, repeats: false) : nil
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: t))
         }
@@ -117,6 +118,10 @@ final class Motor {
             self.pedido += 1; self.respostas[self.pedido] = fim
             self.chama("call", [self.pedido, op, args])
         }
+    }
+
+    func abre(_ v: String) {
+        if let t = tela, t.viva { t.recado("{\"k\":\"abre\",\"v\":\"\(v)\"}") } else { aAbrir = v }
     }
 
     func visivel(_ v: Bool) {

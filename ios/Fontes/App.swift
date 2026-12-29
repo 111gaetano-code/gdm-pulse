@@ -4,12 +4,31 @@ import UserNotifications
 
 final class Delegado: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ app: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        UNUserNotificationCenter.current().delegate = self
+        let c = UNUserNotificationCenter.current()
+        c.delegate = self
+        c.setNotificationCategories([UNNotificationCategory(identifier: "pergunta", actions: [
+            UNNotificationAction(identifier: "limpo", title: "Não bebi, dia normal", options: []),
+            UNNotificationAction(identifier: "responder", title: "Responder", options: [.foreground]),
+        ], intentIdentifiers: [], options: [])])
         Motor.shared.liga() // precisa ser já na abertura: é assim que o iOS devolve a conexão em segundo plano
         return true
     }
 
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler f: @escaping (UNNotificationPresentationOptions) -> Void) { f([.banner, .sound]) }
+
+    /// Tocar no aviso abre a tela certa. "Não bebi, dia normal" arquiva o dia sem abrir o app.
+    func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler f: @escaping () -> Void) {
+        let id = r.notification.request.identifier
+        if r.actionIdentifier == "limpo" {
+            Motor.shared.pede("checkNada", "[]") { _, _ in DispatchQueue.main.async(execute: f) }
+            return
+        }
+        if r.actionIdentifier != UNNotificationDismissActionIdentifier {
+            let v = id.hasPrefix("check") ? "check" : id.hasPrefix("deitar") || id.hasPrefix("acordar") ? "agenda" : id == "bateria" || id == "carregador" || id == "longe" ? "puls" : "hoje"
+            DispatchQueue.main.async { Motor.shared.abre(v) }
+        }
+        f()
+    }
 }
 
 @main

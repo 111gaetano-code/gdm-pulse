@@ -46,7 +46,7 @@ function parse(f) {
     const mot = v.getFloat32(41, true), temp = v.getUint16(73, true) / 100;
     return { kind: 'rec', ts: v.getUint32(15, true), hr: f[22], rr, mot: mot >= 0 && mot <= 8 ? mot : null,
       g: [45, 49, 53].map(o => v.getFloat32(o, true)), steps: v.getUint16(57, true), act: f[63] <= 2 ? f[63] : 3,
-      temp: temp >= 5 && temp <= 45 ? temp : null, state: (f[81] >> 4) & 3 };
+      temp: temp >= 5 && temp <= 45 ? temp : null, aux: [69, 71].map(o => v.getUint16(o, true) / 10).filter(x => x >= 5 && x <= 60), state: (f[81] >> 4) & 3 };
   }
   if (type === 43 && f[9] === 17 && f.length === 240) { // ECG filtrado da MG, ao vivo, 100 amostras por segundo
     const n = v.getUint16(32, true); if (n > 100) return { kind: 'unknown', type }; const x = []; for (let i = 0; i < n; i++) x.push(v.getInt16(34 + 2 * i, true));
@@ -221,6 +221,59 @@ function sleepScore(day, days, cfg) {
   const W = parts.reduce((a, p) => a + p.w, 0), score = Math.round(clamp(Math.min(parts.reduce((a, p) => a + p.w * p.v, 0) / W * 100, h * 100 + 3), 1, 100)), pior = parts.map(p => [p.k, p.w * (1 - p.v)]).sort((a, b) => b[1] - a[1])[0];
   return { score, parts, need, falta, pior: pior[1] > 2.5 ? pior[0] : null, tag: score >= 85 ? 'otimo' : score >= 70 ? 'bom' : 'fraco' };
 }
+/* ---------- agenda do sono ---------- */
+const isoDe = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const naHora = (date, min) => { const [y, m, d] = date.split('-').map(Number); return Math.round(new Date(y, m - 1, d, Math.floor(min / 60), min % 60).getTime() / 1000); };
+// Depois da meia-noite e antes das 5h ainda é a noite do dia anterior: é nela que o diário entra.
+const diaDaNoite = now => { const d = new Date(now * 1000); if (d.getHours() < 5) d.setDate(d.getDate() - 1); return isoDe(d); };
+// Próximo despertar: o ajuste de uma noite só vale mais que a rotina da semana.
+function nextWake(cfg, now) {
+  const hj = isoDe(new Date(now * 1000));
+  for (let i = 0; i < 9; i++) { const d = daysAgo(hj, -i), [y, m, q] = d.split('-').map(Number), dia = new Date(y, m - 1, q).getDay(), um = cfg.umavez && cfg.umavez.date === d ? cfg.umavez : null;
+    const op = um ? um.h == null ? [] : [{ h: um.h, src: 'umavez' }] : (cfg.agenda || []).filter(a => a.on !== false && a.dias.includes(dia)).map(a => ({ h: a.h, src: 'agenda', id: a.id }));
+    const l = op.map(o => ({ ...o, date: d, ts: naHora(d, o.h) })).filter(o => o.ts > now + 60).sort((a, b) => a.ts - b.ts); if (l.length) return l[0]; }
+  return null;
+}
+const META = { completo: 1, bom: .85, minimo: .7 };
+// Plano da próxima noite: a que horas deitar para acordar no horário marcado, com o sono que o corpo pede.
+function plan(cfg, days, now) {
+  let w = nextWake(cfg, now); const t = days.filter(d => d.start && d.end).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 7);
+  if (!w) { if (t.length < 3) return null; const mod = t.map(d => { const x = new Date(d.end * 1000); return x.getHours() * 60 + x.getMinutes(); }), a = Math.atan2(mean(mod.map(x => Math.sin(x / 720 * Math.PI))), mean(mod.map(x => Math.cos(x / 720 * Math.PI)))) * 720 / Math.PI, h = Math.round((a + 1440) % 1440), hj = isoDe(new Date(now * 1000)); w = { h, src: 'costume', date: hj, ts: naHora(hj, h) }; if (w.ts <= now + 60) { w.date = daysAgo(hj, -1); w.ts = naHora(w.date, h); } }
+  const nx = sleepNeed(w.date, days, cfg), meta = META[cfg.meta] ? cfg.meta : 'completo', alvo = Math.round(nx.total * META[meta]), awake = Math.round(clamp(t.length ? mean(t.map(d => d.awake || 0)) : 18, 8, 45)), bed = w.ts - (alvo + awake) * 60;
+  return { ...w, wake: w.ts, bed, need: nx.total, nx, meta, alvo, awake, passou: now > bed, cabe: Math.max(0, Math.round((w.ts - Math.max(now, bed)) / 60 - awake)) };
+}
+
+/* ---------- pergunta da noite: o que o dia deixou para a noite ---------- */
+const semAlcool = (x, diary) => { const q = diary[daysAgo(x.date, 1)]; return !(q && q.alcool); };
+function nightStudy(day, days, diary) { // uma noite contra as suas noites limpas
+  if (!day || day.asleep == null) return null; const mark = diary[daysAgo(day.date, 1)] || null, past = days.filter(x => x.date !== day.date && x.date >= daysAgo(day.date, 90) && x.asleep != null), clean = past.filter(x => semAlcool(x, diary)), ref = clean.length >= 3 ? clean : past.length >= 3 ? past : null; if (!ref) return { mark, n: past.length, rows: [] };
+  const piso = { hrv: 3, rhr: 1.5, asleep: 20, nota: 4, temp: .15 }, rows = []; for (const k of ['rhr', 'hrv', 'nota', 'asleep', 'temp']) { const v = ref.map(x => x[k]).filter(x => x != null); if (day[k] == null || v.length < 3) continue; const m = median(v), d = day[k] - m, s = Math.max(piso[k], 1.48 * median(v.map(x => Math.abs(x - m)))); rows.push({ k, v: day[k], ref: m, d, z: d / s }); }
+  return { mark, n: ref.length, limpo: clean.length >= 3, rows };
+}
+function doses(days, diary, k) { // quanto cada dose mexe na sua noite; precisa de 5 noites com e 5 sem
+  const p = days.map(x => { const q = diary[daysAgo(x.date, 1)]; return q && x[k] != null ? [Math.min(6, +q.alcool || 0), x[k]] : null; }).filter(Boolean), com = p.filter(x => x[0] > 0).length; if (com < 5 || p.length - com < 5) return { com, sem: p.length - com };
+  const mx = mean(p.map(x => x[0])), my = mean(p.map(x => x[1])), sx = p.reduce((s, x) => s + (x[0] - mx) ** 2, 0), b = p.reduce((s, x) => s + (x[0] - mx) * (x[1] - my), 0) / sx, e = Math.sqrt(p.reduce((s, x) => s + (x[1] - my - b * (x[0] - mx)) ** 2, 0) / Math.max(1, p.length - 2) / sx) || 1e-6; return { com, sem: p.length - com, por: b, sure: Math.abs(b / e) >= 2.9 };
+}
+const grupos = (g, extra) => { if (g[0].length < 5 || g[1].length < 5) return null; const a = mean(g[1]), b = mean(g[0]), se = Math.sqrt(sd(g[1]) ** 2 / g[1].length + sd(g[0]) ** 2 / g[0].length) || 1e-6; return { ...extra, with: a, without: b, n: [g[1].length, g[0].length], t: (a - b) / se, sure: Math.abs((a - b) / se) >= 2.9 }; };
+function autoHabits(days) { // hábitos que a própria pulseira viu, sem precisar marcar nada
+  const by = new Map(days.map(d => [d.date, d])), carga = days.map(d => d.load).filter(x => x != null), alto = carga.length >= 12 ? Math.max(45, quant(carga, .7)) : null, ini = days.filter(d => d.start).map(d => (d.start - naHora(d.date, 0)) / 60), meio = ini.length >= 10 ? median(ini) : null, out = [];
+  const T = { autoCarga: d => { const v = by.get(daysAgo(d.date, 1)); return alto == null || !v || v.load == null ? null : v.load >= alto; }, autoTreino: d => { const v = by.get(daysAgo(d.date, 1)); if (!v || !d.start || !v.acts || !v.acts.length) return null; const u = Math.max(...v.acts.map(a => a.t + a.min * 60)); return d.start - u < 3 * 3600 && d.start > u; }, autoTarde: d => meio == null || !d.start ? null : (d.start - naHora(d.date, 0)) / 60 > meio + 60 };
+  for (const tag in T) for (const k of ['hrv', 'rhr', 'asleep', 'nota']) { if (tag === 'autoTarde' && k === 'asleep') continue; const g = [[], []]; for (const d of days) { const r = T[tag](d); if (r != null && d[k] != null) g[r ? 1 : 0].push(d[k]); } const x = grupos(g, { tag, k, lim: tag === 'autoCarga' ? Math.round(alto) : null }); if (x) out.push(x); }
+  return out.sort((x, y) => Math.abs(y.t) - Math.abs(x.t));
+}
+
+/* ---------- temperatura da pele ---------- */
+function tempMin(recs) { const m = new Map(); for (const r of recs) { if (r.temp == null) continue; const k = Math.floor(r.ts / 60), e = m.get(k) || [0, 0]; e[0] += r.temp; e[1]++; m.set(k, e); } return [...m].sort((a, b) => a[0] - b[0]).map(([k, e]) => [k * 60, Math.round(e[0] / e[1] * 100) / 100]); }
+
+/* ---------- pressão, sempre medida por aparelho de braço ---------- */
+// Faixas para medida em casa da Diretriz Brasileira de Hipertensão de 2025: normal abaixo de 12 por 8, limite de casa 13 por 8.
+const treinoDe = d => !d || d.load == null ? null : d.load >= 60 ? 3 : d.load >= 35 ? 2 : d.load >= 12 ? 1 : 0; // sugestão pela carga que a pulseira viu
+function pressClass(s, d) { return s >= 180 || d >= 110 ? 'urgente' : s >= 130 || d >= 80 ? 'acima' : s >= 120 ? 'atencao' : s < 90 || d < 60 ? 'baixa' : 'normal'; }
+function pressMean(list, now, dias) { const l = list.filter(x => x.t > now - dias * 86400 && x.t <= now + 60); return l.length ? { s: Math.round(mean(l.map(x => x.s))), d: Math.round(mean(l.map(x => x.d))), n: l.length, dias: new Set(l.map(x => isoDe(new Date(x.t * 1000)))).size } : null; }
+function pressLinks(list, days, diary) { // a pressão de um dia contra a noite que veio antes dele
+  const by = new Map(days.map(d => [d.date, d])), dia = new Map(); for (const x of list) { const k = isoDe(new Date(x.t * 1000)), e = dia.get(k) || []; e.push(x.s); dia.set(k, e); } const L = [...dia].map(([k, v]) => ({ k, s: mean(v), d: by.get(k), q: diary[daysAgo(k, 1)] })), mh = median(L.map(x => x.d && x.d.hrv).filter(x => x != null)), out = [];
+  const T = { sono: x => x.d && x.d.asleep != null ? x.d.asleep < 420 : null, hrv: x => x.d && x.d.hrv != null && mh != null ? x.d.hrv < mh : null, alcool: x => x.q ? !!x.q.alcool : null, tenso: x => x.q && x.q.tenso != null ? !!x.q.tenso : null }; for (const tag in T) { const g = [[], []]; for (const x of L) { const r = T[tag](x); if (r != null) g[r ? 1 : 0].push(x.s); } const e = grupos(g, { tag }); if (e) out.push(e); } return out;
+}
 function baseline(days, key, date) {
   const past = days.filter(d => d.date < date && d[key] != null).sort((a, b) => a.date < b.date ? 1 : -1), own = past.filter(d => d.src !== 'whoop');
   const use = (own.length >= 7 ? own : past).slice(0, 28).map(d => key === 'hrv' ? Math.log(d[key]) : d[key]); if (use.length < 7) return { n: use.length };
@@ -283,5 +336,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);

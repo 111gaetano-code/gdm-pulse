@@ -1,2 +1,4 @@
-import fs from 'fs'; const l = p => fs.readFileSync(p, 'utf8'); fs.mkdirSync('dist/fontes', { recursive: true }); for (const f of fs.readdirSync('fontes')) fs.copyFileSync('fontes/' + f, 'dist/fontes/' + f);
-fs.writeFileSync('dist/index.html', l('src/pagina.html').replace('/*CSS*/', () => l('src/estilo.css')).replace('/*CORE*/', () => l('core.js')).replace('/*APP*/', () => l('src/app.js'))); console.log(fs.statSync('dist/index.html').size);
+// Junta tudo em uma página só (index.html) e copia para dentro do app de iPhone.
+import fs from 'fs'; import { execSync } from 'child_process'; const l = p => fs.readFileSync(p, 'utf8');
+fs.writeFileSync('index.html', l('src/pagina.html').replace('/*CSS*/', () => l('src/estilo.css')).replace('/*CORE*/', () => l('core.js')).replace('/*APP*/', () => l('src/icones.js') + l('src/app.js')));
+execSync('ios/monta.sh'); console.log(fs.statSync('index.html').size);

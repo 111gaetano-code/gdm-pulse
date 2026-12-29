@@ -5,6 +5,7 @@ import WebKit
 /// A tela é a mesma página do app web, guardada dentro do app. Funciona sem internet.
 final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
     weak var web: WKWebView?
+    var viva = false
     private var motor: Motor { .shared }
 
     func recado(_ json: String) { DispatchQueue.main.async { self.web?.evaluateJavaScript("window.gdmNative&&gdmNative(\(json))", completionHandler: nil) } }
@@ -14,7 +15,7 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         web?.loadFileURL(u, allowingReadAccessTo: u.deletingLastPathComponent())
     }
 
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { carrega() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { viva = false; carrega() }
 
     func userContentController(_ c: WKUserContentController, didReceive msg: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         let fim: (Any?, String?) -> Void = { r, e in DispatchQueue.main.async { e == nil ? replyHandler(r ?? NSNull(), nil) : replyHandler(nil, e) } }
@@ -27,10 +28,15 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
             partilha(s(1), s(2)); fim(nil, nil)
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (a.count > 1 ? a[1] as? Bool : nil) ?? false; fim(nil, nil)
+        case "certo":
+            DispatchQueue.main.async { UINotificationFeedbackGenerator().notificationOccurred(.success) }; fim(nil, nil)
         case "toque":
             DispatchQueue.main.async { UIImpactFeedbackGenerator(style: .light).impactOccurred() }; fim(nil, nil)
+        case "fundo":
+            let k = UserDefaults.standard; k.set([s(1), s(2), s(3)], forKey: "tema"); DispatchQueue.main.async { self.pinta() }; fim(nil, nil)
         case "pronta":
-            motor.visivel(UIApplication.shared.applicationState == .active); fim(nil, nil)
+            motor.visivel(UIApplication.shared.applicationState == .active); viva = true
+            let v = motor.aAbrir; motor.aAbrir = nil; fim(v.map { "\"\($0)\"" }, nil)
         default:
             let m = motor, x = s(1), y = s(2), z = s(3)
             m.q.async {
@@ -47,6 +53,21 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
                 }
             }
         }
+    }
+
+    /// O fundo atrás da página, o teclado e a barra de status seguem o tema escolhido.
+    func pinta() {
+        let g = UserDefaults.standard.stringArray(forKey: "tema") ?? []
+        let claro = Self.cor(g.first) ?? UIColor(red: 0.965, green: 0.945, blue: 0.969, alpha: 1), escuro = Self.cor(g.count > 1 ? g[1] : nil) ?? UIColor(red: 0.078, green: 0.024, blue: 0.082, alpha: 1)
+        web?.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? escuro : claro }
+        let m = g.count > 2 ? g[2] : "auto", e: UIUserInterfaceStyle = m == "claro" ? .light : m == "escuro" ? .dark : .unspecified
+        web?.overrideUserInterfaceStyle = e
+        for c in UIApplication.shared.connectedScenes { (c as? UIWindowScene)?.windows.forEach { $0.overrideUserInterfaceStyle = e } }
+    }
+
+    private static func cor(_ h: String?) -> UIColor? {
+        guard let h, h.count == 7, h.first == "#", let v = UInt32(h.dropFirst(), radix: 16) else { return nil }
+        return UIColor(red: CGFloat(v >> 16 & 255) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1)
     }
 
     private func partilha(_ nome: String, _ texto: String) {
@@ -76,10 +97,10 @@ struct Tela: UIViewRepresentable {
         w.scrollView.showsVerticalScrollIndicator = false
         w.allowsLinkPreview = false
         w.isOpaque = false
-        w.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.075, green: 0.027, blue: 0.086, alpha: 1) : UIColor(red: 0.969, green: 0.945, blue: 0.965, alpha: 1) }
         w.navigationDelegate = context.coordinator
         if #available(iOS 16.4, *) { w.isInspectable = true }
         context.coordinator.web = w
+        context.coordinator.pinta()
         Motor.shared.tela = context.coordinator
         context.coordinator.carrega()
         return w
