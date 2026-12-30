@@ -75,13 +75,15 @@ jobs:
           echo "2a039f54baaea35377e88bd7aae1a9826928128a9c2c59175acbc2bd3f40e394  skills/hinge/scripts/hinge" | shasum -a 256 -c -
           echo "623d9ddc8e0668de344cc243455277e89ef20ae526dd55e8eefa677f6ed10fb3  skills/hinge/scripts/hinge_helper.m" | shasum -a 256 -c -
       - name: Abrir no Duo e passar por todas as posições
+        env: { TEMAS: "${{ github.event_name == 'push' && 'escuro' || 'escuro claro' }}" }
         run: |
           ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
           # Tela de fora é a 1, a de dentro é a 3.
           foto() { sleep 3; xcrun simctl io $ID screenshot --display=$2 $P/$M/$1.png >/dev/null 2>&1 || echo "sem foto $M $1" | tee -a $P/posicoes.txt; }
           pos() { case $1 in fechado) $H 0;; livro) $H 110;; aberto) $H 180;; em-pe) $H orient landscape-left;; deitado) $H orient portrait;; esac >/dev/null || echo "POSIÇÃO FALHOU: $M $a $1" | tee -a $P/posicoes.txt; }
-          ios/abre.sh $P "-simular -aba puls" 20
-          for M in escuro claro; do
+          # A primeira abertura só esquenta o simulador, que às vezes leva minutos. Daqui para a frente toda tela tem que desenhar.
+          ios/abre.sh $P "-simular -aba puls" 20; rm -f $P/sem-tela.txt
+          for M in $TEMAS; do
             mkdir -p $P/$M; [ $M = claro ] && xcrun simctl ui $ID appearance light
             date +%T; for a in hoje sono agenda vivo corpo temp press check resp snap ecg puls; do
               pos fechado; ios/abre.sh $P "-simular -aba $a" 3; foto $a-1-fechado 1
