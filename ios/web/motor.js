@@ -13,8 +13,9 @@ const hm = t => { const d = new Date(t * 1000); return two(d.getHours()) + ':' +
 const nap = t => new Promise(r => root.setTimeout(r, t)), msg = e => e && e.message ? e.message : String(e);
 
 /* ---------- gravação ---------- */
+const faixaSes = new Map(); // começo e fim de cada sessão, para não reler as sessões inteiras
 const get = (s, k) => { const t = H.load(s, String(k)); return t == null || t === '' ? undefined : JSON.parse(t); };
-const put = (s, k, v) => { if (!H.save(s, String(k), JSON.stringify(v))) throw new Error('o iPhone não gravou ' + s); };
+const put = (s, k, v) => { if (!H.save(s, String(k), JSON.stringify(v))) throw new Error('o iPhone não gravou ' + s); if (s === 'sessions') faixaSes.delete(String(k)); };
 const keys = s => JSON.parse(H.keys(s) || '[]');
 const lines = get('kv', 'log') || []; let sujo = 0;
 const log = t => { lines.push(iso(new Date()).slice(5) + ' ' + new Date().toTimeString().slice(0, 8) + ' ' + t); if (lines.length > 400) lines.splice(0, 100); if (++sujo > 15) { sujo = 0; try { put('kv', 'log', lines); } catch { } } H.log(t); };
@@ -27,7 +28,7 @@ function hora(h) { const s = H.loadB64('hours', String(h)); if (!s) return []; c
 function ler(a, z) { const out = []; for (let h = Math.floor(a / 3600); h < Math.ceil(z / 3600); h++) for (const r of hora(h)) if (r.ts >= a && r.ts < z) out.push(r); return out; }
 const tocados = new Set(get('kv', 'tocados') || []);
 async function guarda(recs) { const by = new Map(); for (const r of recs) { const h = Math.floor(r.ts / 3600); (by.get(h) || by.set(h, []).get(h)).push(r); } let n = tocados.size; for (const [h, a] of by) { const d = iso(new Date(h * 3.6e6)); tocados.add(d); tocados.add(shift(d, 1)); } if (tocados.size !== n) put('kv', 'tocados', [...tocados]); let q = null; for (const r of recs) if (r.temp != null && (!q || r.ts > q.ts)) q = r; for (const [h, a] of by) if (!H.append('hours', String(h), b64(P.pack(a)))) throw new Error('o iPhone não gravou os registros'); for (const h of by.keys()) tcache.delete(h); if (q && q.ts > ((pul.temp || {}).t || 0) && q.ts < Date.now() / 1000 + 300) { pul.temp = { t: q.ts, v: q.temp, aux: q.aux || [] }; emit({ k: 'temp', ...pul.temp }); } }
-async function calcula() { const hj = iso(new Date()), lista = [...tocados].sort(); let mudou = 0; for (const d of lista) { if (d <= hj) { const n = ler(at(shift(d, -1), 18), at(d, 15)), t = ler(at(d, 0), at(shift(d, 1), 0)); if (n.length || t.length) { const o = P.summarize(d, n, t, cfg, fixes[d]); if (o.asleep != null || o.load != null) { put('days', d, o); todos().set(d, o); mudou++; manha(o); } } await nap(0); } tocados.delete(d); } put('kv', 'tocados', [...tocados]); if (mudou) { emit({ k: 'dias' }); agenda(); } return mudou; }
+async function calcula() { const hj = iso(new Date()), lista = [...tocados].sort(); let mudou = 0; for (const d of lista) { if (d <= hj) { const n = ler(at(shift(d, -1), 18), at(d, 15)), t = ler(at(d, 0), at(shift(d, 1), 0)); if (n.length || t.length) { const o = P.summarize(d, n, t, cfg, fixes[d]); if (o.asleep != null || o.load != null) { put('days', d, o); todos().set(d, o); mudou++; manha(o); } procura(d); } await nap(0); } tocados.delete(d); } put('kv', 'tocados', [...tocados]); if (mudou) { emit({ k: 'dias' }); agenda(); } return mudou; }
 
 /* ---------- temperatura: média por minuto, com cada hora guardada depois de lida ---------- */
 const tcache = new Map(), thora = h => { if (!tcache.has(h)) tcache.set(h, P.tempMin(hora(h))); return tcache.get(h); };
@@ -90,17 +91,17 @@ const leMc = () => get('kv', 'marcas') || [], gravaMc = l => put('kv', 'marcas',
 const precisa = () => { const n = agoraMc(); return leMc().some(m => m.t1 < n - 5 && n - m.t1 < D14 && !pronta(m)); };
 // Horário do último registro que já está no iPhone. A pulseira entrega do mais antigo para o mais novo: se ele passou do fim da sessão, o que ela tinha já veio.
 const ultimoReg = () => { const n = agoraMc() + 60; for (const h of keys('hours').map(Number).filter(h => h * 3600 <= n).sort((a, b) => b - a)) { const r = hora(h).filter(x => x.ts <= n); if (r.length) return r[r.length - 1].ts; } return 0; };
-const estadoMc = () => { const fw = (M.dev || {})['2A26'] || null; return { marcas: leMc(), ate: ultimoReg(), fw, ruim: P.fwRuim(fw) }; }, contaMc = () => emit({ k: 'marcas', ...estadoMc() }), tiraSes = m => { if (m.ses != null) { H.save('sessions', String(m.ses), ''); emit({ k: 'sessoes' }); } };
+const estadoMc = () => { const fw = (M.dev || {})['2A26'] || null; return { marcas: leMc(), ate: ultimoReg(), fw, ruim: P.fwRuim(fw) }; }, contaMc = () => emit({ k: 'marcas', ...estadoMc() }), tiraSes = m => { if (m.ses != null) { H.save('sessions', String(m.ses), ''); faixaSes.delete(String(m.ses)); emit({ k: 'sessoes' }); } };
 const durMc = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : dur(m); };
 function montaMc(ids) {
-  const l = leMc(), n = agoraMc(); if (!l.length) return; const alvo = l.filter(m => m.t1 <= n && (ids ? ids.includes(m.id) : n - m.t1 < D14 && (!pronta(m) || m.r.hist || (m.r.n < m.r.tot * .98 && n - m.t1 < 3 * 86400)))), ate = ultimoReg(); let ses = false;
+  const l = leMc(), n = agoraMc(); if (!l.length) return; const alvo = l.filter(m => m.t1 <= n && (ids ? ids.includes(m.id) : n - m.t1 < D14 && (!pronta(m) || m.r.hist || (m.r.n < m.r.tot * .98 && n - m.t1 < 3 * 86400)))), ate = ultimoReg(), cede = []; let ses = false;
   for (const m of alvo) {
     const x = P.montar(ler(m.t0, m.t1), m.t0, m.t1), chegou = ate >= m.t1, hist = !chegou && Math.max(pul.sync || 0, negou) / 1000 >= m.t1 + 1200, fim = chegou || hist, v = m.r || {}, bom = fim && x.n >= 10, bpm = x.data.map(d => d[1]);
     m.r = { n: x.n, tot: x.tot, fim: fim ? 1 : 0, hist: hist ? 1 : 0, ate, em: v.fim && v.n === x.n ? v.em : Math.round(n), ...(bom ? { med: Math.round(P.mean(bpm)), pico: bpm.reduce((a, b) => Math.max(a, b), 0) } : {}) };
-    if (bom && (m.ses == null || v.n !== x.n)) { let k = m.ses; if (k == null) for (k = m.t0; (s => s && s.marca !== m.id)(get('sessions', k)); k++); put('sessions', k, { t0: k, t1: m.t1, tipo: m.tipo, data: x.data, laps: [], mem: x.n, marca: m.id, cob: x.n / x.tot, furos: x.furos }); m.ses = k; ses = true; }
+    if (bom && (m.ses == null || v.n !== x.n)) { let k = m.ses; if (k == null) for (k = m.t0; (s => s && s.marca !== m.id)(get('sessions', k)); k++); put('sessions', k, { t0: k, t1: m.t1, tipo: m.tipo, data: x.data, laps: [], mem: x.n, marca: m.id, cob: x.n / x.tot, furos: x.furos }); m.ses = k; ses = true; cede.push([m.t0, m.t1]); }
     if (fim && (!v.fim || (v.n < 10 && x.n >= 10))) { H.unnotify('corrida' + m.id); log(`modo corrida: ${x.n} de ${x.tot} s com batimento${hist ? ', histórico não veio' : ''}`); if (!M.vis && cfg.avisos !== false && n - m.t1 < 2 * 86400) { const c = x.n / x.tot; avisa('corrida' + m.id, bom ? `${m.tipo}: sessão montada` : hist ? `${m.tipo}: o histórico não veio` : `${m.tipo}: sem batimento`, bom ? `Média ${m.r.med} e pico ${m.r.pico} bpm.` + (c < .95 ? ` Batimento em ${durMc(x.n)} de ${durMc(x.tot)}.` : '') : hist ? 'A pulseira respondeu, mas não entregou esse horário. Abra para ver o que fazer.' : 'A pulseira não leu batimento nesse horário.', 0); } }
   }
-  if (alvo.length) gravaMc(l); if (ses) emit({ k: 'sessoes' }); contaMc();
+  if (alvo.length) gravaMc(l); for (const f of cede) cedeAt(f); if (ses) emit({ k: 'sessoes' }); contaMc();
 }
 // Dois avisos por sessão marcada: 15 minutos antes, para conferir a pulseira, e 10 depois do fim, se ela ainda não tiver entregado.
 function agendaMc() { const n = agoraMc(); let q = 0; for (const m of leMc()) { if (n - m.t1 > 3600 || pronta(m)) continue; const vale = cfg.avisos !== false && q++ < 12, poe = (id, t, a, b) => vale && t > n + 30 ? avisa(id, a, b, t - n) : H.unnotify(id); poe('corrida-antes' + m.id, m.t0 - 900, `${m.tipo} às ${hm(m.t0)}`, 'Pulseira no pulso e bem presa. O iPhone pode ficar no box.'); if (!vale || m.t1 + 600 > n + 30) poe('corrida' + m.id, m.t1 + 600, `${m.tipo} terminou`, 'Chegue com a pulseira perto do iPhone. Eu baixo o batimento e monto a sessão.'); } }
@@ -110,16 +111,54 @@ const opsMc = {
     if (v && v.t0 === t0 && v.t1 === t1) { v.tipo = String(m.tipo); const s = v.ses != null && get('sessions', v.ses); if (s) { s.tipo = v.tipo; put('sessions', v.ses, s); emit({ k: 'sessoes' }); } gravaMc(l); }
     else { if (v) { tiraSes(v); H.unnotify('corrida-antes' + id); H.unnotify('corrida' + id); } gravaMc(l.filter(x => x !== v).concat({ id, t0, t1, tipo: String(m.tipo) })); montaMc([id]); }
     agendaMc(); if (precisa()) root.setTimeout(() => sync(true), 50); return estadoMc(); },
-  mcApaga: id => { const l = leMc(), v = l.find(x => x.id === id); if (v) { tiraSes(v); H.unnotify('corrida-antes' + id); H.unnotify('corrida' + id); gravaMc(l.filter(x => x !== v)); } return estadoMc(); },
+  mcApaga: id => { const l = leMc(), v = l.find(x => x.id === id); if (v) { if (v.ses != null) somem([v.t0, v.t1]); tiraSes(v); H.unnotify('corrida-antes' + id); H.unnotify('corrida' + id); gravaMc(l.filter(x => x !== v)); } return estadoMc(); },
   mcJunta: a => { const l = leMc(), t = new Set(l.map(x => x.id)); gravaMc(l.concat((a || []).filter(x => x && x.id && x.t1 > x.t0 && !t.has(x.id)))); agendaMc(); return estadoMc(); } };
+
+/* ---------- atividades: o que ele fez aparece sozinho ----------
+   Os dias e as sessões não mudam: a lista fica à parte, em kv 'ativ' { v, l }, e só o motor grava ali. v = 1 quando o histórico antigo já foi olhado.
+   Cada uma: { id, t0, t1, tipo, por, duv, f, r }. por: 'dados', 'aprendeu' ou 'voce'. duv: só pergunta. ed e cob: horário mexido por ele, e a faixa que o app não toca mais. del: apagada, fica guardada para não voltar.
+   Sessão gravada e modo corrida mandam: onde eles existem, o app não cria outra. */
+const leAt = () => { const a = get('kv', 'ativ'); return a && Array.isArray(a.l) ? a : { v: 0, l: [] }; }, gravaAt = a => { put('kv', 'ativ', a); emit({ k: 'ativ' }); }; let idAt = 0; const novoAt = () => idAt = Math.max(Date.now(), idAt + 1);
+const sesPerto = (a, z) => { const o = []; for (const k of keys('sessions')) { const t = +k; if (t > z || t < a - 86400) continue; let f = faixaSes.get(k); if (!f) { const s = get('sessions', k); if (!s) continue; faixaSes.set(k, f = [s.t0, s.t1 || s.t0]); } if (f[1] > a) o.push(f); } for (const m of leMc()) if (m.t0 < z && m.t1 > a) o.push([m.t0, m.t1]); if (ses) o.push([ses.t0, 9e9]); return o; };
+const repouso = d => { const o = todos().get(d); if (o && o.rhr) return o.rhr; const v = lista().filter(x => x.rhr && x.date < d).sort((x, y) => x.date < y.date ? 1 : -1).slice(0, 7).map(x => x.rhr); return v.length ? Math.round(P.median(v)) : cfg.rhr || 55; };
+const resumeAt = x => { x.r = P.resumoAtiv(ler(x.t0 - 90, x.t1 + 240), x.t0, x.t1, repouso(iso(new Date(x.t0 * 1000))), cfg.max || 190); return x; }, abertos = new Set();
+function procura(d, velho) {
+  if (cfg.ativ === false) return 0; const de = at(d, 0), ate = at(shift(d, 1), 0), a0 = de - 10800, z0 = ate + 10800, recs = ler(a0, z0); if (!recs.length) return 0; const n = Date.now() / 1000, fim = recs[recs.length - 1].ts, A = leAt(), sono = [];
+  for (const o of [todos().get(d), todos().get(shift(d, 1))]) if (o) { if (o.start) sono.push([o.start, o.end]); for (const c of o.naps || []) sono.push([c.t, c.t + c.min * 60]); }
+  const fora = sesPerto(a0, z0).map(f => [f[0] - 300, f[1] + 300]).concat(A.l.filter(x => x.del || x.ed).map(x => { const c = x.cob || [x.t0, x.t1]; return x.del ? [c[0] - 600, c[1] + 600] : c; }));
+  let falta = false; const ach = P.atividades(recs, { rhr: repouso(d), max: cfg.max || 190, sono, fora }).filter(x => { if (x.t0 < de || x.t0 >= ate) return false; if (fim < x.t1 + 480 && n - x.t1 < 7200) { falta = true; return false; } return !(x.duv && n - x.t1 > 2 * 86400); }); falta ? abertos.add(d) : abertos.delete(d);
+  if (!ach.length) return 0; const { novos, mudou } = P.encaixa(A.l, ach, novoAt); if (!mudou.length) return 0; for (const x of mudou) resumeAt(x); gravaAt(A); if (novos.length) log(`atividades em ${d}: ${novos.map(x => `${x.tipo || 'atividade'}${x.duv ? ' (dúvida)' : ''} ${hm(x.t0)} a ${hm(x.t1)}`).join(', ')}`);
+  if (!velho && !M.vis && cfg.avisos !== false) for (const x of novos) if (!x.duv && x.tipo !== 'Caminhada' && n - x.t1 < 6 * 3600) avisa('ativ' + x.id, `${x.tipo || 'Atividade'}: ${durMc(x.t1 - x.t0)}`, `Média ${x.r.med} e pico ${x.r.pico} bpm. ` + (x.tipo ? 'Toque para conferir.' : 'Toque para dizer o que foi.'), 0); return novos.length;
+}
+// O histórico que já estava no iPhone, uma vez só, sem avisar e sem tocar em dia nenhum.
+let olhando = false; async function procuraTudo() { if (olhando) return; olhando = true; try { const D = new Set(keys('hours').map(h => iso(new Date(h * 3.6e6)))); for (const d of [...D].sort()) { procura(d, true); await nap(0); } const A = leAt(); if (!A.v) { A.v = 1; gravaAt(A); } } catch (e) { log('atividades: ' + msg(e)); } finally { olhando = false; } }
+// A sessão do modo corrida ficou pronta: o que o app tinha achado sozinho naquele horário sai, e o que sobra em volta é olhado de novo.
+function cedeAt(f) { const A = leAt(), l = A.l.filter(x => x.del || x.ed || x.sim || x.por === 'voce' || Math.min(x.t1, f[1]) - Math.max(x.t0, f[0]) <= 60); if (l.length === A.l.length) return; A.l = l; gravaAt(A); procura(iso(new Date(f[0] * 1000)), true); }
+// Ele apagou uma sessão do modo corrida: o app não pode trazer aquele horário de volta com outro nome.
+const somem = f => { const A = leAt(); if (A.l.some(x => P.cobre([x.t0, x.t1], f) >= .5)) return; A.l.push({ id: novoAt(), t0: f[0], t1: f[1], del: 1 }); gravaAt(A); };
+const estadoAt = () => { const l = leAt().l; return { l: l.filter(x => !x.del), x: l.filter(x => x.del).map(x => x.cob || [x.t0, x.t1]), on: cfg.ativ !== false, desfaz: !!antesAt }; }; let antesAt = null;
+const mudaAt = f => { const A = leAt(), velha = JSON.parse(JSON.stringify(A.l)), acha = id => { const x = A.l.find(y => y.id === id && !y.del); if (!x) throw new Error('não achei essa atividade'); return x; }; f(A.l, acha); A.l.sort((x, y) => x.t0 - y.t0); antesAt = { velha, ids: new Set(velha.concat(A.l).map(x => x.id)) }; gravaAt(A); return estadoAt(); };
+// Horário escolhido por ele: precisa ter batimento guardado e não passar por cima de outra.
+const confereAt = (l, t0, t1, eu = []) => { if (!(t0 > 1.6e9) || !(t1 - t0 >= 180) || t1 - t0 > 43200 || t1 > Date.now() / 1000 + 60) throw new Error('horario'); if (l.some(x => !x.del && !x.duv && !eu.includes(x.id) && Math.min(x.t1, t1) - Math.max(x.t0, t0) > 60)) throw new Error('outra'); if (sesPerto(t0, t1).some(f => Math.min(f[1], t1) - Math.max(f[0], t0) > 60)) throw new Error('sessao'); };
+const refazAt = x => { const recs = ler(x.t0, x.t1), L = P.passoMin(recs).filter(e => e.hr); if (L.length < 2) throw new Error('vazio'); x.f = P.perfil(L, repouso(iso(new Date(x.t0 * 1000))), cfg.max || 190); return resumeAt(x); };
+const opsAt = {
+  atEstado: estadoAt, atProcura: async () => { await procuraTudo(); return estadoAt(); },
+  atTipo: (id, tipo) => mudaAt((l, acha) => { const x = acha(id); x.tipo = tipo ? String(tipo) : null; x.por = tipo ? 'voce' : null; x.duv = 0; x.sim = 1; x.vis = 1; }), atSim: id => mudaAt((l, acha) => { const x = acha(id); x.duv = 0; x.sim = 1; x.vis = 1; }), atViu: id => { const A = leAt(), x = A.l.find(y => y.id === id); if (x && !x.vis) { x.vis = 1; put('kv', 'ativ', A); } H.unnotify('ativ' + id); return true; },
+  atHora: (id, a, z) => mudaAt((l, acha) => { const x = acha(id), t0 = Math.round(a), t1 = Math.round(z), c = x.cob || [x.t0, x.t1]; confereAt(l, t0, t1, [id]); x.cob = [Math.min(c[0], t0), Math.max(c[1], t1)]; Object.assign(x, { t0, t1, ed: 1, duv: 0, vis: 1 }); refazAt(x); }),
+  atDivide: (id, t) => mudaAt((l, acha) => { const x = acha(id), c = x.cob || [x.t0, x.t1], k = Math.round(t); if (!(k - x.t0 >= 180 && x.t1 - k >= 180)) throw new Error('horario'); const y = { ...x, id: novoAt(), t0: k, cob: [k, c[1]], ed: 1, duv: 0 }; Object.assign(x, { t1: k, cob: [c[0], k], ed: 1, duv: 0 }); refazAt(x); refazAt(y); l.push(y); }),
+  atJunta: (id, outro) => mudaAt((l, acha) => { const x = acha(id), y = acha(outro), t0 = Math.min(x.t0, y.t0), t1 = Math.max(x.t1, y.t1), a = x.cob || [x.t0, x.t1], b = y.cob || [y.t0, y.t1]; confereAt(l, t0, t1, [id, outro]); l.splice(l.indexOf(y), 1); Object.assign(x, { t0, t1, cob: [Math.min(a[0], b[0]), Math.max(a[1], b[1])], ed: 1, duv: 0, vis: 1 }, x.tipo ? {} : { tipo: y.tipo, por: y.por }); refazAt(x); }),
+  atApaga: id => { H.unnotify('ativ' + id); return mudaAt((l, acha) => { acha(id).del = 1; }); },
+  atNova: o => { let id = null; const e = mudaAt(l => { const t0 = Math.round(o.t0), t1 = Math.round(o.t1); confereAt(l, t0, t1); id = novoAt(); for (const x of l.filter(x => x.duv && !x.del && Math.min(x.t1, t1) > Math.max(x.t0, t0))) l.splice(l.indexOf(x), 1); l.push(refazAt({ id, t0, t1, tipo: o.tipo ? String(o.tipo) : null, por: o.tipo ? 'voce' : null, duv: 0, ed: 1, mao: 1, vis: 1 })); }); return { ...e, id }; },
+  atDesfaz: () => { if (antesAt) { const A = leAt(), b = antesAt; antesAt = null; A.l = b.velha.concat(A.l.filter(x => !b.ids.has(x.id))).sort((x, y) => x.t0 - y.t0); gravaAt(A); } return estadoAt(); },
+  atRecebe: a => { const A = leAt(); A.l = P.uneAtiv(A.l, a && a.l); gravaAt(A); return estadoAt(); } };
 
 /* ---------- cópia de segurança (copia.js) ---------- */
 const cs = root.GDMCopia(H, P, { get, put, keys, iso, nap, log, emit, msg, un64, b64, avisa, avisos: () => cfg.avisos !== false,
-  depois: async (datas, tudo) => { leCfg(); dias = null; tcache.clear(); if (tudo) for (const h of keys('hours')) { const d = iso(new Date(h * 3.6e6)); datas.push(d, shift(d, 1)); } for (const d of datas) tocados.add(d); if (tocados.size) { put('kv', 'tocados', [...tocados]); await calcula(); } agenda(); ajustaVivo(); arma(); } });
-M.copR = cs.volta;
+  depois: async (datas, tudo) => { leCfg(); dias = null; tcache.clear(); if (tudo) for (const h of keys('hours')) { const d = iso(new Date(h * 3.6e6)); datas.push(d, shift(d, 1)); } for (const d of datas) tocados.add(d); if (tocados.size) { put('kv', 'tocados', [...tocados]); await calcula(); } faixaSes.clear(); procuraTudo(); agenda(); ajustaVivo(); arma(); } });
+M.copR = cs.volta; M.b64 = b64;
 
 /* ---------- pedidos da tela ---------- */
-const ops = { ...cs.ops, ...opsMc,
+const ops = { ...cs.ops, ...opsMc, ...opsAt,
   estado: () => ({ link: M.link, pronta: !!M.pronta, step: M.step, pul, ses, log: lines.slice(-200), conhecida: H.known() }),
   visivel: v => { M.vis = v; if (v) agenda(); if (v && M.perdeu) { M.perdeu = false; emit({ k: 'volta' }); } if (!v) { try { put('kv', 'log', lines); } catch { } } ajustaVivo(); if (v) { M.wake(); root.setTimeout(() => cs.auto(), 6000); } return true; },
   conectar: () => { H.ask(); H.connect(); return true; }, esquecer: () => { H.forget(); return true; }, sync: () => sync(true), cfg: () => { leCfg(); ajustaVivo(); agenda(); arma(); return true; },
@@ -135,6 +174,6 @@ const ops = { ...cs.ops, ...opsMc,
 M.call = async (id, op, args) => { try { const r = await ops[op](...JSON.parse(args)); H.reply(id, JSON.stringify(r === undefined ? null : r), null); } catch (e) { log(op + ': ' + msg(e)); H.reply(id, null, msg(e)); } };
 leCfg(); pul = { ...pul, ...(get('kv', 'pul') || {}), chg: null, worn: null }; { const s = get('kv', 'sesviva'); if (s && Date.now() / 1000 - s.t0 < 43200) ses = s; }
 if (get('kv', 'calc') !== 5) { for (const h of keys('hours')) { const d = iso(new Date(h * 3.6e6)); tocados.add(d); tocados.add(shift(d, 1)); } if (tocados.size) put('kv', 'tocados', [...tocados]); put('kv', 'calc', 5); }
-cs.retoma().catch(e => log('cópia: ' + msg(e))); root.setTimeout(() => { try { agenda(); } catch (e) { log('agenda: ' + msg(e)); } }, 500); if (tocados.size) root.setTimeout(() => calcula().catch(e => log('cálculo: ' + msg(e))), 1000); log('motor ligado');
+cs.retoma().catch(e => log('cópia: ' + msg(e))); root.setTimeout(() => { try { agenda(); } catch (e) { log('agenda: ' + msg(e)); } }, 500); root.setTimeout(async () => { try { if (tocados.size) await calcula(); } catch (e) { log('cálculo: ' + msg(e)); } if (!leAt().v) procuraTudo(); }, 1000); log('motor ligado');
 M.ops = ops; M.copia = cs; return M; };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -275,6 +275,73 @@ function montar(recs, t0, t1) {
   return { data, furos, n: data.length, tot: t1 - t0 };
 }
 
+/* ---------- atividades: o treino que ele fez aparece sozinho ----------
+   O que a pulseira guarda por segundo: batimento, movimento, contador de passos e uma classe (0 parado, 1 andando, 2 correndo). O sentido da classe vem de quem estudou a pulseira 5.0, não da WHOOP, então ela só ajuda: quem decide é a cadência.
+   Só corrida a pé e caminhada ganham nome pelos dados. O resto é "Atividade" até ele dizer o que foi, e daí em diante as parecidas aprendem com ele. */
+function passoMin(recs) {
+  const m = new Map(); let p = null;
+  for (const r of recs) { const k = Math.floor(r.ts / 60); let e = m.get(k); if (!e) m.set(k, e = { t: k * 60, h: [], m: [], st: 0, run: 0, walk: 0, s: 0, n: 0 }); e.n++; if (r.hr >= 25 && r.hr <= 230) e.h.push(r.hr); if (r.mot != null) e.m.push(r.mot); if (r.state === 2) e.s++;
+    if (p) { const dt = r.ts - p.ts, d = (r.steps - p.steps) & 0xFFFF; if (dt > 0 && dt <= 60 && d > 0 && d <= dt * 5 + 5) { e.st += d; if (r.act === 2) e.run += d; else if (r.act === 1) e.walk += d; } } p = r; }
+  return [...m.values()].map(e => ({ t: e.t, hr: mean(e.h), mot: mean(e.m) ?? 0, c: e.st * 60 / Math.max(20, e.n), run: e.run, walk: e.walk, slp: e.s / e.n > .5, n: e.n }));
+}
+const ehCorrer = e => { const q = e.run + e.walk; return e.c >= 140 || (e.c >= 115 && q > 0 && e.run / q >= .5); }, mexeu = e => e.mot >= .12 || e.c >= 15, parte = (a, f) => a.length ? a.filter(f).length / a.length : 0;
+// Retrato de um trecho: é com ele que o app compara uma atividade com as que ele já corrigiu.
+function perfil(L, rhr, max) {
+  const x = L.map(e => (e.hr - rhr) / Math.max(40, max - rhr)), mt = L.map(e => e.mot), r = L.reduce((s, e) => s + e.run, 0), w = L.reduce((s, e) => s + e.walk, 0), d = new Date(L[0].t * 1000), c2 = (v, n) => Math.round(v * n) / n;
+  return { c: Math.round(median(L.map(e => e.c))), r: r + w ? c2(r / (r + w), 100) : 0, m: c2(median(mt), 1000), dm: c2(quant(mt, .75) - quant(mt, .25), 1000), x: c2(mean(x), 100), dx: c2(sd(x), 1000), d: L.length, h: c2(d.getHours() + d.getMinutes() / 60, 10) };
+}
+function nomeDe(L) { // só dá nome quando os passos sustentam
+  const R = L.filter(ehCorrer), c = R.map(e => e.c), faixa = quant(c, .75) - quant(c, .25), r = L.reduce((s, e) => s + e.run, 0), q = r / (r + L.reduce((s, e) => s + e.walk, 0) || 1);
+  if (R.length >= 8 && R.length >= L.length * .5 && faixa <= 45 && (q >= .5 || faixa <= 20)) return 'Corrida a pé'; // vibração de carro também conta passo, mas sem ritmo
+  return parte(L, e => e.c >= 60) >= .7 && R.length < L.length * .2 && q <= .3 && mean(L.map(e => e.x)) <= .6 ? 'Caminhada' : null;
+}
+// o: { rhr, max, sono: [[de, até]], fora: [[de, até]] }. Em "fora" entra o que já tem dono: sessão gravada, modo corrida, atividade que ele corrigiu ou apagou.
+function atividades(recs, o) {
+  const res = Math.max(40, o.max - o.rhr), em = (l, t) => (l || []).some(b => t + 60 > b[0] && t < b[1]), M = passoMin(recs).filter(e => e.hr && e.n >= 15 && !e.slp && !em(o.sono, e.t) && !em(o.fora, e.t)), S = []; if (M.length < 10) return []; for (const e of M) e.x = (e.hr - o.rhr) / res;
+  const muro = (a, z) => (o.fora || []).concat(o.sono || []).some(b => b[0] < z && b[1] > a), vao = (i, j) => M[j].t - M[i].t - 60;
+  // 1. esforço: a partir de 40% da reserva de batimento, aceitando descanso entre séries se ele continuou mexendo
+  let c = null; const poe = () => { if (c && c.n >= 8 && c.n >= (c.z - c.a + 1) * .5) S.push([c.a, c.z]); c = null; };
+  M.forEach((e, i) => { if (e.x < .4) return; if (c) { const v = vao(c.z, i), q = M.slice(c.z + 1, i); if (muro(M[c.z].t + 60, e.t) || !(v <= 300 || (v <= 600 && q.length * 60 >= v * .6 && mean(q.map(y => y.x)) >= .25 && parte(q, mexeu) >= .5))) poe(); } if (!c) c = { a: i, n: 0 }; c.z = i; c.n++; }); poe();
+  const cola = (i, j) => M[i] && M[j] && M[Math.max(i, j)].t - M[Math.min(i, j)].t <= 120 && !muro(Math.min(M[i].t, M[j].t) + 60, Math.max(M[i].t, M[j].t)), livre = i => !S.some(s => i >= s[0] && i <= s[1]), passeio = (i, p) => { let n = 0; while (cola(i, i - p) && M[i].c >= 70 && n < 15) { n++; i += p; } return n >= 15; }; // caminhada comprida antes ou depois é outra atividade
+  for (const s of S) { if (parte(M.slice(s[0], s[1] + 1), mexeu) >= .7) { for (let k = 0; k < 6 && !mexeu(M[s[1]]); k++) s[1]--; for (let k = 0; k < 6 && !mexeu(M[s[0]]); k++) s[0]++; } if (!passeio(s[0] - 1, -1)) for (let k = 0; k < 10 && cola(s[0] - 1, s[0]) && livre(s[0] - 1) && M[s[0] - 1].x >= .25 && mexeu(M[s[0] - 1]); k++) s[0]--; if (!passeio(s[1] + 1, 1)) for (let k = 0; k < 5 && cola(s[1] + 1, s[1]) && livre(s[1] + 1) && M[s[1] + 1].x >= .3 && (M[s[1] + 1].c >= 40 || M[s[1] + 1].mot >= .2); k++) s[1]++; }
+  // uma corrida grudada em outra coisa comprida vira duas: correr 30 min e emendar na academia
+  const F = []; for (const [a, z] of S) { let m = null, q = null; const fim = () => { if (q && (!m || q[1] - q[0] > m[1] - m[0])) m = q; }; for (let i = a; i <= z; i++) if (ehCorrer(M[i])) { if (q && M[i].t - M[q[1]].t <= 360) q[1] = i; else { fim(); q = [i, i]; } } fim(); if (m && m[1] - m[0] >= 9) { const e = m[0] - a >= 15, d = z - m[1] >= 15; if (e) F.push([a, m[0] - 1]); F.push([e ? m[0] : a, d ? m[1] : z]); if (d) F.push([m[1] + 1, z]); } else F.push([a, z]); }
+  // 2. passada constante: caminhada de 15 minutos ou mais, mesmo com o batimento baixo
+  let w = null; const anda = () => { if (w && M[w[1]].t - M[w[0]].t >= 840 && parte(M.slice(w[0], w[1] + 1), e => e.c >= 70) >= .8) F.push(w); w = null; }, tem = i => F.some(s => i >= s[0] && i <= s[1]);
+  M.forEach((e, i) => { if (tem(i)) return anda(); if (e.c < 70 || e.hr < o.rhr + 12) return; if (w && (M[i].t - M[w[1]].t > 240 || muro(M[w[1]].t + 60, e.t))) anda(); if (w) w[1] = i; else w = [i, i]; }); anda();
+  const out = []; for (const [a, z] of F) { const L = M.slice(a, z + 1), t0 = L[0].t, t1 = L.at(-1).t + 60, d = (t1 - t0) / 60, tipo = nomeDe(L), lo = load(L, o.rhr, o.max), mx = mean(L.map(e => e.x)); if (d < 10) continue; let duv = 0;
+    if (!tipo) { if (parte(L, mexeu) >= .4) { if (!(d >= 15 && lo >= 8) && lo < 15) continue; if (d > 360) duv = 1; } else if (mx >= .45 && d >= 15 && d <= 240) duv = 1; else continue; } // parado com o batimento alto: calor, tensão, café. Só pergunta se for bem alto
+    out.push({ t0, t1, tipo, duv, f: perfil(L, o.rhr, o.max) }); }
+  return out.sort((x, y) => x.t0 - y.t0);
+}
+// As mais parecidas entre as que ele já nomeou ou apagou. Devolve o tipo, '' para "não é treino" ou null para "não sei".
+function parecida(f, ex) {
+  const lg = (a, b, k) => Math.log((a + k) / (b + k)), D = g => { const h = Math.abs(f.h - g.h); return Math.sqrt(((f.c - g.c) / 35) ** 2 + ((f.r - g.r) / .4) ** 2 + (lg(f.m, g.m, .03) / .6) ** 2 + (lg(f.dm, g.dm, .03) / .8) ** 2 + ((f.x - g.x) / .12) ** 2 + ((f.dx - g.dx) / .07) ** 2 + (lg(f.d, g.d, 0) / .8) ** 2 + .5 * (Math.min(h, 24 - h) / 5) ** 2); };
+  const l = ex.map(e => [D(e.f), e.del ? '' : e.tipo]).filter(x => x[0] <= 1.8).sort((a, b) => a[0] - b[0]).slice(0, 3); if (l.length < 2 || l.some(x => x[1] !== l[0][1])) return null; return { tipo: l[0][1], n: l.length };
+}
+const cobre = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0])) / Math.max(1, Math.min(a[1] - a[0], b[1] - b[0])), faixaA = x => x.cob || [x.t0, x.t1], tocada = x => !!(x.del || x.ed);
+// Junta o que foi achado agora com o que já estava guardado. O que ele mexeu não muda; o que é só do app acompanha os dados que ainda estavam chegando.
+function encaixa(l, achados, novoId) {
+  const ex = l.filter(x => x.f && (x.del || (x.por === 'voce' && x.tipo))), novos = [], mudou = [];
+  for (const a of achados) {
+    if (l.some(x => tocada(x) && cobre(faixaA(x), [a.t0, a.t1]) >= .5)) continue; let { tipo, duv } = a, por = tipo ? 'dados' : null; const p = parecida(a.f, ex);
+    if (p && p.tipo && (!tipo || p.n >= 3)) { if (p.tipo !== tipo) por = 'aprendeu'; tipo = p.tipo; duv = 0; } else if (p && !p.tipo) { if (p.n >= 3) continue; duv = 1; } // apagou três iguais: para de anotar
+    const v = l.filter(x => !tocada(x) && cobre([x.t0, x.t1], [a.t0, a.t1]) >= .5).sort((x, y) => cobre([y.t0, y.t1], [a.t0, a.t1]) - cobre([x.t0, x.t1], [a.t0, a.t1])), x = v.find(y => y.por === 'voce' || y.sim) || v[0];
+    if (!x) { const n = { id: novoId(), t0: a.t0, t1: a.t1, tipo, por, duv: duv ? 1 : 0, f: a.f }; l.push(n); novos.push(n); mudou.push(n); continue; }
+    for (const y of v) if (y !== x && y.por !== 'voce' && !y.sim && y.t0 >= a.t0 - 120 && y.t1 <= a.t1 + 120) l.splice(l.indexOf(y), 1);
+    const muda = x.t0 !== a.t0 || x.t1 !== a.t1; if (muda) { x.t0 = a.t0; x.t1 = a.t1; x.f = a.f; } if (x.por !== 'voce' && tipo && (tipo !== x.tipo || por !== x.por)) { x.tipo = tipo; x.por = por; mudou.push(x); } if (x.duv && !duv) x.duv = 0; if (muda || !x.r) mudou.push(x);
+  }
+  l.sort((x, y) => x.t0 - y.t0); return { novos, mudou: [...new Set(mudou)] };
+}
+// Cópia de segurança: junta duas listas. No mesmo registro vence o do iPhone; entre um do app e um que ele corrigiu, vence o corrigido.
+function uneAtiv(a, b) { const l = a.map(x => x), ids = new Set(l.map(x => x.id)), dele = x => tocada(x) || x.por === 'voce' || x.sim; for (const x of b || []) { if (!x || !x.id || ids.has(x.id) || !(x.t1 > x.t0)) continue; const c = l.filter(y => cobre(faixaA(y), faixaA(x)) >= .5); if (c.some(dele) || (c.length && !dele(x))) continue; for (const y of c) l.splice(l.indexOf(y), 1); l.push(x); ids.add(x.id); } return l.sort((x, y) => x.t0 - y.t0); }
+// Quanto o batimento cai depois que o esforço acaba: entre os momentos fortes dos 5 minutos finais, parte de onde ele mais caiu em 1 minuto.
+function recupera(data, t1) {
+  const m = new Map(data.map(x => [x[0], x[1]])), md = t => { const v = []; for (let k = t - 4; k <= t + 4; k++) { const h = m.get(k); if (h > 25) v.push(h); } return v.length >= 4 ? median(v) : null; }; let top = 0; const q = []; for (let t = t1 - 300; t <= t1 + 30; t += 2) { const h = md(t); if (h) { q.push([t, h]); top = Math.max(top, h); } } if (q.length < 30 || md(t1 + 55) == null) return null;
+  let b = null; for (const [t, h] of q) { if (h < top - 12) continue; const a = md(t + 60); if (a != null && (!b || h - a >= b.h - b.a)) b = { t, h, a }; } return b && { t: b.t, h: [b.h, b.a, md(b.t + 120)].map(x => x == null ? null : Math.round(x)) };
+}
+function resumoAtiv(recs, t0, t1, rhr, max) { const d = recs.filter(r => r.ts >= t0 && r.ts < t1), h = d.filter(r => r.hr > 25 && r.hr <= 230), b = h.map(r => r.hr), e = recs.filter(r => r.ts >= t0 - 60 && r.ts < t1 + 240 && r.hr > 25 && r.hr <= 230).map(r => [r.ts, r.hr]), q = recupera(e, t1); if (!b.length) return { n: 0, tot: t1 - t0 }; const M = passoMin(d); return { n: h.length, tot: t1 - t0, med: Math.round(mean(b)), pico: b.reduce((x, y) => Math.max(x, y), 0), carga: load(M, rhr, max), pas: stepCount(d), cad: Math.round(median(M.filter(x => x.c >= 60).map(x => x.c)) || 0), ...(q ? { rec: q.h } : {}) }; }
+
 /* ---------- pressão, sempre medida por aparelho de braço ---------- */
 // Faixas para medida em casa da Diretriz Brasileira de Hipertensão de 2025: normal abaixo de 12 por 8, limite de casa 13 por 8.
 const treinoDe = d => !d || d.load == null ? null : d.load >= 60 ? 3 : d.load >= 35 ? 2 : d.load >= 12 ? 1 : 0; // sugestão pela carga que a pulseira viu
@@ -346,5 +413,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);
