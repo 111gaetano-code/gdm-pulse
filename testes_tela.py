@@ -105,6 +105,10 @@ async def corrida(b):
     # abrir e fechar com a sessão aberta e com o formulário meio preenchido
     c,g=await nova('dark',466,678,POS['fechado'][2]); await g.evaluate("gdmNative({k:'abre',v:'corrida'})"); await g.click('#cr-novo'); await g.fill('#fm-a','10:20')
     for p in ('aberto','em-pe','mesa','fechado'): await poe(g,p); ok(await g.input_value('#fm-a')=='10:20' and await g.is_visible('#fm-ok'),f'formulário continua: {p}')
+    # gráfico da folha: acompanha a largura até quando ela muda sozinha, depois de tudo
+    await g.keyboard.press('Escape'); await g.evaluate('GDMSimulaCorrida(Pulse,M,S.o);S.volta()'); await g.wait_for_selector('#cr-b [data-mc]',timeout=60000); await g.click('#cr-b [data-mc]'); await g.wait_for_selector('#fs-g .pt'); larg="(()=>{const e=document.getElementById('fs-g');return Math.abs(e.viewBox.baseVal.width-e.clientWidth)<=1})()"
+    for p in ('aberto','mesa','fechado'): await poe(g,p); await g.wait_for_timeout(250); ok(await g.evaluate(larg),f'gráfico da sessão na largura certa: {p}')
+    await g.evaluate("document.getElementById('folha').style.width='300px'"); await g.wait_for_timeout(250); ok(await g.evaluate(larg),'gráfico se refaz quando só a folha muda de largura')
     ok(not g.er,'nenhum erro ao abrir e fechar '+str(g.er)); await c.close()
 
 # ---- iPhone Duo: cada posição, com as medidas que o iPhone manda (Tela.swift) ----
