@@ -108,7 +108,7 @@ const leMc = () => get('kv', 'marcas') || [], gravaMc = l => put('kv', 'marcas',
 const precisa = () => { const n = agoraMc(); return leMc().some(m => m.t1 < n - 5 && n - m.t1 < D14 && !pronta(m)); };
 // Horário do último registro que já está no iPhone. A pulseira entrega do mais antigo para o mais novo: se ele passou do fim da sessão, o que ela tinha já veio.
 const ultimoReg = () => { const n = agoraMc() + 60; for (const h of keys('hours').map(Number).filter(h => h * 3600 <= n).sort((a, b) => b - a)) { const r = hora(h).filter(x => x.ts <= n); if (r.length) return r[r.length - 1].ts; } return 0; };
-const estadoMc = () => { const fw = (M.dev || {})['2A26'] || null; return { marcas: leMc(), ate: ultimoReg(), fw, ruim: P.fwRuim(fw) }; }, contaMc = () => emit({ k: 'marcas', ...estadoMc() }), tiraSes = m => { if (m.ses != null) { H.save('sessions', String(m.ses), ''); faixaSes.delete(String(m.ses)); emit({ k: 'sessoes' }); } };
+const estadoMc = () => { const fw = (M.dev || {})['2A26'] || null; return { marcas: leMc(), ate: ultimoReg(), fw, ruim: P.fwRuim(fw) }; }, contaMc = () => emit({ k: 'marcas', ...estadoMc() }), tiraSes = m => { if (m.ses != null) { H.del('sessions', String(m.ses)); faixaSes.delete(String(m.ses)); emit({ k: 'sessoes' }); } };
 const durMc = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : dur(m); };
 function montaMc(ids) {
   const l = leMc(), n = agoraMc(); if (!l.length) return; const alvo = l.filter(m => m.t1 <= n && (ids ? ids.includes(m.id) : n - m.t1 < D14 && (!pronta(m) || m.r.hist || (m.r.n < m.r.tot * .98 && n - m.t1 < 3 * 86400)))), ate = ultimoReg(), cede = []; let ses = false;

@@ -4,7 +4,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
-- **0.13.0**: atividades reconhecidas sozinhas.
+- **0.13.0** (30/12/2026): atividades reconhecidas sozinhas.
   - O app acha o treino pelo batimento e pelo movimento guardados na pulseira e registra com começo, fim, média, pico, carga e passos. Treinos antigos, dos dias já guardados, também entram.
   - Só dá nome quando os passos mostram: corrida a pé e caminhada. O resto entra como "Atividade" e ele diz o que foi com um toque; o app aprende com as escolhas dele.
   - Batimento alto e parado (calor, tensão, café, mas também simulador) não vira treino: o app pergunta "Foi treino?".
