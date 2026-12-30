@@ -1,5 +1,7 @@
 /* Ícones próprios, traço de 24 por 24. */
 const IC = {
+  nascer: '<path d="M2.800 17.500h18.400M6.500 17.500a5.500 5.500 0 0 1 11 0M12 5v3M4.600 9.600l1.800 1.500M19.400 9.600l-1.800 1.500M8 21h8"/>',
+  treino: '<path d="M9 15l6-6M4.200 13.200l6.600 6.600M13.200 4.200l6.600 6.600M3.200 17.700l3.100 3.100M17.700 3.200l3.100 3.100"/>',
   painel: '<path d="M4.300 18.300a9 9 0 1 1 15.400 0"/><path d="M12 13.700l3.800-4.900"/><circle cx="12" cy="13.700" r="1.400"/>',
   coracao: '<path d="M12 20S4 15.200 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15.200 12 20 12 20z"/>',
   hrv: '<path d="M2.500 12.500H6l2.200-6.500 4 12.500 3-9 1.800 3h4.500"/>',
@@ -10,7 +12,7 @@ const IC = {
   pressao: '<path d="M12 2.800s6.800 6.900 6.800 11.700a6.800 6.800 0 0 1-13.600 0C5.200 9.700 12 2.800 12 2.800z"/><path d="M8.200 14.700h1.900l1.300-2.600 1.600 4.200 1.100-1.600h1.700"/>',
   ecg: '<rect x="2.800" y="4.500" width="18.400" height="15" rx="3.800"/><path d="M6 12.500h2.500l1.500-3.500 2.500 6.500 1.700-3H18"/>',
   crono: '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.600 1.600M9.500 2.500h5M12 2.500V6"/>',
-  relogio: '<circle cx="12" cy="12" r="8.700"/><path d="M12 7v5l3.300 2"/>',
+  relogio: '<circle cx="12" cy="12" r="8.700"/><path d="M12 7v5l3.300 2"/>', relogio2: '<circle cx="12" cy="12" r="8.700"/><path d="M12 6.500V12H8.200"/>',
   sino: '<path d="M6 16v-5.500a6 6 0 0 1 12 0V16l1.600 2.200H4.400zM10 21.200h4"/>',
   bateria: '<rect x="2.500" y="7" width="16.500" height="10" rx="3"/><path d="M21.700 10.500v3M6.200 10.500v3M9.700 10.500v3"/>',
   carregador: '<path d="M13 2.500 5 13.500h6l-1 8 8-11h-6z"/>',
@@ -62,13 +64,15 @@ const IC = {
   pasta: '<path d="M3.500 8V6.500a2 2 0 0 1 2-2h3.800l2.400 2.700h6.800a2 2 0 0 1 2 2v8.300a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   tocar: '<path d="M7 4.500v15l12.500-7.500z"/>', parar: '<rect x="6" y="6" width="12" height="12" rx="2.500"/>'
 };
+// a taça enche com o número de doses
+[11.700, 10, 8.200, 6.300, 4.400].forEach((y, i) => { const x = y < 8.900 ? 5.200 - (y - 3) * .07 : 4.830 * Math.sqrt(1 - ((y - 8.900) / 4.300) ** 2) - .2; IC['taca' + (i + 1)] = `<path d="M${12 - x} ${y}h${2 * x}${y < 8.900 ? `L${16.700} 8.900` : ''}A4.830 4.300 0 0 1 ${y < 8.900 ? 7.300 : 12 - x} ${y < 8.900 ? 8.900 : y}z" fill="currentColor" stroke="none" opacity=".55"/>` + IC.taca; });
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`, bd = (n, cor, c = '') => `<i class="bd ${c}" style="--c:var(--c-${cor})">${ic(n)}</i>`;
-/* temas: matiz e cor das superfícies, rampa das luzes, botão, destaque no escuro e no claro, fundo claro e escuro para o app de iPhone */
+/* cor da luz: como a luz tinge a cena, quanto de cor ela tem, o destaque no escuro e no claro, e o fundo claro e escuro, que o app de iPhone também usa */
 const TEMAS = {
-  ameixa: { n: 'Ameixa', h: 323, hc: .045, l: ['#8f1262', '#ff2f89', '#ffc4de'], b: '#dc006b', e: '#ff4a99', c: '#c80060', bg: ['#f6f1f7', '#140615'] },
-  carbono: { n: 'Carbono', h: 20, hc: .006, l: ['#7d0f16', '#ff3b3f', '#ffd0c9'], b: '#d3121b', e: '#ff5a57', c: '#c4101a', bg: ['#f4f3f3', '#0e0b0b'] },
-  azul: { n: 'Azul noite', h: 262, hc: .045, l: ['#1b3fa8', '#3f8cff', '#cfe3ff'], b: '#1f63e6', e: '#5b9dff', c: '#1a57d0', bg: ['#f0f4fa', '#040c1c'] },
-  gelo: { n: 'Gelo', h: 215, hc: .035, l: ['#0f6478', '#35d0ee', '#d3f8ff'], b: '#0a7890', e: '#4fd8f2', c: '#0a6b82', bg: ['#eef5f6', '#000f14'] },
-  verde: { n: 'Verde', h: 160, hc: .035, l: ['#0f6b45', '#2fd38a', '#d6ffe6'], b: '#0b7f4f', e: '#42dd98', c: '#0a6f45', bg: ['#f0f5f2', '#021008'] },
-  papaia: { n: 'Papaia', h: 48, hc: .022, l: ['#96400a', '#ff8a1f', '#ffe2bf'], b: '#c24e00', e: '#ff9a3d', c: '#b04600', bg: ['#f6f3f1', '#130a06'] }
+  ameixa: { n: 'Ameixa', ton: [1, 1, 1], satu: 1, e: '#ffb996', c: '#a03d1a', bg: ['#f7f4f2', '#0d0c13'] },
+  carbono: { n: 'Carbono', ton: [1, 1, 1], satu: .22, e: '#e4e4ea', c: '#3a3a44', bg: ['#f4f4f4', '#0c0c0e'] },
+  azul: { n: 'Azul noite', ton: [.62, .82, 1.35], satu: 1, e: '#9cc7ff', c: '#1c58ac', bg: ['#f1f4f9', '#090d17'] },
+  gelo: { n: 'Gelo', ton: [.66, 1.04, 1.2], satu: .9, e: '#97e4ee', c: '#0a6474', bg: ['#eff5f6', '#081014'] },
+  verde: { n: 'Verde', ton: [.72, 1.12, .84], satu: 1, e: '#9be3bf', c: '#0c6542', bg: ['#f1f6f3', '#08110d'] },
+  papaia: { n: 'Papaia', ton: [1.24, .92, .6], satu: 1.1, e: '#ffb06b', c: '#974400', bg: ['#f9f4ee', '#120c08'] }
 };
