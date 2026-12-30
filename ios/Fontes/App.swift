@@ -24,7 +24,7 @@ final class Delegado: NSObject, UIApplicationDelegate, UNUserNotificationCenterD
             return
         }
         if r.actionIdentifier != UNNotificationDismissActionIdentifier {
-            let v = id.hasPrefix("check") ? "check" : id.hasPrefix("deitar") || id.hasPrefix("acordar") ? "agenda" : id == "bateria" || id == "carregador" || id == "longe" ? "puls" : "hoje"
+            let v = id.hasPrefix("check") ? "check" : id.hasPrefix("deitar") || id.hasPrefix("acordar") ? "agenda" : id == "bateria" || id == "carregador" || id == "longe" ? "puls" : id == "copia" ? "copia" : "hoje"
             DispatchQueue.main.async { Motor.shared.abre(v) }
         }
         f()

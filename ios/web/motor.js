@@ -76,16 +76,21 @@ async function estado() { const s = strap; if (!s) return; try { bateria(await s
 async function ajustaVivo() { if (!strap || !M.pronta || ecg) return; const quer = M.vis || !!ses || (cfg.continuo !== false && !(pul.bat != null && pul.bat <= 20 && !pul.chg)); if (quer === vivoLigado) return; vivoLigado = quer; if (!quer) M.chegou = false; try { await strap.live(quer ? 1 : 0); } catch (e) { log('ao vivo: ' + msg(e)); } }
 let calc = 0; function sync(forcar, leve) { if (sinc) return sinc; if (!strap || !M.pronta || ecg) return Promise.resolve(null); const passou = Date.now() - ultima; if (!forcar && passou < 12 * 6e4 && (M.step.hist || {}).s === 'ok') return Promise.resolve(null);
   ultima = Date.now(); H.busy(true); const s = strap; sinc = (async () => { try { if (!leve) set('hist', 'ir', 'Pedindo à pulseira'); const r = await s.history(); if (!leve) log('histórico ' + JSON.stringify(r)); if (r.why === 'completo') { pul.sync = Date.now(); gravaPul(); }
-    set('hist', r.recs ? r.why === 'erro' ? 'al' : 'ok' : r.why === 'completo' ? 'ok' : 'al', r.recs ? `${dur(r.recs / 60)} de dados, de ${dia(r.first)} ${hm(r.first)} a ${dia(r.last)} ${hm(r.last)}` + (r.why === 'completo' ? '' : '. Parou antes do fim, tento de novo sozinho') : r.why === 'completo' ? 'Em dia, nada novo' : r.err ? 'Erro: ' + r.err : 'Nada chegou', leve); if (!r.recs && M.trava === 'travada' && !keys('hours').length) emit({ k: 'aviso', t: 'Nenhum dado guardado chegou, e a pulseira diz que pede assinatura ativa da WHOOP. Este app não contorna esse bloqueio.' }); if (r.why !== 'completo') ultima = Date.now() - 10 * 6e4; if (!leve || Date.now() - calc > 6e5) { calc = Date.now(); await calcula(); } await completa(); return r; } catch (e) { log('sincronizar: ' + msg(e)); return { why: 'erro', err: msg(e) }; } finally { sinc = null; H.busy(false); } })(); return sinc; }
+    set('hist', r.recs ? r.why === 'erro' ? 'al' : 'ok' : r.why === 'completo' ? 'ok' : 'al', r.recs ? `${dur(r.recs / 60)} de dados, de ${dia(r.first)} ${hm(r.first)} a ${dia(r.last)} ${hm(r.last)}` + (r.why === 'completo' ? '' : '. Parou antes do fim, tento de novo sozinho') : r.why === 'completo' ? 'Em dia, nada novo' : r.err ? 'Erro: ' + r.err : 'Nada chegou', leve); if (!r.recs && M.trava === 'travada' && !keys('hours').length) emit({ k: 'aviso', t: 'Nenhum dado guardado chegou, e a pulseira diz que pede assinatura ativa da WHOOP. Este app não contorna esse bloqueio.' }); if (r.why !== 'completo') ultima = Date.now() - 10 * 6e4; if (!leve || Date.now() - calc > 6e5) { calc = Date.now(); await calcula(); } await completa(); if (r.why === 'completo') cs.auto(); return r; } catch (e) { log('sincronizar: ' + msg(e)); return { why: 'erro', err: msg(e) }; } finally { sinc = null; H.busy(false); } })(); return sinc; }
 let cuidado = 0; M.wake = () => { const n = Date.now(); if (n - cuidado < 30000) return; cuidado = n; if (M.pronta && !sinc && !ecg && n - ultima >= 15 * 6e4) estado().then(() => ajustaVivo()).then(() => arma()).then(() => sync()); };
 
 /* ---------- sessão: o que faltar vem da memória da pulseira ---------- */
 async function completa() { const f = get('kv', 'sesfalta') || []; if (!f.length) return; const resta = []; for (const t0 of f) { const s = get('sessions', t0); if (!s) continue; const tem = new Set(s.data.map(x => x[0])), novos = ler(s.t0, s.t1).filter(r => r.hr > 25 && !tem.has(r.ts)).map(r => [r.ts, r.hr, ...r.rr]); if (novos.length) { s.data = s.data.concat(novos).sort((a, b) => a[0] - b[0]); s.mem = (s.mem || 0) + novos.length; put('sessions', t0, s); emit({ k: 'sessoes' }); } if (s.data.length < (s.t1 - s.t0) * .9 && Date.now() / 1000 - s.t1 < 3 * 86400) resta.push(t0); } put('kv', 'sesfalta', resta); }
 
+/* ---------- cópia de segurança (copia.js) ---------- */
+const cs = root.GDMCopia(H, P, { get, put, keys, iso, nap, log, emit, msg, un64, b64, avisa, avisos: () => cfg.avisos !== false,
+  depois: async (datas, tudo) => { leCfg(); dias = null; tcache.clear(); if (tudo) for (const h of keys('hours')) { const d = iso(new Date(h * 3.6e6)); datas.push(d, shift(d, 1)); } for (const d of datas) tocados.add(d); if (tocados.size) { put('kv', 'tocados', [...tocados]); await calcula(); } agenda(); ajustaVivo(); arma(); } });
+M.copR = cs.volta;
+
 /* ---------- pedidos da tela ---------- */
-const ops = {
+const ops = { ...cs.ops,
   estado: () => ({ link: M.link, pronta: !!M.pronta, step: M.step, pul, ses, log: lines.slice(-200), conhecida: H.known() }),
-  visivel: v => { M.vis = v; if (v) agenda(); if (!v) { try { put('kv', 'log', lines); } catch { } } ajustaVivo(); if (v) M.wake(); return true; },
+  visivel: v => { M.vis = v; if (v) agenda(); if (!v) { try { put('kv', 'log', lines); } catch { } } ajustaVivo(); if (v) { M.wake(); root.setTimeout(() => cs.auto(), 6000); } return true; },
   conectar: () => { H.ask(); H.connect(); return true; }, esquecer: () => { H.forget(); return true; }, sync: () => sync(true), cfg: () => { leCfg(); ajustaVivo(); agenda(); arma(); return true; },
   tempVivo: v => { tvez++; if (v) tempCiclo(tvez); return pul.temp || null; }, temps: h => { const n = Math.floor(Date.now() / 3.6e6), o = []; for (let k = n - h; k <= n; k++) o.push(...thora(k)); return o; },
   tempRef: () => { const n = Math.floor(Date.now() / 3.6e6), v = []; for (let d = 1; d <= 7; d++) { const a = thora(n - 24 * d); if (a.length >= 10) v.push(P.mean(a.map(x => x[1]))); } return v.length >= 3 ? { n: v.length, m: P.median(v), lo: Math.min(...v), hi: Math.max(...v) } : { n: v.length }; },
@@ -99,6 +104,6 @@ const ops = {
 M.call = async (id, op, args) => { try { const r = await ops[op](...JSON.parse(args)); H.reply(id, JSON.stringify(r === undefined ? null : r), null); } catch (e) { log(op + ': ' + msg(e)); H.reply(id, null, msg(e)); } };
 leCfg(); pul = { ...pul, ...(get('kv', 'pul') || {}), chg: null, worn: null }; { const s = get('kv', 'sesviva'); if (s && Date.now() / 1000 - s.t0 < 43200) ses = s; }
 if (get('kv', 'calc') !== 5) { for (const h of keys('hours')) { const d = iso(new Date(h * 3.6e6)); tocados.add(d); tocados.add(shift(d, 1)); } if (tocados.size) put('kv', 'tocados', [...tocados]); put('kv', 'calc', 5); }
-root.setTimeout(() => { try { agenda(); } catch (e) { log('agenda: ' + msg(e)); } }, 500); if (tocados.size) root.setTimeout(() => calcula().catch(e => log('cálculo: ' + msg(e))), 1000); log('motor ligado');
-M.ops = ops; return M; };
+cs.retoma().catch(e => log('cópia: ' + msg(e))); root.setTimeout(() => { try { agenda(); } catch (e) { log('agenda: ' + msg(e)); } }, 500); if (tocados.size) root.setTimeout(() => calcula().catch(e => log('cálculo: ' + msg(e))), 1000); log('motor ligado');
+M.ops = ops; M.copia = cs; return M; };
 })(typeof window !== 'undefined' ? window : globalThis);
