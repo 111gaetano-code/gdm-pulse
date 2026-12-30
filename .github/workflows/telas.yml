@@ -1,0 +1,29 @@
+name: telas
+# Usa o app numa tela de verdade, com pulseira simulada, e guarda as fotos no ramo "telas".
+on:
+  push:
+    paths: ['src/**', 'core.js', 'index.html', 'ios/web/**', 'testes_tela.py', '.github/workflows/telas.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: telas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  telas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir se a página está montada
+        run: node build.mjs && git diff --exit-code index.html
+      - name: Preparar o navegador
+        run: pip install --quiet playwright && python3 -m playwright install --with-deps chromium > /dev/null
+      - name: Testar as telas
+        run: python3 testes_tela.py /tmp/telas | tee /tmp/telas.txt; exit ${PIPESTATUS[0]}
+      - name: Guardar as fotos
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p /tmp/telas && cp /tmp/telas.txt /tmp/telas/ 2>/dev/null || true
+          cd /tmp/telas && git init -q -b telas && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "telas ${{ github.run_number }}" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" telas
