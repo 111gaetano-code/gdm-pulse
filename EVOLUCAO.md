@@ -4,6 +4,16 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **Pronto no ramo, falta lançar** (30/12/2026): estilo Fotográfico, páginas reorganizadas e ícone novo. Escolha dele entre seis versões.
+  - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a pulseira. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.
+  - Em Hoje, a nota abre ou fecha o céu e a hora muda só a luz. A tela diz "vale o dia todo", e tocar na nota mostra de onde ela vem.
+  - Sono: a montanha é o batimento da noite. Treino: a luz do eclipse muda com a zona. Saúde: a onda bate no ritmo do coração.
+  - Sem cartões: número grande, linhas finas e um assunto por trecho, o mais usado em cima. Fonte Hanken Grotesk.
+  - "Estresse no sono" virou "Calma no sono": agora 100% é bom, como nas outras partes da nota.
+  - O antigo tema virou "Cor da luz", com os mesmos seis nomes. Claro e escuro mudam o fundo dos detalhes.
+  - Ícone do app: Linha de luz, em claro, escuro e tingido. Ícones novos dentro do app: Hoje, atividades, cronômetro e taças que enchem com as doses.
+  - `testes_luz.py` é novo: mede se cada texto se lê sobre a cena em várias horas, notas e cores. `testes_igual.py` saiu, porque comparava o iPhone comum com a cara da 0.9.0.
+  - Falta ver no iPhone de verdade: velocidade ao trocar de aba, bateria e a cor do relógio do iPhone sobre a foto. O Swift mudou pouco (`Tela.swift`) e só compila no fluxo "app iPhone".
 - **0.13.0** (30/12/2026): atividades reconhecidas sozinhas.
   - O app acha o treino pelo batimento e pelo movimento guardados na pulseira e registra com começo, fim, média, pico, carga e passos. Treinos antigos, dos dias já guardados, também entram.
   - Só dá nome quando os passos mostram: corrida a pé e caminhada. O resto entra como "Atividade" e ele diz o que foi com um toque; o app aprende com as escolhas dele.
@@ -126,7 +136,7 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 - Horários em `kv/marcas`, e só o motor grava ali (`mcSalva`, `mcApaga`, `mcJunta` em `ios/web/motor.js`). Cada marca é `{ id, t0, t1, tipo, r, ses }`; `r` diz quantos segundos têm batimento, se não há mais o que esperar (`fim`) e se a pulseira respondeu sem entregar o horário (`hist`).
 - `P.montar(registros, t0, t1)` no `core.js` monta qualquer janela: dados no formato das sessões e furos `[de, até, 1 se registrou sem ler]`. `montaMc()` roda no fim de cada sincronização e grava em `sessions`, com `marca`, `cob` e `furos` a mais.
 - A pulseira entrega do mais antigo para o mais novo. Se o último registro passou do fim da sessão, está completa; se ela respondeu 20 minutos depois do fim e nada chegou, o histórico não veio, e continua tentando por 14 dias.
-- Só existe no app de iPhone: na página web a entrada fica escondida, e o `testes_igual.py` continua valendo.
+- Só existe no app de iPhone: na página web a entrada fica escondida.
 - Testes: `ios/testa-corrida.mjs` (roda no `testa-motor.mjs`), `corrida()` no `testes_tela.py` e, no simulador, `-simular -corrida`.
 
 ## Como as atividades funcionam aqui
