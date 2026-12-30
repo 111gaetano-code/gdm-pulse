@@ -89,7 +89,7 @@ root.GDMCopia = function (H, P, X) {
     } catch (e) { log('restaurar: ' + msg(e)); if (!get('kv', 'restaurando')) await cop('limpa').catch(() => { }); throw e; } finally { rodando = null; fim(); H.busy(false); mostra(); }
   }
   // Pode parar no meio e recomeçar: cada passo só acrescenta.
-  async function aplica() {
+  async function aplica(denovo) {
     const m = get('kv', 'restaurando'), tinha = new Set(X.keys('days')), S = await cop('palco'), J = await cop('junta'), mexeu = new Set(), n = { horas: J.novos.length, dias: 0, ses: 0, ecg: 0 };
     const pega = async k => JSON.parse((await cop('pega', { k })).t), datas = h => { const d = new Date(h * 3.6e6); return [iso(d), iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))]; };
     for (const k of J.dif) { const c = P.unpack(un64((await cop('pega', { k: 'hours/' + k, b: 1 })).b)), a = P.unpack(un64(H.loadB64('hours', k))), r = P.merge(c, a); if (r.length > new Set(a.map(x => x.ts)).size) { if (!H.saveB64('hours', k, b64(P.pack(r)))) throw new Error('o iPhone não gravou os registros'); datas(+k).forEach(x => mexeu.add(x)); n.horas++; } await nap(0); }
@@ -98,15 +98,15 @@ root.GDMCopia = function (H, P, X) {
     for (const k of S.sessions) { const c = await pega('sessions/' + k), a = get('sessions', k); if (!a || (c.data || []).length > (a.data || []).length) { put('sessions', k, c); n.ses++; } }
     for (const k of S.ecg) if (!get('ecg', k)) { put('ecg', k, await pega('ecg/' + k)); n.ecg++; }
     for (const k of S.kv) { const c = await pega('kv/' + k), a = get('kv', k); if (k === 'cfg') { const o = { ...c }; for (const [i, v] of Object.entries(a || {})) if (!(v === null || (Array.isArray(v) && !v.length) || (i === 'max' && v === 190) || (i === 'need' && v === 480)) || c[i] === undefined) o[i] = v; put('kv', k, o); } else if (k === 'diary' || k === 'fixes') put('kv', k, { ...c, ...(a || {}) }); else if (k === 'snaps' || k === 'press') { const t = new Set((a || []).map(x => x.t)); put('kv', k, (a || []).concat(c.filter(x => !t.has(x.t)))); } }
-    H.save('kv', 'restaurando', ''); await cop('limpa'); log('restaurou ' + JSON.stringify(n)); await X.depois([...mexeu], m && m.calc !== get('kv', 'calc')); emit({ k: 'restaurou' }); return n;
+    H.save('kv', 'restaurando', ''); await cop('limpa'); log('restaurou ' + JSON.stringify(n)); await X.depois([...mexeu], denovo || m && m.calc !== get('kv', 'calc')); emit({ k: 'restaurou' }); return n;
   }
 
   /* pasta fora do app */
   async function pasta() { while (rodando) await rodando; const D = await cop('dest', { d: 'fora' }); est.fora = { nome: D.nome, onde: D.onde, desde: Date.now() }; grava(); return lista(); }
   async function semPasta() { while (rodando) await rodando; await cop('solta'); est.fora = null; grava(); return est; }
-  async function retoma() { if (!get('kv', 'restaurando')) return cop('limpa').catch(() => { }); log('terminando uma restauração que parou no meio'); let fim; rodando = new Promise(r => { fim = r; }); try { await aplica(); } finally { rodando = null; fim(); } }
+  async function retoma() { if (!get('kv', 'restaurando')) return cop('limpa').catch(() => { }); log('terminando uma restauração que parou no meio'); let fim; rodando = new Promise(r => { fim = r; }); try { await aplica(true); } finally { rodando = null; fim(); } }
 
-  return { cop, volta, auto, retoma, est, ops: { copEstado: () => est, copiar: () => roda(est.fora ? ['aqui', 'fora'] : ['aqui']), copLista: lista, copRestaura: restaura, copPasta: pasta, copSemPasta: semPasta } };
+  return { cop, volta, auto, retoma, est, ops: { copEstado: () => est, copiar: async () => { while (rodando) await rodando; return roda(est.fora ? ['aqui', 'fora'] : ['aqui']); }, copLista: lista, copRestaura: restaura, copPasta: pasta, copSemPasta: semPasta } };
 };
 root.GDMCopia.partes = { pacotes, resumo, falta, manter };
 })(typeof window !== 'undefined' ? window : globalThis);
