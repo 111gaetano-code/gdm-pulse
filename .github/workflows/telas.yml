@@ -1,5 +1,7 @@
 name: telas
 # Usa o app numa tela de verdade, com pulseira simulada, e guarda as fotos no ramo "telas".
+# Fora da main, uma falha não deixa a execução vermelha, para o GitHub não mandar e-mail a cada rascunho. Verde num ramo NÃO prova que passou:
+# leia o resumo da execução ou o arquivo resultado.txt (anexo e ramo "telas"). Na main, falha é falha.
 on:
   push:
     paths: ['src/**', 'core.js', 'index.html', 'ios/web/**', 'testes_*.py', '.github/workflows/telas.yml']
@@ -8,7 +10,7 @@ permissions:
   contents: write
 concurrency:
   group: telas-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   telas:
     runs-on: ubuntu-latest
@@ -17,16 +19,32 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, persist-credentials: false }
       - name: Conferir se a página está montada
+        id: montada
+        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
         run: node build.mjs && git diff --exit-code index.html
       - name: Preparar o navegador
         run: pip install --quiet playwright pillow && python3 -m playwright install --with-deps chromium > /dev/null
       - name: Testar as telas
-        run: python3 testes_tela.py /tmp/telas | tee /tmp/telas.txt; exit ${PIPESTATUS[0]}
+        id: telas
+        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+        run: python3 testes_tela.py /tmp/telas 2>&1 | tee /tmp/telas.txt; exit ${PIPESTATUS[0]}
       - name: Conferir que o iPhone comum continua igual ao da 0.9.0
+        id: igual
         if: always()
+        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
         run: |
           mkdir -p /tmp/velho && git archive d7e25d9 index.html fontes | tar x -C /tmp/velho
-          python3 testes_igual.py /tmp/velho . /tmp/telas/igual | tee /tmp/igual.txt; exit ${PIPESTATUS[0]}
+          python3 testes_igual.py /tmp/velho . /tmp/telas/igual 2>&1 | tee /tmp/igual.txt; exit ${PIPESTATUS[0]}
+      - name: Escrever o resultado de verdade
+        if: always()
+        env: { MONTADA: '${{ steps.montada.outcome }}', TELAS: '${{ steps.telas.outcome }}', IGUAL: '${{ steps.igual.outcome }}' }
+        run: |
+          mkdir -p /tmp/telas; R=PASSOU; [ "$MONTADA$TELAS$IGUAL" = successsuccesssuccess ] || R=FALHOU
+          { echo "$R"; echo "commit $GITHUB_SHA"; echo "página montada: $MONTADA"; echo "telas: $TELAS ($(grep -c '^ok' /tmp/telas.txt || true) ok)"; echo "igual ao iPhone comum de antes: $IGUAL"; grep -hE 'FALHOU|Error|DIFERENTE' /tmp/telas.txt /tmp/igual.txt | head -40 || true; tail -5 /tmp/telas.txt || true; } > /tmp/telas/resultado.txt
+          { echo "## $R"; echo '```'; cat /tmp/telas/resultado.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; cat /tmp/telas/resultado.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: resultado, path: /tmp/telas/resultado.txt }
       - name: Guardar as fotos
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
