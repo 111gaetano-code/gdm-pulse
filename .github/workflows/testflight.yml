@@ -6,16 +6,35 @@ on:
       ids: { description: 'Equipe, id da chave e issuer, separados por espaço', required: false, type: string }
       so_provar: { description: 'Assina e confere as permissões no arquivo final, sem enviar nada para a Apple', required: false, type: boolean, default: false }
       ligar_saude: { description: 'Liga o HealthKit no registro do app na conta da Apple. Só com o sim do dono', required: false, type: boolean, default: false }
+      so_conta: { description: 'Só mexe na conta: confere o registro do app (e liga o HealthKit, se pedido). Não monta nem envia', required: false, type: boolean, default: false }
       so_liberar: { description: 'Não envia de novo, só libera a versão que já está na Apple', required: false, type: boolean, default: false }
   push:
     tags: ['testflight-*']
 permissions:
   contents: read
 concurrency:
-  group: testflight
+  group: testflight${{ inputs.so_conta && '-conta' || '' }}
 jobs:
+  conta:
+    if: ${{ inputs.so_conta }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Conferir as chaves e o registro do app
+        env:
+          CHAVE: ${{ secrets.CHAVE }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          LIGAR_SAUDE: ${{ inputs.ligar_saude && 'sim' || '' }}
+        run: ios/chaves.sh
+      - name: Ler de novo na Apple, sem mudar nada
+        run: ASC_KEY_FILE="$RUNNER_TEMP/chave.p8" node ios/apple.mjs
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chave.p8"
   enviar:
-    if: ${{ !inputs.so_liberar }}
+    if: ${{ !inputs.so_liberar && !inputs.so_conta }}
     runs-on: xcode-27
     timeout-minutes: 40
     steps:
@@ -55,7 +74,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/chave.p8"
   liberar:
     needs: enviar
-    if: ${{ !cancelled() && !inputs.so_provar && (needs.enviar.result == 'success' || inputs.so_liberar) }}
+    if: ${{ !cancelled() && !inputs.so_provar && !inputs.so_conta && (needs.enviar.result == 'success' || inputs.so_liberar) }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
