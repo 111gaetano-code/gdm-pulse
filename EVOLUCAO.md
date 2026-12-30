@@ -10,6 +10,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - Batimento alto e parado (calor, tensão, café, mas também simulador) não vira treino: o app pergunta "Foi treino?".
   - Página da atividade: gráfico, zonas, queda do batimento depois do esforço e comparação com as outras do mesmo tipo.
   - Corrigir: tipo, horário, dividir, juntar, apagar e desfazer. A apagada não volta. Dá para pôr uma à mão.
+  - Nota do sono só com a noite inteira. Antes, abrir o app com o histórico pela metade dava nota a uma noite cortada, e ela mudava com a hora. Agora a tela diz até que horas já veio, e a nota fechada não muda mais, a não ser que ele corrija o horário, volte a dormir ou o resto da noite apareça depois, e aí a tela diz o motivo.
   - A aba Sessões do Treino virou Atividades. Sessão gravada à mão e modo corrida mandam: o app não repete o que elas já têm. Liga e desliga em Pulseira > Funcionamento.
 - **0.12.0** (30/12/2026): modo corrida.
   - Em Treino > Modo corrida ele marca tipo, dia e horário. O iPhone pode ficar no box: a pulseira guarda o batimento, e a sessão é montada sozinha quando ela volta para perto.
@@ -74,6 +75,10 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 - Quanto a vibração do carro atrapalha a leitura (falhas no gráfico).
 - Os três avisos no iPhone.
 
+## Esperando teste na pulseira: nota do sono
+
+- Em quanto tempo a nota sai depois de levantar, com o iPhone na mesa de cabeceira.
+
 ## Esperando teste na pulseira: atividades
 
 - O significado do campo de movimento (0 parado, 1 andando, 2 correndo) vem de outros apps abertos, não da WHOOP. Conferir com uma corrida e uma caminhada de verdade.
@@ -133,6 +138,13 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 - Só existe no app de iPhone, como o modo corrida.
 - Testes: `ios/testa-ativ.mjs` (roda no `testa-motor.mjs`), `testes_ativ.py` e, no simulador, `-simular -ativ`.
 - No `ios.yml`, o campo `telas` escolhe quais telas fotografar no Duo; aí as fotos saem no registro, nas linhas `FOTO:` (tar de webp em base64), e o ramo `prova` não muda.
+
+## Como a nota do sono fecha
+
+- `P.noite()` no `core.js` fecha a noite no primeiro momento, a partir das 4h, em que os registros mostram 20 minutos acordado. Esse horário fica no dia (`f`), e a noite é sempre calculada só com o que veio até ali: por isso a nota não depende da hora em que ele abre.
+- Antes de fechar, o dia tem `ab` (até onde veio) e nenhum dado de sono, então nada mais do app usa uma noite cortada.
+- `resumeDia()` e `fechaNoite()` no `motor.js`: se a pulseira respondeu 20 minutos depois do último registro sem mandar mais nada, ou se passaram 12 horas, a noite fecha com o que tem (`parc`). Ele também pode pedir a nota antes (`mao`).
+- Dias de antes da 0.13.0 seguem calculados como eram. Testes: `ios/testa-noite.mjs` e `noite()` no `testes_ativ.py`.
 
 ## Como a cópia de segurança funciona aqui
 
