@@ -50,6 +50,8 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
             NSLog("GDM tela desenhada: %@, %d ms", s(1), Int(Date().timeIntervalSince(inicio) * 1000)); fim(nil, nil)
         case "erro":
             NSLog("GDM tela erro: %@", s(1)); fim(nil, nil)
+        case "medidas":
+            DispatchQueue.main.async { self.mede(); replyHandler(self.medidas ?? NSNull(), nil) }
         case "pronta":
             motor.visivel(UIApplication.shared.applicationState == .active); viva = true
             let v = motor.aAbrir; motor.aAbrir = nil; fim(v.map { "\"\($0)\"" }, nil)
@@ -69,6 +71,45 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
                 }
             }
         }
+    }
+
+    // MARK: o espaço que a página pode usar
+
+    private(set) var medidas: String?
+    private var guias: [String: UILayoutGuide] = [:]
+
+    /// A página não enxerga a dobra nem a faixa da câmera. Aqui o iPhone conta tudo a ela, na abertura e a cada mudança:
+    /// as margens dos 4 lados, de que lado o sistema põe os menus, onde essa faixa está livre e por onde passa a dobra.
+    /// Nada é decidido pelo nome do aparelho nem pela orientação.
+    func mede() {
+        guard let w = web, w.window != nil, w.bounds.width > 0, w.bounds.height > 0 else { return }
+        func n(_ v: CGFloat) -> Double { v.isFinite ? (Double(v) * 10).rounded() / 10 : 0 }
+        let e = w.safeAreaInsets
+        var o: [String: Any] = ["k": "espaco", "w": n(w.bounds.width), "h": n(w.bounds.height), "t": n(e.top), "r": n(e.right), "b": n(e.bottom), "l": n(e.left)]
+        if #available(iOS 27.1, *) {
+            let lado: UIRectEdge? = switch w.traitCollection.verticalBarEdge {
+            case .leading: .left
+            case .trailing: .right
+            default: nil
+            }
+            if let lado {
+                let nome = lado == .left ? "esq" : "dir"
+                o["menu"] = nome
+                let g = guias[nome] ?? w.layoutGuide(for: .bar(onEdge: lado, extent: 44))
+                if guias[nome] == nil { guias[nome] = g; w.setNeedsLayout() }
+                let f = g.layoutFrame
+                if f.width > 0, f.height > 0 {
+                    o["mx"] = n(lado == .left ? f.midX : w.bounds.width - f.midX); o["mnt"] = n(f.minY); o["mnb"] = n(f.maxY)
+                }
+            }
+            // A dobra inativa também conta: o vão já fica no lugar certo e dobrar não muda quase nada.
+            let r = w.reservedRegions(kind: .division, options: .includeInactive)
+            if let d = r.first(where: { $0.isActive }) ?? r.first {
+                o["d"] = ["x": n(d.frame.minX), "y": n(d.frame.minY), "w": n(d.frame.width), "h": n(d.frame.height), "on": d.isActive] as [String: Any]
+            }
+        }
+        guard let j = try? JSONSerialization.data(withJSONObject: o, options: .sortedKeys), let t = String(data: j, encoding: .utf8), t != medidas else { return }
+        medidas = t; NSLog("GDM tela medidas: %@", t); recado(t)
     }
 
     /// O fundo atrás da página, o teclado e a barra de status seguem o tema escolhido.
@@ -115,6 +156,38 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
     }
 }
 
+/// Avisa sempre que o tamanho, as margens, o lado dos menus ou a dobra mudam.
+final class Pagina: WKWebView {
+    var mudou: (() -> Void)?
+    private func avisa() { mudou?(); DispatchQueue.main.async { [weak self] in self?.mudou?() } }
+    /// O que é lido aqui (lado dos menus, dobra) fica vigiado: o UIKit chama de novo quando mudar.
+    override func layoutSubviews() { super.layoutSubviews(); avisa() }
+    override func safeAreaInsetsDidChange() { super.safeAreaInsetsDidChange(); avisa() }
+    override func didMoveToWindow() { super.didMoveToWindow(); avisa() }
+}
+
+/// Dobrar o aparelho não muda o tamanho da janela, então quem percebe é a geometria do SwiftUI.
+struct TelaCheia: View {
+    var body: some View {
+        Tela()
+            .onGeometryChange(for: [CGFloat].self) { g in
+                let s = g.safeAreaInsets
+                var v = [g.size.width, g.size.height, s.top, s.leading, s.bottom, s.trailing]
+                if #available(iOS 27.1, *) {
+                    for r in g.reservedRegions(kind: .division, options: .includeInactive) + g.reservedRegions(kind: .occlusion) {
+                        v += [r.frame.minX, r.frame.minY, r.frame.width, r.frame.height, r.isActive ? 1 : 0]
+                    }
+                }
+                return v
+            } action: { _ in
+                Motor.shared.tela?.mede()
+                // A dobra pode terminar de mudar um instante depois do aviso.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { Motor.shared.tela?.mede() }
+            }
+            .ignoresSafeArea()
+    }
+}
+
 struct Tela: UIViewRepresentable {
     func makeCoordinator() -> Ponte { Ponte() }
 
@@ -126,7 +199,8 @@ struct Tela: UIViewRepresentable {
             let aba = a[i + 1].filter { $0.isLetter }
             c.userContentController.addUserScript(WKUserScript(source: "window.GDM_ABA='\(aba)'", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
-        let w = WKWebView(frame: .zero, configuration: c)
+        let w = Pagina(frame: .zero, configuration: c)
+        w.mudou = { [weak p = context.coordinator] in p?.mede() }
         w.scrollView.contentInsetAdjustmentBehavior = .never
         w.scrollView.showsVerticalScrollIndicator = false
         w.allowsLinkPreview = false

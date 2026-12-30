@@ -1,23 +1,25 @@
 name: app iPhone
 on:
   push:
+    branches: [main]
     paths: ['ios/**', 'core.js', 'index.html', 'fontes/**', '.github/workflows/ios.yml']
   workflow_dispatch: {}
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: ios
+  group: ios-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   app:
-    runs-on: macos-26-intel
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: ios/xcode.sh
       - run: ios/pega-xcodegen.sh
       - name: Preparar
         run: |
-          xcodebuild -version
           ios/monta.sh
           node ios/testa-motor.mjs
           node ios/testa-apple.mjs
@@ -27,42 +29,93 @@ jobs:
           cd ios
           xcodebuild -project GDMPulse.xcodeproj -scheme GDMPulse -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath sim CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || { grep -E 'error:|warning: unre' sim.log | sort -u | head -40; tail -20 sim.log; exit 1; }
           grep -E 'warning:' sim.log | sort -u | head -20 || true
-      - name: Abrir no simulador com a pulseira simulada
-        run: |
-          cd ios && mkdir -p prova
-          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[x for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; print(l[-1]['udid'])")
-          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b; xcrun simctl ui $ID appearance dark
-          xcrun simctl install $ID sim/Build/Products/Debug-iphonesimulator/GDMPulse.app
-          (xcrun simctl spawn $ID log stream --style compact --predicate 'process == "GDMPulse" AND eventMessage CONTAINS "GDM "' > prova/log.txt &) ; sleep 3
-          foto() { n=$(grep -c 'GDM tela desenhada' prova/log.txt || true); xcrun simctl terminate $ID br.gdm.pulse 2>/dev/null || true; xcrun simctl launch $ID br.gdm.pulse $2 >/dev/null
-            for i in $(seq 1 45); do [ "$(grep -c 'GDM tela desenhada' prova/log.txt || true)" -gt "$n" ] && break; sleep 2; done
-            [ "$(grep -c 'GDM tela desenhada' prova/log.txt || true)" -gt "$n" ] || { echo "SEM TELA: $1"; echo "$1" >> prova/sem-tela.txt; }
-            sleep $3; xcrun simctl io $ID screenshot prova/$1.png >/dev/null 2>&1; }
-          foto 1-pulseira "-simular -aba puls" 25
-          for a in hoje sono agenda vivo corpo temp press check; do foto 2-$a "-simular -aba $a" 8; done
-          D=$(xcrun simctl get_app_container $ID br.gdm.pulse data); (cd "$D/Library/Application Support/dados" && find . -type f | xargs ls -la) > prova/arquivos.txt || true
-          foto 3-sem-simular "" 5
-          grep 'GDM tela' prova/log.txt; test ! -f prova/sem-tela.txt
-          tail -20 prova/log.txt; tail -30 prova/arquivos.txt
+          mkdir -p saida && tar -C sim/Build/Products/Debug-iphonesimulator -czf saida/app-simulador.tgz GDMPulse.app
       - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: prova, path: ios/prova }
+        with: { name: app-simulador, path: ios/saida/app-simulador.tgz }
       - name: Compilar para o iPhone
         run: |
           cd ios
           xcodebuild -project GDMPulse.xcodeproj -scheme GDMPulse -configuration Release -destination 'generic/platform=iOS' -archivePath apa.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} archive > apa.log 2>&1 || { grep -E 'error:' apa.log | sort -u | head -40; tail -20 apa.log; exit 1; }
           mkdir -p Payload && cp -R apa.xcarchive/Products/Applications/GDMPulse.app Payload/ && zip -qry GDM-Pulse.ipa Payload && ls -la GDM-Pulse.ipa
           test -f Payload/GDMPulse.app/PrivacyInfo.xcprivacy && plutil -p apa.xcarchive/Info.plist
-          plutil -p Payload/GDMPulse.app/Info.plist | grep -E 'Bluetooth|Background|Version|Identifier|bluetooth|fetch|MinimumOS'
+          plutil -p Payload/GDMPulse.app/Info.plist | grep -E 'Bluetooth|Background|Version|Identifier|bluetooth|fetch|MinimumOS|DTSDK'
       - uses: actions/upload-artifact@v4
         with: { name: ipa, path: ios/GDM-Pulse.ipa }
-      - name: Guardar provas e publicar o app
-        if: always()
-        env: { GH_TOKEN: '${{ github.token }}' }
+      # O iPhone de sempre: tem que continuar igual.
+      - name: Abrir no iPhone comum com a pulseira simulada
         run: |
-          cd ios; mkdir -p /tmp/p && cp -R prova/* /tmp/p/ 2>/dev/null || true; cp GDM-Pulse.ipa /tmp/p/ 2>/dev/null || true
-          cd /tmp/p && for f in *.png; do sips -Z 1400 "$f" >/dev/null || true; done
-          git init -q -b prova && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "prova ${{ github.run_number }}" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" prova
-          cd "$GITHUB_WORKSPACE/ios"; [ -f GDM-Pulse.ipa ] || exit 0
+          P=prova; ios/fotos.sh comum ios/sim/Build/Products/Debug-iphonesimulator/GDMPulse.app $P; . $P/.id
+          foto() { ios/abre.sh $P "$2" "$3"; xcrun simctl io $ID screenshot $P/$1.png >/dev/null 2>&1; }
+          foto 1-pulseira "-simular -aba puls" 25
+          for a in hoje sono agenda vivo corpo temp press check; do foto 2-$a "-simular -aba $a" 6; done
+          D=$(xcrun simctl get_app_container $ID br.gdm.pulse data); (cd "$D/Library/Application Support/dados" && find . -type f | xargs ls -la) > $P/arquivos.txt || true
+          foto 3-sem-simular "" 5
+          grep 'GDM tela' $P/log.txt; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt
+          tail -30 $P/arquivos.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos-comum, path: prova }
+
+  # O iPhone Duo em cada posição. Dobrar o simulador depende de uma ferramenta de fora (hinge, MIT): o código foi lido, o commit é fixo,
+  # e ela roda só aqui, sem chaves, sem segredos e só com permissão de leitura.
+  duo:
+    needs: app
+    runs-on: xcode-27
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: app-simulador, path: app }
+      - name: Pegar o hinge no commit conferido
+        run: |
+          git init -q /tmp/hinge && cd /tmp/hinge && git fetch -q --depth 1 https://github.com/artemnovichkov/hinge 8dd901d7042e2235d94ec0476f027571147d4c10 && git checkout -q FETCH_HEAD
+          echo "2a039f54baaea35377e88bd7aae1a9826928128a9c2c59175acbc2bd3f40e394  skills/hinge/scripts/hinge" | shasum -a 256 -c -
+          echo "623d9ddc8e0668de344cc243455277e89ef20ae526dd55e8eefa677f6ed10fb3  skills/hinge/scripts/hinge_helper.m" | shasum -a 256 -c -
+      - name: Abrir no Duo e passar por todas as posições
+        env: { TEMAS: "${{ github.event_name == 'push' && 'escuro' || 'escuro claro' }}" }
+        run: |
+          ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
+          # Tela de fora é a 1, a de dentro é a 3.
+          foto() { sleep 3; xcrun simctl io $ID screenshot --display=$2 $P/$M/$1.png >/dev/null 2>&1 || echo "sem foto $M $1" | tee -a $P/posicoes.txt; }
+          pos() { case $1 in fechado) $H 0;; livro) $H 110;; aberto) $H 180;; em-pe) $H orient landscape-left;; deitado) $H orient portrait;; esac >/dev/null || echo "POSIÇÃO FALHOU: $M $a $1" | tee -a $P/posicoes.txt; }
+          # A primeira abertura só esquenta o simulador, que às vezes leva minutos. Daqui para a frente toda tela tem que desenhar.
+          ios/abre.sh $P "-simular -aba puls" 20; rm -f $P/sem-tela.txt
+          for M in $TEMAS; do
+            mkdir -p $P/$M; [ $M = claro ] && xcrun simctl ui $ID appearance light
+            date +%T; for a in hoje sono agenda vivo corpo temp press check resp snap ecg puls; do
+              pos fechado; ios/abre.sh $P "-simular -aba $a" 3; foto $a-1-fechado 1
+              pos aberto; foto $a-2-aberto 3; pos livro; foto $a-3-livro 3
+              pos aberto; pos em-pe; foto $a-4-em-pe 3; pos livro; foto $a-5-mesa 3
+              pos aberto; pos deitado; pos fechado; foto $a-6-fechou 1
+            done
+          done
+          $H posture || true
+          grep 'GDM tela medidas' $P/log.txt | sed 's/.*medidas: //' | sort | uniq -c; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt; test ! -f $P/posicoes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos-duo, path: prova }
+
+  guardar:
+    needs: [app, duo]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: tudo }
+      - name: Guardar provas e publicar o app
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          mkdir -p p; for d in comum duo duo/escuro duo/claro; do [ -d tudo/fotos-$d ] || continue; mkdir -p p/$d; find tudo/fotos-$d -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' \) -exec cp {} p/$d/ \; ; done
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          find p -name '*.png' -exec mogrify -resize '1400x1400>' {} \; || true
+          cp tudo/ipa/GDM-Pulse.ipa p/ 2>/dev/null || true
+          (cd p && git init -q -b prova && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "prova ${{ github.run_number }}" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO" prova)
+          [ "$GITHUB_REF" = refs/heads/main ] && [ -f p/GDM-Pulse.ipa ] || exit 0
           gh release view iphone >/dev/null 2>&1 || gh release create iphone --title "GDM Pulse para iPhone" --notes "App nativo, sem assinatura. Precisa ser assinado com o Apple ID do dono antes de instalar."
-          gh release upload iphone GDM-Pulse.ipa --clobber
+          gh release upload iphone p/GDM-Pulse.ipa --clobber
