@@ -78,7 +78,7 @@ jobs:
         run: |
           ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
           # Tela de fora é a 1, a de dentro é a 3.
-          foto() { sleep 2; xcrun simctl io $ID screenshot --display=$2 $P/$M/$1.png >/dev/null 2>&1 || echo "sem foto $M $1" | tee -a $P/posicoes.txt; }
+          foto() { sleep 3; xcrun simctl io $ID screenshot --display=$2 $P/$M/$1.png >/dev/null 2>&1 || echo "sem foto $M $1" | tee -a $P/posicoes.txt; }
           pos() { case $1 in fechado) $H 0;; livro) $H 110;; aberto) $H 180;; em-pe) $H orient landscape-left;; deitado) $H orient portrait;; esac >/dev/null || echo "POSIÇÃO FALHOU: $M $a $1" | tee -a $P/posicoes.txt; }
           ios/abre.sh $P "-simular -aba puls" 20
           for M in escuro claro; do
