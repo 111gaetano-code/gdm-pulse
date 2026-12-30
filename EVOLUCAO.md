@@ -10,6 +10,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - O fundo do mapa vem da Apple: o iPhone pede só a região, e a linha do trajeto é desenhada nele. Dá para desligar o fundo. Trajeto e saúde não saem do aparelho.
   - Liga em Pulseira > Funcionamento > Apple Watch. O app só lê do Saúde, nunca escreve. Desligar não apaga; apagar é outro botão.
   - O trajeto fica num lugar novo e entra na cópia de segurança. O formato do que já estava guardado não mudou.
+  - Conserto: restaurar a cópia de dentro do app feita no mesmo dia dava "arquivo não existe", porque a cópia de garantia feita antes de restaurar apagava a escolhida. Nada do app se perdia. Vinha da 0.11.0.
 - **0.13.0** (30/12/2026): estilo Fotográfico e ícone novo, atividades reconhecidas sozinhas e nota do sono com a noite inteira. Leva junto o modo corrida (0.12.0), a pedido dele.
   - Estilo escolhido por ele entre seis versões, com páginas reorganizadas.
   - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a mesa onde ela fica. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.

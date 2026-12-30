@@ -44,7 +44,7 @@ root.GDMCopia = function (H, P, X) {
     return { D, copias: copias.sort((a, b) => b.m.t - a.m.t), erros };
   }
 
-  async function copia(d, t) {
+  async function copia(d, t, fique) {
     const L = await cop('lista'), R = resumo(L); if (!R.nh && !R.dias.length && !R.ses.length && !R.ecg.length) return null;
     const { D, copias, erros } = await abreLugar(d), tem = new Map(D.partes), antes = new Map(), partes = []; let novos = 0;
     for (const c of copias) for (const p of c.m.partes) if (c.m.inst === est.inst && !antes.has(p.n + '|' + p.sig)) antes.set(p.n + '|' + p.sig, p);
@@ -52,12 +52,12 @@ root.GDMCopia = function (H, P, X) {
     const q = new Date(t), m = { app: 'gdm-pulse', v: 2, t, inst: est.inst, calc: get('kv', 'calc'), ...R, partes }, f = `copia-${iso(q)}-${two(q.getHours())}${two(q.getMinutes())}${two(q.getSeconds())}-${est.inst}${EXT}`;
     await cop('grava', { d, f, t: JSON.stringify(m) }); // só aqui a cópia passa a existir
     const tam = partes.reduce((a, p) => a + p.tam, 0); log(`cópia em ${d}: ${novos} pacotes novos de ${partes.length}, ${Math.round(tam / 1024)} KB`);
-    try { await faxina(d, copias.concat({ f, m }), erros); } catch (e) { log('faxina: ' + msg(e)); }
+    try { await faxina(d, copias.concat({ f, m }), erros, fique); } catch (e) { log('faxina: ' + msg(e)); }
     return { t, horas: R.nh, dias: R.dias.length, ses: R.ses.length, tam, nome: D.nome, onde: D.onde };
   }
   // Tira cópias velhas e pacotes que nenhuma cópia usa. Se alguma cópia não pôde ser lida, não tira pacote nenhum.
-  async function faxina(d, todas, erros) {
-    const fica = manter(todas, est.inst), some = todas.filter(c => !fica.has(c.f)).map(c => c.f); if (some.length) await cop('apaga', { d, l: some });
+  async function faxina(d, todas, erros, fique) { // fique: a que está sendo restaurada agora
+    const fica = manter(todas, est.inst); if (fique) fica.add(fique); const some = todas.filter(c => !fica.has(c.f)).map(c => c.f); if (some.length) await cop('apaga', { d, l: some });
     if (erros.some(e => e !== 'estragada') || (erros.length && fica.size < 2)) return;
     const usa = new Set(todas.filter(c => fica.has(c.f)).flatMap(c => c.m.partes.map(p => p.f))), sobra = (await cop('dest', { d })).partes.map(x => x[0]).filter(f => /\.gdm$/.test(f) && !usa.has(f)); if (sobra.length) await cop('apaga', { d, l: sobra });
   }
@@ -83,7 +83,7 @@ root.GDMCopia = function (H, P, X) {
       mostra({ op: 'restaurar', p: 0 }); const m = JSON.parse((await cop('le', { d, f })).t); if (m.app !== 'gdm-pulse' || !Array.isArray(m.partes)) throw new Error('estragada'); if (m.v > 2) throw new Error('nova');
       const L = await cop('lista'), R = resumo(L), igual = pacotes(L), l = m.partes.filter(p => !(m.inst === est.inst && (igual.get(p.n) || {}).sig === p.sig)), precisa = l.reduce((a, p) => a + p.bruto, 0);
       if (L.livre && L.livre < precisa * 1.3 + 5e7) throw new Error('sem-espaco');
-      if (R.nh || R.dias.length || R.ses.length) est.aqui = { ...est.aqui, ...await copia('aqui', Date.now()), err: null }; // o que está no app agora também fica guardado
+      if (R.nh || R.dias.length || R.ses.length) est.aqui = { ...est.aqui, ...await copia('aqui', Date.now(), d === 'aqui' ? f : null), err: null }; // o que está no app agora também fica guardado
       // Primeiro tudo separado e conferido. Se um pacote estiver ruim, para aqui e nada no app mudou.
       await cop('limpa'); let i = 0; for (const p of l) { await cop('abre', { d, f: p.f, sha: p.sha }); mostra({ op: 'restaurar', p: ++i / l.length * .9 }); }
       put('kv', 'restaurando', { t: m.t, calc: m.calc, tinha: X.keys('days') }); return await aplica();
