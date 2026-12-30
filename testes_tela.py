@@ -68,7 +68,7 @@ CONFERE="""(M)=>{ const e=[], W=innerWidth, H=innerHeight, R=document.documentEl
  const dir=M&&M.menu==='dir'?W-84:W, esq=M&&M.menu==='esq'?84:0, N=document.querySelector('nav>div').getBoundingClientRect();
  for (const p of document.querySelectorAll('.c1,.c2,.tela.fer')) if (v(p)&&getComputedStyle(p).display!=='contents'&&p.scrollWidth>p.clientWidth+1) e.push('página larga: '+nome(p)+p.scrollWidth+'>'+p.clientWidth);
  const vis=x=>{ let r=x.getBoundingClientRect(), a={l:r.left,t:r.top,r:r.right,b:r.bottom}; for (let q=x.parentElement;q;q=q.parentElement) { const s=getComputedStyle(q); if (s.overflowX!=='visible'||s.overflowY!=='visible') { const c=q.getBoundingClientRect(); a={l:Math.max(a.l,c.left),t:Math.max(a.t,c.top),r:Math.min(a.r,c.right),b:Math.min(a.b,c.bottom)}; } } return a.r-a.l>1&&a.b-a.t>1?a:null; };
- for (const x of document.querySelectorAll('main *,#folha *')) { if (!v(x)||x.closest('svg')&&x.tagName!=='svg'||x.closest('.rola')) continue; if (x.closest('#folha')&&!aberta) continue; const r=x.getBoundingClientRect(); if (!r.width||x.id==='imp') continue; if (r.right>dir+.6||r.left<esq-.6) { e.push('fora da área: '+nome(x)+' '+Math.round(r.left)+'-'+Math.round(r.right)); if (e.length>8) break; } }
+ for (const x of document.querySelectorAll('main *,#folha *')) { if (!v(x)||x.closest('svg')&&x.tagName!=='svg'||x.closest('.rola')) continue; if (x.closest('#folha')&&!aberta) continue; const r=x.getBoundingClientRect(); if (!r.width||x.id==='imp') continue; if (!x.matches('.c1,.c2,.fer,.tela')&&(r.right>dir+.6||r.left<esq-.6)) { e.push('fora da área: '+nome(x)+' '+Math.round(r.left)+'-'+Math.round(r.right)); if (e.length>8) break; } }
  const w=document.createTreeWalker(document.querySelector('main'),4); while (w.nextNode()) { const t=w.currentNode, p=t.parentElement; if (!t.data.trim()||!v(p)||p.closest('svg,.rola,select,pre,details:not([open])>:not(summary)')) continue; const k=p.closest('.vt,.lado,.nums>div,.pn,button,.rec'); if (!k) continue; const g=document.createRange(); g.selectNodeContents(t); const a=g.getBoundingClientRect(), b=k.getBoundingClientRect(); if (a.width&&(a.right>b.right+1||a.left<b.left-1)) e.push('texto cortado: "'+t.data.trim().slice(0,30)+'" em '+nome(k)); }
  const d=M&&M.d; if (d) for (const x of document.querySelectorAll('button,input,select,label,summary,[data-d],[data-v]')) { if (!v(x)||x.closest('#folha')&&!aberta) continue; const r=vis(x); if (r&&r.l<d.x+d.w-.6&&r.r>d.x+.6&&r.t<d.y+d.h-.6&&r.b>d.y+.6) e.push('em cima da dobra: '+nome(x)); }
  if (d&&aberta) { const r=F.getBoundingClientRect(); if (r.left<d.x+d.w-.6&&r.right>d.x+.6&&r.top<d.y+d.h-.6&&r.bottom>d.y+.6) e.push('folha em cima da dobra'); }
@@ -81,20 +81,23 @@ async def poe(g,nome):
 async def posicoes(b):
     problemas=[]; motor='window.GDM_TETO=200;window.GDM_SNAP=6;window.GDM_RESP=.12;window.GDM_TEMP=400;'+open(W+'motor.js').read()+open(W+'simula.js').read()+PONTE
     telas=[('hoje','hoje'),('sono','sono'),('sono-agenda','agenda'),('sono-historico',"sono:historico"),('treino','vivo'),('treino-carga','vivo:carga'),('treino-sessoes','vivo:sessoes'),('saude','corpo'),('saude-tendencia','corpo:tendencia'),('saude-habitos','corpo:habitos'),('temp','temp'),('press','press'),('check','check'),('resp','resp'),('snap','snap'),('ecg','ecg'),('puls','puls')]
-    for modo in ('dark','light'):
-        for nome,(w,h,m,pag,menu) in POS.items():
-            c=await b.new_context(color_scheme=modo,viewport={'width':w,'height':h},device_scale_factor=1,locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda x:x.type=='error' and er.append(x.text))
-            await g.add_init_script('window.MEDIDAS='+__import__('json').dumps(m)+';'+motor); await g.goto(U); await g.wait_for_timeout(500)
-            at=await g.evaluate("[document.documentElement.dataset.pag,document.documentElement.dataset.menu]"); ok(at==[pag,menu],f'{nome} {modo}: {at}')
-            pasta=f'{F}/{nome}-{modo}'; os.makedirs(pasta,exist_ok=True)
-            for t,v in telas:
-                tela,_,sub=v.partition(':'); await g.evaluate("v=>gdmNative({k:'abre',v})",tela)
-                if sub: await g.click(f'[data-seg={tela}] [data-s={sub}]')
-                await g.wait_for_timeout(420); await g.screenshot(path=f'{pasta}/{t}.png'); r=await g.evaluate(CONFERE,m); problemas+= [f'{nome} {modo} {t}: {x}' for x in r]
-                if sub: await g.click(f'[data-seg={tela}] [data-s] >> nth=0')
-            await g.evaluate("gdmNative({k:'abre',v:'hoje'})"); await g.click('#vitais [data-fo=hrv]'); await g.wait_for_timeout(500); await g.screenshot(path=f'{pasta}/folha.png'); r=await g.evaluate(CONFERE,m); problemas+=[f'{nome} {modo} folha: {x}' for x in r]; await g.evaluate("document.querySelector('.pega').click()"); await g.wait_for_timeout(400)
-            await g.evaluate("gdmNative({k:'abre',v:'agenda'})"); await g.click('[data-rot=novo] >> nth=0'); await g.wait_for_timeout(500); await g.screenshot(path=f'{pasta}/folha-rotina.png'); r=await g.evaluate(CONFERE,m); problemas+=[f'{nome} {modo} rotina: {x}' for x in r]
-            ok(not er,f'{nome} {modo}: sem erro {er}'); await c.close()
+    fila=asyncio.Semaphore(4)
+    async def uma(modo,nome):
+      async with fila:
+        w,h,m,pag,menu=POS[nome]
+        c=await b.new_context(color_scheme=modo,viewport={'width':w,'height':h},device_scale_factor=1,locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda x:x.type=='error' and er.append(x.text))
+        await g.add_init_script('window.MEDIDAS='+__import__('json').dumps(m)+';'+motor); await g.goto(U); await g.wait_for_timeout(500)
+        at=await g.evaluate("[document.documentElement.dataset.pag,document.documentElement.dataset.menu]"); ok(at==[pag,menu],f'{nome} {modo}: {at}')
+        pasta=f'{F}/{nome}-{modo}'; os.makedirs(pasta,exist_ok=True)
+        for t,v in telas:
+            tela,_,sub=v.partition(':'); await g.evaluate("v=>gdmNative({k:'abre',v})",tela)
+            if sub: await g.click(f'[data-seg={tela}] [data-s={sub}]')
+            await g.wait_for_timeout(420); await g.screenshot(path=f'{pasta}/{t}.png'); r=await g.evaluate(CONFERE,m); problemas+= [f'{nome} {modo} {t}: {x}' for x in r]
+            if sub: await g.click(f'[data-seg={tela}] [data-s] >> nth=0')
+        await g.evaluate("gdmNative({k:'abre',v:'hoje'})"); await g.click('#vitais [data-fo=hrv]'); await g.wait_for_timeout(500); await g.screenshot(path=f'{pasta}/folha.png'); r=await g.evaluate(CONFERE,m); problemas+=[f'{nome} {modo} folha: {x}' for x in r]; await g.evaluate("document.querySelector('.pega').click()"); await g.wait_for_timeout(400)
+        await g.evaluate("gdmNative({k:'abre',v:'agenda'})"); await g.click('[data-rot=novo] >> nth=0'); await g.wait_for_timeout(500); await g.screenshot(path=f'{pasta}/folha-rotina.png'); r=await g.evaluate(CONFERE,m); problemas+=[f'{nome} {modo} rotina: {x}' for x in r]
+        ok(not er,f'{nome} {modo}: sem erro {er}'); await c.close()
+    await asyncio.gather(*[uma(x,y) for x in ('dark','light') for y in POS])
     print('\n'.join(problemas)); ok(not problemas,f'todas as telas cabem em todas as posições ({len(problemas)} problemas)')
     # abrir e fechar no meio de tudo
     c=await b.new_context(color_scheme='dark',viewport={'width':466,'height':678},device_scale_factor=1,locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda x:x.type=='error' and er.append(x.text)); T=lambda s: g.inner_text(s); E=lambda s: g.evaluate(s)

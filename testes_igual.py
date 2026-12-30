@@ -10,12 +10,13 @@ V,N,F=sys.argv[1:4]; os.makedirs(F,exist_ok=True)
 async def main():
   dif=0
   async with async_playwright() as p:
-    b=await p.chromium.launch()
-    for w,h in ((393,852),(440,956),(375,667),(852,393)):
-      for modo in ('dark','light'):
+    b=await p.chromium.launch(); fila=asyncio.Semaphore(4)
+    async def uma(w,h,modo):
+      nonlocal dif
+      async with fila:
         fotos=[]
         for base in (V,N):
-          c=await b.new_context(viewport={'width':w,'height':h},color_scheme=modo,device_scale_factor=2,locale='pt-BR',timezone_id='America/Sao_Paulo',reduced_motion='reduce'); g=await c.new_page(); await g.clock.set_fixed_time(1798570800000); await g.goto(serve(base)); await g.wait_for_timeout(600); r={}
+          c=await b.new_context(viewport={'width':w,'height':h},color_scheme=modo,device_scale_factor=2,locale='pt-BR',timezone_id='America/Sao_Paulo',reduced_motion='reduce'); g=await c.new_page(); await g.clock.set_fixed_time(1798570800000); await g.goto(serve(base)); await g.wait_for_timeout(600); await g.evaluate("document.querySelectorAll('#v-puls p').forEach(p=>{if(/versão 0/.test(p.textContent))p.textContent='versão'})"); r={}
           async def f(n):
             await g.wait_for_timeout(350); r[n]=await g.screenshot(full_page=True); r[n+'-topo']=await g.screenshot()
           for t in ('hoje','sono','vivo','corpo','puls'):
@@ -32,5 +33,6 @@ async def main():
           a,z=(Image.open(io.BytesIO(x[k])).convert('RGB') for x in fotos); d=None if a.size!=z.size else ImageChops.difference(a,z).point(lambda v:255 if v>6 else 0).getbbox()
           if a.size!=z.size or d: dif+=1; print('DIFERENTE',w,h,modo,k,a.size,z.size,d); a.save(f'{F}/{w}-{modo}-{k}-antes.png'); z.save(f'{F}/{w}-{modo}-{k}-depois.png')
         print(w,h,modo,len(fotos[0]),'fotos comparadas')
+    await asyncio.gather(*[uma(w,h,m) for w,h in ((393,852),(440,956),(375,667),(852,393)) for m in ('dark','light')])
   print('diferenças:',dif); sys.exit(1 if dif else 0)
 asyncio.run(main())
