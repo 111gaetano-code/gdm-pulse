@@ -83,6 +83,7 @@ async def posicoes(b):
     telas=[('hoje','hoje'),('sono','sono'),('sono-agenda','agenda'),('sono-historico',"sono:historico"),('treino','vivo'),('treino-carga','vivo:carga'),('treino-sessoes','vivo:sessoes'),('saude','corpo'),('saude-tendencia','corpo:tendencia'),('saude-habitos','corpo:habitos'),('temp','temp'),('press','press'),('check','check'),('resp','resp'),('snap','snap'),('ecg','ecg'),('puls','puls')]
     fila=asyncio.Semaphore(4)
     async def uma(modo,nome):
+      nonlocal problemas
       async with fila:
         w,h,m,pag,menu=POS[nome]
         c=await b.new_context(color_scheme=modo,viewport={'width':w,'height':h},device_scale_factor=1,locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda x:x.type=='error' and er.append(x.text))

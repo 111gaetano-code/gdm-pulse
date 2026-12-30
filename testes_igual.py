@@ -18,7 +18,12 @@ async def main():
         for base in (V,N):
           c=await b.new_context(viewport={'width':w,'height':h},color_scheme=modo,device_scale_factor=2,locale='pt-BR',timezone_id='America/Sao_Paulo',reduced_motion='reduce'); g=await c.new_page(); await g.clock.set_fixed_time(1798570800000); await g.goto(serve(base)); await g.wait_for_timeout(600); await g.evaluate("document.querySelectorAll('#v-puls p').forEach(p=>{if(/versão 0/.test(p.textContent))p.textContent='versão'})"); r={}
           async def f(n):
-            await g.wait_for_timeout(350); r[n]=await g.screenshot(full_page=True); r[n+'-topo']=await g.screenshot()
+            await g.wait_for_timeout(250); u=None
+            for _ in range(12): # espera a tela parar de mudar
+              r[n]=await g.screenshot(full_page=True)
+              if r[n]==u: break
+              u=r[n]; await g.wait_for_timeout(120)
+            r[n+'-topo']=await g.screenshot()
           for t in ('hoje','sono','vivo','corpo','puls'):
             await g.click(f'nav [data-v={t}]'); await f(t)
             if t in ('sono','vivo','corpo'):
