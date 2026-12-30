@@ -196,7 +196,16 @@ async def dobra(b): # abrir e fechar no meio de tudo
     certo=lambda d: abs(d['dx'])<=3 and abs(d['dy'])<=d['r']*.35 and d['texto']
     await g.click('nav [data-v=vivo]')
     for p in volta: await poe(g,p); await g.wait_for_timeout(200); d=await E(DISCO); ok(certo(d),f'eclipse em volta do número: {p} {d}')
-    await poe(g,'aberto'); w,h,m,pag,menu=POS['em-pe']; await g.evaluate("([w,h,m])=>{window.MED0=['innerWidth','innerHeight'].map(k=>[k,Object.getOwnPropertyDescriptor(window,k)]);Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>w});Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>h});gdmNative(m)}",[w,h,m]); await g.wait_for_timeout(150); await g.set_viewport_size({'width':w,'height':h}); await g.wait_for_timeout(300); d=await E(DISCO); await g.screenshot(path=f'{F}/vivo-virou-em-pe.png'); ok(certo(d),f'eclipse no lugar depois de virar em pé, com a largura chegando antes {d}'); await E("MED0.forEach(([k,d])=>Object.defineProperty(window,k,d))"); await poe(g,'aberto')
+    w,h,m,pag,menu=POS['em-pe']
+    for ordem in ('largura','tudo','rolada'):
+        await poe(g,'aberto'); await g.wait_for_timeout(1700); await g.evaluate("""([w,h,m,o])=>{const R=document.documentElement,c={configurable:true};window.MED0=['innerWidth','innerHeight'].map(k=>[k,Object.getOwnPropertyDescriptor(window,k)]);
+            if(o!=='rolada'){Object.defineProperty(window,'innerWidth',{...c,get:()=>w});Object.defineProperty(window,'innerHeight',{...c,get:()=>h})} if(o==='tudo')Object.defineProperty(R,'clientWidth',{...c,get:()=>w});
+            if(o==='rolada'){document.body.style.transform='translateY(-280px)'} gdmNative(m)}""",[w,h,m,ordem]); await g.wait_for_timeout(60)
+        if ordem=='rolada': sy=await E("document.getElementById('cena').style.getPropertyValue('--sy')"); await E("document.body.style.transform=''")
+        await g.set_viewport_size({'width':w,'height':h}); await g.wait_for_timeout(1500); d=await E(DISCO); await g.screenshot(path=f'{F}/vivo-virou-{ordem}.png'); ok(certo(d),f'eclipse no lugar depois de virar em pé ({ordem}) {d}'); ok(ordem!='rolada' or sy==await E("document.getElementById('cena').style.getPropertyValue('--sy')"),f'com a página ainda rolada a altura já sai certa: {ordem}'); await E("(()=>{MED0.forEach(([k,d])=>Object.defineProperty(window,k,d));delete document.documentElement.clientWidth})()")
+    # o vigia das fotos do simulador: calado com o eclipse no lugar, acusa quando ele sai
+    E0="feitos.filter(x=>x[0]==='erro').length"; await E("window.GDM_ABA='vivo',0"); await poe(g,'aberto'); await poe(g,'em-pe'); await g.wait_for_timeout(2600); a=await E(E0); await poe(g,'aberto'); await poe(g,'em-pe'); await g.wait_for_timeout(1700); await E("document.getElementById('cena').style.setProperty('--sx','10px')"); await g.wait_for_timeout(900); z=await E(E0); ok(a==0 and z==1,f'o vigia do eclipse só acusa quando ele sai do número ({a}, {z})'); await E("(()=>{delete window.GDM_ABA;feitos.splice(0,feitos.length,...feitos.filter(x=>x[0]!=='erro'))})()")
+    await poe(g,'aberto')
     # o aviso do iPhone pode chegar antes de a página mudar de tamanho, ou depois
     await g.click('nav [data-v=corpo]')
     for ordem in ('antes','depois'):

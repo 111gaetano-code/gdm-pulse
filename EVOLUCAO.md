@@ -5,7 +5,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 ## Feito
 
 - **0.14.1** (30/12/2026): só consertos.
-  - Duo aberto em pé: o eclipse do Treino volta a ficar em volta do número depois de virar. O iPhone avisa a largura nova antes de a página se arrumar, e a cena ficava medida na largura velha. Vinha da 0.13.0. `testes_tela.py` agora vira o aparelho e mede o disco e o número.
+  - Duo aberto em pé: o eclipse do Treino volta a ficar em volta do número depois de virar. O iPhone avisa a largura nova com a página ainda na velha, e a cena ficava medida nela. Agora a cena olha o lugar de verdade do número e se mede de novo quando ele muda, sem depender da ordem dos avisos. Vinha da 0.13.0. `testes_tela.py` agora vira o aparelho em três ordens e mede o disco e o número, e as fotos do simulador falham sozinhas se o eclipse sair do lugar.
   - Em "Foi treino?", os números não ficam mais colados nos botões.
   - As fotos "trajeto" do simulador abrem a última atividade com mapa, e o fluxo "app iPhone" passa também por algumas telas claras no Duo.
 - **0.14.0** (30/12/2026): Apple Watch e pulseira juntos, pelo app Saúde, e o cochilo que conta a partir do sono.
