@@ -104,7 +104,7 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 ## Como conferir os testes aqui (sem encher o e-mail dele)
 
 - Cada execução do GitHub que falha ou é cancelada manda um e-mail para ele. Rode antes, no computador, tudo o que der: `node ios/testa-motor.mjs`, `node ios/testa-apple.mjs`, `node build.mjs` e os testes de tela com `roda_aqui.py` (o começo do arquivo diz como preparar). Junte as mudanças e envie poucas vezes.
-- **Verde nem sempre é aprovado.** O fluxo `telas` roda sozinho só na main; nos ramos, só à mão, e aí termina verde mesmo com falha, e o trabalho do Duo no "app iPhone" também, em qualquer ramo. Leia sempre PASSOU ou FALHOU no `resultado.txt` (o `telas` tem três partes, uma linha para cada): no resumo da execução, no anexo, no ramo `telas` ou em `duo/` no ramo `prova`. Sem esse arquivo, conta como não testado.
+- **Verde nem sempre é aprovado.** Fora da main, o fluxo `telas` termina verde mesmo com falha, e o trabalho do Duo no "app iPhone" também, em qualquer ramo. Leia sempre PASSOU ou FALHOU no `resultado.txt` (o `telas` tem três partes, uma linha para cada): no resumo da execução, no anexo, no ramo `telas` ou em `duo/` no ramo `prova`. Sem esse arquivo, conta como não testado.
 - Na main, `telas`, o trabalho `app` do "app iPhone" e o `testflight` falham de verdade. Só lance com o `telas` e o Duo em PASSOU.
 - Faltou máquina `xcode-27`: espere pelo menos meia hora entre uma tentativa e outra.
 

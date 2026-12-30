@@ -135,9 +135,9 @@ function fechaAt() { const A = leAt(), L = Object.keys(A.ab || {}).filter(d => A
 // O histórico que já estava no iPhone, uma vez só, sem avisar e sem tocar em dia nenhum.
 let olhando = false; async function procuraTudo() { if (olhando) return; olhando = true; try { const D = new Set(keys('hours').map(h => iso(new Date(h * 3.6e6)))); for (const d of [...D].sort()) { procura(d, true); await nap(0); } const A = leAt(); if (!A.v) { A.v = 1; gravaAt(A); } } catch (e) { log('atividades: ' + msg(e)); } finally { olhando = false; } }
 // A sessão do modo corrida ficou pronta: o que o app tinha achado sozinho naquele horário sai, e o que sobra em volta é olhado de novo.
-function cedeAt(f) { const A = leAt(), l = A.l.filter(x => x.del || x.ed || x.sim || x.por === 'voce' || Math.min(x.t1, f[1]) - Math.max(x.t0, f[0]) <= 60); if (l.length === A.l.length) return; A.l = l; gravaAt(A); procura(iso(new Date(f[0] * 1000)), true); }
+function cedeAt(f) { const A = leAt(), l = A.l.filter(x => x.del || x.ed || x.sim || x.por === 'voce' || Math.min(x.t1, f[1]) - Math.max(x.t0, f[0]) <= 60); if (l.length === A.l.length) return; antesAt = null; A.l = l; gravaAt(A); procura(iso(new Date(f[0] * 1000)), true); }
 // Ele apagou uma sessão do modo corrida: o app não pode trazer aquele horário de volta com outro nome.
-const somem = f => { const A = leAt(); if (A.l.some(x => P.cobre([x.t0, x.t1], f) >= .5)) return; A.l.push({ id: novoAt(), t0: f[0], t1: f[1], del: 1 }); gravaAt(A); };
+const somem = f => { const A = leAt(); if (A.l.some(x => P.cobre([x.t0, x.t1], f) >= .5)) return; antesAt = null; A.l.push({ id: novoAt(), t0: f[0], t1: f[1], del: 1 }); gravaAt(A); };
 const estadoAt = () => { const l = leAt().l; return { l: l.filter(x => !x.del), x: l.filter(x => x.del).map(x => x.cob || [x.t0, x.t1]), on: cfg.ativ !== false, desfaz: !!antesAt }; }; let antesAt = null;
 const mudaAt = f => { const A = leAt(), velha = JSON.parse(JSON.stringify(A.l)), acha = id => { const x = A.l.find(y => y.id === id && !y.del); if (!x) throw new Error('não achei essa atividade'); return x; }; f(A.l, acha); A.l.sort((x, y) => x.t0 - y.t0); antesAt = { velha, ids: new Set(velha.concat(A.l).map(x => x.id)) }; gravaAt(A); return estadoAt(); };
 // Horário escolhido por ele: precisa ter batimento guardado e não passar por cima de outra.
@@ -151,7 +151,7 @@ const opsAt = {
   atJunta: (id, outro) => mudaAt((l, acha) => { const x = acha(id), y = acha(outro), t0 = Math.min(x.t0, y.t0), t1 = Math.max(x.t1, y.t1), a = x.cob || [x.t0, x.t1], b = y.cob || [y.t0, y.t1]; confereAt(l, t0, t1, [id, outro]); l.splice(l.indexOf(y), 1); Object.assign(x, { t0, t1, cob: [Math.min(a[0], b[0]), Math.max(a[1], b[1])], ed: 1, duv: 0, vis: 1 }, x.tipo ? {} : { tipo: y.tipo, por: y.por }); refazAt(x); }),
   atApaga: id => { H.unnotify('ativ' + id); return mudaAt((l, acha) => { acha(id).del = 1; }); },
   atNova: o => { let id = null; const e = mudaAt(l => { const t0 = Math.round(o.t0), t1 = Math.round(o.t1); confereAt(l, t0, t1); id = novoAt(); for (const x of l.filter(x => x.duv && !x.del && Math.min(x.t1, t1) > Math.max(x.t0, t0))) l.splice(l.indexOf(x), 1); l.push(refazAt({ id, t0, t1, tipo: o.tipo ? String(o.tipo) : null, por: o.tipo ? 'voce' : null, duv: 0, ed: 1, mao: 1, vis: 1 })); }); return { ...e, id }; },
-  atDesfaz: () => { if (antesAt) { const A = leAt(), b = antesAt; antesAt = null; A.l = b.velha.concat(A.l.filter(x => !b.ids.has(x.id))).sort((x, y) => x.t0 - y.t0); gravaAt(A); } return estadoAt(); },
+  atDesfaz: () => { if (antesAt) { const A = leAt(), b = antesAt; antesAt = null; A.l = b.velha.concat(A.l.filter(x => !b.ids.has(x.id) && !b.velha.some(y => !y.del && Math.min(x.t1, y.t1) - Math.max(x.t0, y.t0) > 60))).sort((x, y) => x.t0 - y.t0); gravaAt(A); } return estadoAt(); },
   atRecebe: a => { const A = leAt(); A.l = P.uneAtiv(A.l, a && a.l); gravaAt(A); return estadoAt(); } };
 
 /* ---------- cópia de segurança (copia.js) ---------- */

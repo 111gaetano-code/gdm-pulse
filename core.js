@@ -319,18 +319,19 @@ function parecida(f, ex) {
   const lg = (a, b, k) => Math.log((a + k) / (b + k)), D = g => { const h = Math.abs(f.h - g.h); return Math.sqrt(((f.c - g.c) / 35) ** 2 + ((f.r - g.r) / .4) ** 2 + (lg(f.m, g.m, .03) / .6) ** 2 + (lg(f.dm, g.dm, .03) / .8) ** 2 + ((f.x - g.x) / .12) ** 2 + ((f.dx - g.dx) / .07) ** 2 + (lg(f.d, g.d, 0) / .8) ** 2 + .5 * (Math.min(h, 24 - h) / 5) ** 2); };
   const l = ex.map(e => [D(e.f), e.del ? '' : e.tipo]).filter(x => x[0] <= 1.8).sort((a, b) => a[0] - b[0]).slice(0, 3); if (l.length < 2 || l.some(x => x[1] !== l[0][1])) return null; return { tipo: l[0][1], n: l.length };
 }
-const cobre = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0])) / Math.max(1, Math.min(a[1] - a[0], b[1] - b[0])), faixaA = x => x.cob || [x.t0, x.t1], tocada = x => !!(x.del || x.ed);
+const cobre = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0])) / Math.max(1, Math.min(a[1] - a[0], b[1] - b[0])), faixaA = x => x.cob || [x.t0, x.t1], tocada = x => !!(x.del || x.ed), encosta = (x, y) => Math.min(x.t1, y.t1) - Math.max(x.t0, y.t0) > 60;
 // Junta o que foi achado agora com o que já estava guardado. O que ele mexeu não muda; o que é só do app acompanha os dados que ainda estavam chegando.
 function encaixa(l, achados, novoId) {
-  const ex = l.filter(x => x.f && (x.del || (x.por === 'voce' && x.tipo))), novos = [], mudou = [];
+  const ex = l.filter(x => x.f && (x.del || (x.por === 'voce' && x.tipo))), novos = [], mudou = [], vivos = new Set();
   for (const a of achados) {
     if (l.some(x => tocada(x) && cobre(faixaA(x), [a.t0, a.t1]) >= .5)) continue; let { tipo, duv } = a, por = tipo ? 'dados' : null; const p = parecida(a.f, ex);
     if (p && p.tipo && (!tipo || p.n >= 3)) { if (p.tipo !== tipo) por = 'aprendeu'; tipo = p.tipo; duv = 0; } else if (p && !p.tipo) { if (p.n >= 3) continue; duv = 1; } // apagou três iguais: para de anotar
     const v = l.filter(x => !tocada(x) && cobre([x.t0, x.t1], [a.t0, a.t1]) >= .5).sort((x, y) => cobre([y.t0, y.t1], [a.t0, a.t1]) - cobre([x.t0, x.t1], [a.t0, a.t1])), x = v.find(y => y.por === 'voce' || y.sim) || v[0];
-    if (!x) { const n = { id: novoId(), t0: a.t0, t1: a.t1, tipo, por, duv: duv ? 1 : 0, f: a.f }; l.push(n); novos.push(n); mudou.push(n); continue; }
+    if (!x) { const n = { id: novoId(), t0: a.t0, t1: a.t1, tipo, por, duv: duv ? 1 : 0, f: a.f }; l.push(n); novos.push(n); mudou.push(n); vivos.add(n); continue; }
     for (const y of v) if (y !== x && y.por !== 'voce' && !y.sim && y.t0 >= a.t0 - 120 && y.t1 <= a.t1 + 120) l.splice(l.indexOf(y), 1);
-    const muda = x.t0 !== a.t0 || x.t1 !== a.t1; if (muda) { x.t0 = a.t0; x.t1 = a.t1; x.f = a.f; } if (x.por !== 'voce' && tipo && (tipo !== x.tipo || por !== x.por)) { x.tipo = tipo; x.por = por; mudou.push(x); } if (x.duv && !duv) x.duv = 0; if (muda || !x.r) mudou.push(x);
+    vivos.add(x); const muda = x.t0 !== a.t0 || x.t1 !== a.t1; if (muda) { x.t0 = a.t0; x.t1 = a.t1; x.f = a.f; } if (x.por !== 'voce' && tipo && (tipo !== x.tipo || por !== x.por)) { x.tipo = tipo; x.por = por; mudou.push(x); } if (x.duv && !duv) x.duv = 0; if (muda || !x.r) mudou.push(x);
   }
+  for (const y of l.filter(y => !vivos.has(y) && !tocada(y) && y.por !== 'voce' && !y.sim && [...vivos].some(x => encosta(x, y)))) l.splice(l.indexOf(y), 1); // sobra de um achado antigo
   l.sort((x, y) => x.t0 - y.t0); return { novos, mudou: [...new Set(mudou)] };
 }
 // Cópia de segurança: junta duas listas. No mesmo registro vence o do iPhone; entre um do app e um que ele corrigiu, vence o corrigido.

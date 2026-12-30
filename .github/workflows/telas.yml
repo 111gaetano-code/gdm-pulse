@@ -1,10 +1,9 @@
 name: telas
 # Usa o app numa tela de verdade, com pulseira simulada. As fotos ficam em cada execução (fotos-*) e, na main, também no ramo "telas".
-# Roda sozinho só na main, para não encher o e-mail: nos ramos, rodar os testes na própria máquina (EVOLUCAO.md, "Conferência") ou disparar à mão.
+# Antes de enviar, rode na própria máquina com roda_aqui.py.
 # Fora da main, uma falha não deixa a execução vermelha. Verde num ramo NÃO prova que passou: leia PASSOU ou FALHOU no resumo. Na main, falha é falha.
 on:
   push:
-    branches: [main]
     paths: ['src/**', 'core.js', 'index.html', 'ios/web/**', 'testes_*.py', '.github/workflows/telas.yml']
   workflow_dispatch: {}
 permissions:
