@@ -89,11 +89,11 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 
 - Pelo estudo de 30/12/2026, porque o dado não chega ou não é confiável: oxigênio, pressão pela pulseira, GPS, VO2, contar repetições, temperatura interna estimada.
 
-## Como conferir os testes aqui (sem encher o e-mail dele)
+## Como conferir os testes aqui
 
-- Cada execução do GitHub que falha ou é cancelada manda um e-mail para ele. Rode antes, no computador, tudo o que der: `node ios/testa-motor.mjs`, `node ios/testa-apple.mjs`, `node build.mjs`. Junte as mudanças e envie poucas vezes.
-- **Verde nem sempre é aprovado.** Fora da main, o fluxo `telas` termina verde mesmo com falha, e o trabalho do Duo no "app iPhone" também, em qualquer ramo. Leia sempre a primeira linha do `resultado.txt` (PASSOU ou FALHOU): no resumo da execução, no anexo, no ramo `telas` ou em `duo/` no ramo `prova`. Sem esse arquivo, conta como não testado.
-- Na main, `telas`, o trabalho `app` do "app iPhone" e o `testflight` falham de verdade. Só lance com o `telas` e o Duo em PASSOU.
+- Os e-mails do GitHub Actions foram desligados na conta dele em 30/12/2026. Os fluxos voltaram a falhar de verdade em qualquer ramo: vermelho é falha, verde é aprovado.
+- Rode antes, no computador, tudo o que der: `node ios/testa-motor.mjs`, `node ios/testa-apple.mjs`, `node build.mjs`. Junte as mudanças e envie poucas vezes.
+- O motivo de uma falha sai no resumo da execução e no `resultado.txt`: ramo `telas`, ou `duo/` no ramo `prova`.
 - Faltou máquina `xcode-27`: espere pelo menos meia hora entre uma tentativa e outra.
 
 ## Como o Duo funciona aqui

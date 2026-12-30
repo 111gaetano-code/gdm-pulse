@@ -1,7 +1,6 @@
 name: telas
 # Usa o app numa tela de verdade, com pulseira simulada, e guarda as fotos no ramo "telas".
-# Fora da main, uma falha não deixa a execução vermelha, para o GitHub não mandar e-mail a cada rascunho. Verde num ramo NÃO prova que passou:
-# leia o resumo da execução ou o arquivo resultado.txt (anexo e ramo "telas"). Na main, falha é falha.
+# Falha é falha em qualquer ramo. O motivo sai no resumo da execução e em resultado.txt (anexo e ramo "telas").
 on:
   push:
     paths: ['src/**', 'core.js', 'index.html', 'ios/web/**', 'testes_*.py', '.github/workflows/telas.yml']
@@ -20,18 +19,15 @@ jobs:
         with: { fetch-depth: 0, persist-credentials: false }
       - name: Conferir se a página está montada
         id: montada
-        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
         run: node build.mjs && git diff --exit-code index.html
       - name: Preparar o navegador
         run: pip install --quiet playwright pillow && python3 -m playwright install --with-deps chromium > /dev/null
       - name: Testar as telas
         id: telas
-        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
         run: python3 testes_tela.py /tmp/telas 2>&1 | tee /tmp/telas.txt; exit ${PIPESTATUS[0]}
       - name: Conferir que o iPhone comum continua igual ao da 0.9.0
         id: igual
         if: always()
-        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
         run: |
           mkdir -p /tmp/velho && git archive d7e25d9 index.html fontes | tar x -C /tmp/velho
           python3 testes_igual.py /tmp/velho . /tmp/telas/igual 2>&1 | tee /tmp/igual.txt; exit ${PIPESTATUS[0]}
