@@ -43,6 +43,7 @@ final class Motor {
         }
         let load: @convention(block) (String, String) -> String? = { [weak self] s, k in self?.cofre.texto(s, k) }
         let save: @convention(block) (String, String, String) -> Bool = { [weak self] s, k, v in self?.cofre.grava(s, k, Data(v.utf8)) ?? false }
+        let del: @convention(block) (String, String) -> Void = { [weak self] s, k in self?.cofre.apaga(s, k) }
         let keys: @convention(block) (String) -> String = { [weak self] s in Motor.json(self?.cofre.chaves(s) ?? []) }
         let loadB64: @convention(block) (String, String) -> String? = { [weak self] s, k in self?.cofre.dados(s, k)?.base64EncodedString() }
         let saveB64: @convention(block) (String, String, String) -> Bool = { [weak self] s, k, v in
@@ -87,6 +88,7 @@ final class Motor {
         h.setObject(timer, forKeyedSubscript: "timer" as NSString)
         h.setObject(load, forKeyedSubscript: "load" as NSString)
         h.setObject(save, forKeyedSubscript: "save" as NSString)
+        h.setObject(del, forKeyedSubscript: "del" as NSString)
         h.setObject(keys, forKeyedSubscript: "keys" as NSString)
         h.setObject(loadB64, forKeyedSubscript: "loadB64" as NSString)
         h.setObject(saveB64, forKeyedSubscript: "saveB64" as NSString)
