@@ -4,6 +4,12 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.14.0** (30/12/2026): Apple Watch e pulseira juntos, pelo app Saúde.
+  - O treino gravado no Apple Watch entra sozinho na atividade, com o trajeto e o batimento da pulseira casados pelo horário. O mesmo treino visto pelos dois é uma atividade só. Pedido dele, que treina só com o relógio, sem o iPhone.
+  - Página da atividade: mapa colorido pelo batimento, ponto que anda no trajeto junto com o gráfico, esforço de cada quilômetro (tempo, batimento, subida) e a comparação da pulseira com o relógio.
+  - O fundo do mapa vem da Apple: o iPhone pede só a região, e a linha do trajeto é desenhada nele. Dá para desligar o fundo. Trajeto e saúde não saem do aparelho.
+  - Liga em Pulseira > Funcionamento > Apple Watch. O app só lê do Saúde, nunca escreve. Desligar não apaga; apagar é outro botão.
+  - O trajeto fica num lugar novo e entra na cópia de segurança. O formato do que já estava guardado não mudou.
 - **0.13.0** (30/12/2026): estilo Fotográfico e ícone novo, atividades reconhecidas sozinhas e nota do sono com a noite inteira. Leva junto o modo corrida (0.12.0), a pedido dele.
   - Estilo escolhido por ele entre seis versões, com páginas reorganizadas.
   - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a mesa onde ela fica. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.
@@ -55,18 +61,19 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar na evolução interna do app.
 
-1. GPS do Apple Watch junto com a pulseira, pelo app Saúde (0.14.0): trajeto do treino do relógio com o batimento da pulseira.
-2. D. Despertador que toca no silencioso e no Foco (AlarmKit, iOS 26 ou mais novo).
-3. "Como você acordou?" antes de mostrar a nota (parte da E).
-4. I. Widget e tela bloqueada.
-5. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
-6. Resumo da semana.
-7. K. Limite do café pela hora de deitar.
-8. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-9. Modo viagem, para troca de fuso.
-10. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
+1. D. Despertador que toca no silencioso e no Foco (AlarmKit, iOS 26 ou mais novo).
+2. "Como você acordou?" antes de mostrar a nota (parte da E).
+3. I. Widget e tela bloqueada.
+4. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
+5. Resumo da semana.
+6. K. Limite do café pela hora de deitar.
+7. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
+8. Modo viagem, para troca de fuso.
+9. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
 Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
+
+Esperando ele decidir: app do GDM Pulse no próprio Apple Watch, com mapa e batimento ao vivo no pulso (ver "App no relógio", no fim).
 
 ## Pausadas por ele (voltar só quando pedir)
 
@@ -79,7 +86,7 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 
 ## Próximo
 
-- GPS do Apple Watch (0.14.0).
+- Cochilo que conta a partir do sono (0.15.0), pedido dele.
 
 ## Esperando teste na pulseira
 
@@ -101,6 +108,12 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 - Nível de movimento e contagem de passos na academia, na bicicleta, no kart e no carro: os limites foram escolhidos com dado simulado.
 - Quantas perguntas "Foi treino?" aparecem num dia quente ou tenso. Se forem demais, subir o limite de 45% da reserva em `core.js`.
 
+## Esperando teste no iPhone e no Apple Watch: trajeto
+
+- Quanto tempo o trajeto leva para aparecer depois de terminar o treino no relógio, e se chega com a tela apagada. Com o iPhone bloqueado o Saúde não abre: o app busca de novo quando ele desbloqueia ou abre o app.
+- A diferença entre o batimento da pulseira e o do relógio num treino de verdade, e se os dois relógios internos batem no segundo.
+- O app nunca leu um treino real do Saúde: no simulador os dados são inventados.
+
 ## Esperando teste no iPhone Duo de verdade
 
 - Abrir e fechar com o app aberto, em cada tela. O simulador passou por todas, falta sentir na mão.
@@ -120,7 +133,7 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 
 ## Descartadas (não trazer de novo)
 
-- Pelo estudo de 30/12/2026, porque o dado não chega ou não é confiável: oxigênio, pressão pela pulseira, GPS, VO2, contar repetições, temperatura interna estimada.
+- Pelo estudo de 30/12/2026, porque o dado não chega ou não é confiável: oxigênio, pressão pela pulseira, GPS da pulseira (ela não tem; o do Apple Watch entrou na 0.14.0), VO2, contar repetições, temperatura interna estimada.
 
 ## Como conferir os testes aqui
 
@@ -169,3 +182,19 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 - Ficam a última de cada um dos 7 dias mais novos, a mais completa e a última de cada instalação antiga.
 - Dado novo guardado no app: pôr na lista `KV` ou nos pacotes do `copia.js`, e em `aplica()` dizer como juntar.
 - Testes: `node ios/testa-copia.mjs` (também roda no `testa-motor.mjs`), `testes_tela.py` e, no simulador, `-simular -provar-copia`.
+
+## Como o Apple Watch funciona aqui
+
+- `ios/Fontes/Saude.swift` só lê do app Saúde: treinos, trajeto e batimento do relógio. O iPhone avisa o app quando entra treino novo. O trajeto pode chegar depois do treino, então treino recente é relido.
+- `Pulse.casaRel()`, `trechos()`, `compara()` e `empacota()` no `core.js` fazem a conta; a parte "Apple Watch" do `ios/web/motor.js` guarda. Lista em `kv/relogio`, trajetos em `gps/<início>`.
+- `ios/Fontes/Mapa.swift` pede à Apple a foto da região; a linha é desenhada na página (`src/app.js`, `desenhaMapa`).
+- As permissões do Saúde exigem assinatura. O app é compilado sem assinar, então `ios/assina.sh` põe as permissões antes de exportar, e o `testflight.yml` confere dentro do arquivo final. `ios/apple.mjs` para antes de tudo se o HealthKit estiver desligado na conta. O campo `ligar_saude` liga, e só roda com o sim dele; `so_provar` assina e confere sem enviar.
+- Testes: `ios/testa-relogio.mjs` (roda no `testa-motor.mjs`), `testes_relogio.py` e, no simulador, `-simular -ativ -aba trajeto` e `-provar-saude`. O trajeto dos testes é inventado.
+
+## App no relógio (estudo de 30/12/2026, nada construído)
+
+- Pelo app Saúde não dá para ver ao vivo: a Apple só guarda o trajeto depois que o treino é salvo. Ao vivo, só com um app rodando no relógio.
+- Exige um segundo app no projeto, que vai dentro do app do iPhone e chega pelo mesmo TestFlight, um identificador novo na conta da Apple com HealthKit ligado (só com o sim dele) e telas próprias.
+- O relógio só roda um treino por vez: o do GDM Pulse ficaria no lugar do app Exercício.
+- Batimento ao vivo: o do próprio relógio. A pulseira está pareada com o iPhone, a WHOOP não documenta uma segunda ligação ao mesmo tempo e a Apple limita o Bluetooth do relógio. O da pulseira continua guardado nela e entra depois, sem perder nada.
+- Sem o iPhone, o fundo do mapa depende de o relógio ter internet própria (a Apple não diz se os mapas baixados do app Mapas servem a outros apps). Sem internet, dá para mostrar a linha do trajeto sobre fundo liso.
