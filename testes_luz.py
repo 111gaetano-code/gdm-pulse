@@ -8,7 +8,7 @@ P=dict(POS); P['comum']=(393,852,{'k':'espaco','w':393,'h':852,'t':59,'r':0,'b':
 A=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--hide-scrollbars']
 L=lambda c: sum(k*((v/255/12.92) if v/255<=.03928 else ((v/255+.055)/1.055)**2.4) for k,v in zip((.2126,.7152,.0722),c))
 C=lambda p,q: (max(L(p),L(q))+.05)/(min(L(p),L(q))+.05)
-JS="""()=>{const o=[],w=document.createTreeWalker(document.querySelector('main'),4);while(w.nextNode()){const t=w.currentNode,p=t.parentElement;if(!t.data.trim()||!p.getClientRects().length||!p.closest('.c1,.ceu,[data-pag="1"] .seg[data-seg],[data-pag="1"] #demo,[data-pag="1"] .fer>:is(.volta,.topo,.painel,.cheia,.per,h1,#e-txt)')||p.closest('.forte,select,[aria-pressed=true].bt,.cons'))continue;const g=document.createRange();g.selectNodeContents(t);const r=g.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight||r.width<2)continue;const s=getComputedStyle(p);o.push([t.data.trim().slice(0,30),r.left,r.top,r.right,r.bottom,s.color||'',p.closest('svg')?s.fill:'',parseFloat(s.fontSize)])}return o}"""
+JS="""()=>{const o=[],w=document.createTreeWalker(document.querySelector('main'),4);while(w.nextNode()){const t=w.currentNode,p=t.parentElement;if(!t.data.trim()||!p.getClientRects().length||!p.closest('.c1,.ceu,[data-pag="1"] .seg[data-seg],[data-pag="1"] #demo,[data-pag="1"] .fer>:is(.volta,.topo,.painel,.cheia,.per,h1,#e-txt,.nums)')||p.closest('.forte,select,[aria-pressed=true].bt,.cons'))continue;const g=document.createRange();g.selectNodeContents(t);const r=g.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight||r.width<2)continue;const s=getComputedStyle(p);o.push([t.data.trim().slice(0,30),r.left,r.top,r.right,r.bottom,s.color||'',p.closest('svg')?s.fill:'',parseFloat(s.fontSize)])}return o}"""
 LIMPA='main *{color:transparent!important;fill:transparent!important;stroke:transparent!important;text-shadow:none!important}main .bt,nav,main i,main em{visibility:hidden!important}'
 F=sys.argv[1] if len(sys.argv)>1 else '/tmp/luz'; n=0
 def ok(c,t):
@@ -25,8 +25,9 @@ async def main():
             w,hh,md,_,_=P[pos]; c=await b.new_context(color_scheme=modo,viewport={'width':w,'height':hh},locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); g.on('pageerror',lambda e:erros.append(str(e)))
             await g.add_init_script(f'window.GDM_LUZ=1;localStorage.setItem("gdm-tema",JSON.stringify(["{cor}","auto"]));window.GDM_HORA={h};window.MEDIDAS={json.dumps(md)};'+MOTOR); await g.goto(U); await g.wait_for_timeout(500); semluz+=await g.evaluate("+('semluz' in document.documentElement.dataset)")
             if nota is not None and pos=='comum': notas.add(await g.inner_text('#m-main'))
-            for t in ['hoje'] if nota is not None else ['sono','vivo','corpo','puls','temp','press','check','resp','snap','ecg','copia','corrida','agenda']:
-                await g.evaluate("v=>gdmNative({k:'abre',v})",t)
+            for t in ['hoje'] if nota is not None else ['sono','vivo','corpo','puls','temp','press','check','resp','snap','ecg','copia','corrida','agenda','ativ']:
+                if t=='ativ': await g.evaluate('GDMSimulaAtiv(SIMH,Pulse,M,S.o)'); await g.evaluate('S.volta()'); await g.wait_for_function("()=>kv('ativ')&&kv('ativ').l.some(x=>Date.now()/1000-x.t1<7200)&&M.step.hist.s==='ok'",timeout=90000); await g.wait_for_timeout(700); await g.evaluate("gdmNative({k:'abre',v:'hoje'})"); await g.click('#recado [data-at]'); await g.wait_for_selector('#at-g path',state='attached',timeout=60000)
+                else: await g.evaluate("v=>gdmNative({k:'abre',v})",t)
                 if nota is not None: await g.evaluate("n=>GDM_NOTA(n)",nota)
                 await g.wait_for_timeout(1300); T=await g.evaluate(JS); await g.add_style_tag(content=LIMPA); await g.wait_for_timeout(120)
                 I=Image.open(io.BytesIO(await g.screenshot())).convert('RGB'); await g.evaluate("document.head.lastElementChild.remove()")
