@@ -4,6 +4,14 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.12.0** (30/12/2026): modo corrida.
+  - Em Treino > Modo corrida ele marca tipo, dia e horário. O iPhone pode ficar no box: a pulseira guarda o batimento, e a sessão é montada sozinha quando ela volta para perto.
+  - Sessão montada: média, pico, gráfico com o antes e o depois, zonas, onde faltou batimento e CSV. Só entra segundo que a pulseira mediu.
+  - Largada atrasou: muda o horário e monta de novo com o que já está no iPhone. Vale para sessões de outros dias.
+  - Antes da sessão a tela confere histórico, bateria e pulso. Depois, diz se está esperando, baixando, com falhas, sem batimento ou se o histórico não veio.
+  - Avisos: 15 minutos antes, 10 depois do fim se ainda faltar baixar, e quando a sessão fica pronta. Hoje mostra a sessão do momento.
+  - O alerta de versão da pulseira agora conhece a 50.43 e a 50.44.
+  - Ao voltar para o app, a tela pega o que o motor fez com ela apagada.
 - **0.11.0** (30/12/2026): cópia de segurança automática, com restauração.
   - Uma cópia por dia dentro do app, sozinha, e outra numa pasta que ele escolhe uma vez (por exemplo no iCloud Drive). A de fora continua lá se o app for apagado.
   - Tela nova em Pulseira > Seus dados > Cópia de segurança: estado, onde ficam, lista das cópias, o que cada uma traz e Restaurar. App vazio mostra "Trazer meus dados de uma cópia".
@@ -21,33 +29,44 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Ideias, da melhor para a pior
 
-1. Modo corrida: marcar o horário da sessão e usar os batimentos guardados na pulseira, mesmo com o celular longe do carro.
-2. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
-3. Modo viagem, para troca de fuso.
-4. Resumo da semana.
+Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar na evolução interna do app.
 
-Do estudo de 30/12/2026, esperando ele escolher, em ordem:
+1. Reconhecer atividades sozinho, como outros apps fazem, com página da atividade e comparação entre atividades (parte da B, sem volta a volta e sem simulador). Pedido dele em 30/12.
+2. C. Visual: botão Começar sempre à vista, frases que não brigam entre si, ícone novo (sem luzes de largada).
+3. D. Despertador que toca no silencioso e no Foco (AlarmKit, iOS 26 ou mais novo).
+4. "Como você acordou?" antes de mostrar a nota (parte da E).
+5. I. Widget e tela bloqueada.
+6. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
+7. Resumo da semana.
+8. K. Limite do café pela hora de deitar.
+9. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
+10. Modo viagem, para troca de fuso.
+11. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
-- A. Avisar se o histórico da pulseira parar de chegar e guardar o batimento ao vivo como reserva.
-- B. Página da sessão com volta a volta e comparação com outras sessões.
-- C. Visual: botão Começar sempre à vista, frases que não brigam entre si, ícone novo.
-- D. Despertador que toca no silencioso e no Foco (AlarmKit, iOS 26 ou mais novo).
-- E. Dia de corrida sem nota, e "Como você acordou?" antes de mostrar a nota.
-- F. Cartão da corrida para postar, com fundo transparente.
-- G. Preparação para o calor: sessão de sauna, batimento e pele.
+Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
+
+## Pausadas por ele (voltar só quando pedir)
+
+- Volta a volta e comparação com o simulador (parte da B).
+- Dia de corrida sem nota (parte da E).
+- F. Cartão da corrida para postar.
+- G. Preparação para o calor.
 - H. Teste de reação com luzes de largada.
-- I. Widget e tela bloqueada.
-- J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-- K. Limite do café pela hora de deitar.
+- Ícone de luzes.
 
 ## Próximo
 
-- Modo corrida, ou a ideia que ele escolher entre A e K.
-- Pequeno: o alerta de firmware só conhece a 50.43. Incluir a 50.44.
+- Reconhecer atividades sozinho.
 
 ## Esperando teste na pulseira
 
 - Conexão, vibração, alarme, ECG, bateria do carregador e temperatura.
+
+## Esperando teste na pulseira: modo corrida
+
+- Sessão de verdade com o celular longe: ver se o histórico chega sozinho ao voltar para perto, também com a tela apagada.
+- Quanto a vibração do carro atrapalha a leitura (falhas no gráfico).
+- Os três avisos no iPhone.
 
 ## Esperando teste no iPhone Duo de verdade
 
@@ -64,7 +83,7 @@ Do estudo de 30/12/2026, esperando ele escolher, em ordem:
 ## Esperando ok dele
 
 - Cópia no iCloud sem escolher pasta: exige ligar o recurso iCloud no identificador do app, na conta da Apple. Hoje não é preciso mexer na conta.
-- Quais das ideias A a K entram, e qual ícone.
+- J (muda os dados guardados) e a escolha do ícone.
 
 ## Descartadas (não trazer de novo)
 
@@ -77,6 +96,14 @@ Do estudo de 30/12/2026, esperando ele escolher, em ordem:
 - `ios/fotos.sh`, `ios/abre.sh` e `ios.yml`: fotos no simulador. O hinge (código de fora, commit fixo e conferido) dobra o simulador num trabalho separado, sem segredos e só com leitura.
 - A Apple às vezes leva quase meia hora para mostrar a versão nova, e o trabalho "liberar" desiste antes: rodar de novo só o que falhou (não envia outra vez).
 - Às vezes falta máquina `xcode-27` no GitHub e o fluxo é cancelado depois de 15 minutos na fila: rodar de novo.
+
+## Como o modo corrida funciona aqui
+
+- Horários em `kv/marcas`, e só o motor grava ali (`mcSalva`, `mcApaga`, `mcJunta` em `ios/web/motor.js`). Cada marca é `{ id, t0, t1, tipo, r, ses }`; `r` diz quantos segundos têm batimento, se não há mais o que esperar (`fim`) e se a pulseira respondeu sem entregar o horário (`hist`).
+- `P.montar(registros, t0, t1)` no `core.js` monta qualquer janela: dados no formato das sessões e furos `[de, até, 1 se registrou sem ler]`. `montaMc()` roda no fim de cada sincronização e grava em `sessions`, com `marca`, `cob` e `furos` a mais.
+- A pulseira entrega do mais antigo para o mais novo. Se o último registro passou do fim da sessão, está completa; se ela respondeu 20 minutos depois do fim e nada chegou, o histórico não veio, e continua tentando por 14 dias.
+- Só existe no app de iPhone: na página web a entrada fica escondida, e o `testes_igual.py` continua valendo.
+- Testes: `ios/testa-corrida.mjs` (roda no `testa-motor.mjs`), `corrida()` no `testes_tela.py` e, no simulador, `-simular -corrida`.
 
 ## Como a cópia de segurança funciona aqui
 
