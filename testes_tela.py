@@ -54,13 +54,13 @@ async def main():
 # ---- iPhone Duo: cada posição, com as medidas que o iPhone manda (Tela.swift) ----
 def med(w,h,menu='',dobra=None,on=False,t=0,b=34):
     m={'k':'espaco','w':w,'h':h,'t':t,'r':84 if menu=='dir' else 0,'b':b,'l':0}
-    if menu: m.update(menu=menu,mx=48,mnt=120 if menu=='dir' else 16,mnb=h-43)
+    if menu: m.update(menu=menu,mx=48,mnt=(174 if w<500 else 124) if menu=='dir' else 16,mnb=h-43)
     if dobra=='v': m['d']={'x':w/2-20,'y':0,'w':40,'h':h,'on':on}
     if dobra=='h': m['d']={'x':0,'y':h/2-20,'w':w,'h':40,'on':on}
     return m
 POS={ 'fechado':(466,678,med(466,678,'dir'),'1','dir'), 'fechado-deitado':(678,466,med(678,466,'dir',b=21),'1','dir'),
  'aberto':(951,669,med(951,669,'dir','v'),'col','dir'), 'livro':(951,669,med(951,669,'dir','v',True),'col','dir'),
- 'em-pe':(669,951,med(669,951,'','h',t=54),'lin','baixo'), 'mesa':(669,951,med(669,951,'','h',True,t=54),'lin','baixo'),
+ 'em-pe':(669,951,med(669,951,'','h',t=82),'lin','baixo'), 'mesa':(669,951,med(669,951,'','h',True,t=82),'lin','baixo'),
  'lado-direito':(469,669,med(469,669,'dir'),'1','dir'), 'lado-esquerdo':(469,669,med(469,669,'esq'),'1','esq'),
  'aberto-sem-medidas':(951,669,None,'col','dir'), 'em-pe-sem-medidas':(669,951,None,'lin','baixo') }
 CONFERE="""(M)=>{ const e=[], W=innerWidth, H=innerHeight, R=document.documentElement, v=x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden', nome=x=>x.tagName+(x.id?'#'+x.id:'')+(x.className&&x.className.baseVal==null?'.'+x.className:'')+' "'+(x.textContent||'').trim().slice(0,30)+'"';
@@ -72,6 +72,7 @@ CONFERE="""(M)=>{ const e=[], W=innerWidth, H=innerHeight, R=document.documentEl
  const w=document.createTreeWalker(document.querySelector('main'),4); while (w.nextNode()) { const t=w.currentNode, p=t.parentElement; if (!t.data.trim()||!v(p)||p.closest('svg,.rola,select,pre,details:not([open])>:not(summary)')) continue; const k=p.closest('.vt,.lado,.nums>div,.pn,button,.rec'); if (!k) continue; const g=document.createRange(); g.selectNodeContents(t); const a=g.getBoundingClientRect(), b=k.getBoundingClientRect(); if (a.width&&(a.right>b.right+1||a.left<b.left-1)) e.push('texto cortado: "'+t.data.trim().slice(0,30)+'" em '+nome(k)); }
  const d=M&&M.d; if (d) for (const x of document.querySelectorAll('button,input,select,label,summary,[data-d],[data-v]')) { if (!v(x)||x.closest('#folha')&&!aberta) continue; const r=vis(x); if (r&&r.l<d.x+d.w-.6&&r.r>d.x+.6&&r.t<d.y+d.h-.6&&r.b>d.y+.6) e.push('em cima da dobra: '+nome(x)); }
  if (d&&aberta) { const r=F.getBoundingClientRect(); if (r.left<d.x+d.w-.6&&r.right>d.x+.6&&r.top<d.y+d.h-.6&&r.bottom>d.y+.6) e.push('folha em cima da dobra'); }
+ if (R.dataset.pag==='lin') for (const p of document.querySelectorAll('#v-hoje .c1,#v-sono .c1,#v-vivo .c1,#v-corpo .c1')) if (v(p)&&p.scrollHeight>p.clientHeight+1) e.push('metade de cima não cabe: '+nome(p)+p.scrollHeight+'>'+p.clientHeight);
  if (aberta) { const r=F.getBoundingClientRect(); if (r.top<-1||r.bottom>H+1) e.push('folha cortada'); }
  if (M&&M.menu) { if (N.top<M.mnt-.6||N.bottom>M.mnb+.6) e.push('menu fora da faixa livre: '+N.top+'-'+N.bottom); if (M.menu==='dir'?N.left<W-84:N.right>84) e.push('menu largo demais'); }
  for (const q of document.querySelectorAll('nav button')) { const r=q.getBoundingClientRect(); if (r.width<44||r.height<44) e.push('botão do menu pequeno: '+r.width+'x'+r.height); }
@@ -117,6 +118,13 @@ async def posicoes(b):
     await g.wait_for_function("()=>document.getElementById('n1-ini').textContent==='Medir'",timeout=15000); ok((await T('#n1-num')).isdigit(),'HRV termina depois de abrir e fechar'); await poe(g,'aberto'); await g.click('#medir [data-v=ecg]'); await g.click('#e-ini'); await g.wait_for_timeout(700)
     for p in ('fechado','aberto'): await poe(g,p); ok(await T('#e-ini')=='Parar',f'ECG continua: {p}')
     await g.wait_for_timeout(3500); ok('bpm' in await T('#e-res'),'ECG termina depois de abrir e fechar'); await g.screenshot(path=f'{F}/ecg-aberto.png')
+    # o aviso do iPhone pode chegar antes de a página mudar de tamanho, ou depois
+    await g.click('nav [data-v=corpo]')
+    for ordem in ('antes','depois'):
+        await poe(g,'aberto'); w,h,m,pag,menu=POS['em-pe']
+        if ordem=='antes': await g.evaluate('m=>gdmNative(m)',m); await g.wait_for_timeout(80); await g.set_viewport_size({'width':w,'height':h})
+        else: await g.set_viewport_size({'width':w,'height':h}); await g.wait_for_timeout(80); await g.evaluate('m=>gdmNative(m)',m)
+        await g.wait_for_timeout(200); ok(await E('document.documentElement.dataset.pag')==pag and not await g.evaluate(CONFERE,m),f'medidas chegam {ordem} da troca de tamanho')
     # rolagem: o mesmo trecho continua no topo
     await poe(g,'fechado'); await g.click('nav [data-v=hoje]'); await E("scrollTo(0,document.getElementById('vitais').getBoundingClientRect().top+scrollY-40)"); await g.wait_for_timeout(200); y0=await g.evaluate(topo,'#vitais'); await poe(g,'aberto'); y1=await g.evaluate(topo,'#vitais'); await g.screenshot(path=f'{F}/rolagem-aberto.png'); await poe(g,'fechado'); y2=await g.evaluate(topo,'#vitais'); ok(abs(y1-y0)<=30 and abs(y2-y0)<=6,f'rolagem volta para o mesmo lugar ({y0}, {y1}, {y2})')
     await poe(g,'aberto'); await E("document.querySelector('#v-hoje .c2').scrollTop=0"); await g.wait_for_timeout(100); await g.click('#vitais [data-fo=rhr]'); await g.wait_for_timeout(400); await poe(g,'fechado'); ok(await E("document.body.classList.contains('aberta')") and 'repouso' in await T('#fo-tit'),'folha aberta continua aberta'); await g.keyboard.press('Escape'); await poe(g,'aberto'); await g.click('#h-noite [data-check], #recado [data-check] >> nth=0'); await g.wait_for_timeout(200); ok(await g.is_visible('#v-check') and await g.is_visible('#a-main'),'pergunta da noite abre à direita, com Hoje à esquerda'); await g.click('[data-cko="1"]'); await g.wait_for_timeout(300); q=await T('#v-check h1'); await poe(g,'fechado'); ok(await T('#v-check h1')==q and not await g.is_visible('#a-main'),'pergunta continua no mesmo passo')
