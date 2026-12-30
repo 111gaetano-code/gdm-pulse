@@ -34,6 +34,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - Custo medido aqui: com a tela parada a cena não é redesenhada. A onda do batimento anda por 12 segundos depois de um toque e para; com movimento reduzido, não anda.
   - Falta ver no iPhone de verdade: velocidade ao trocar de aba, bateria e a cor do relógio do iPhone sobre a foto. O Swift mudou pouco (`Tela.swift`) e só compila no fluxo "app iPhone".
   - Quando o alto da tela é refeito sem trocar de página, a folga abaixo da cena volta sozinha: na atividade, no modo claro, os números caíam em cima da cena. `testes_luz.py` agora mede essa página também.
+  - Duo aberto em pé: as letras dos dias em Hoje não saem mais cortadas com a pulseira conectada.
   - Gráfico da sessão se refaz quando a folha muda de largura: ficava pequeno ao fechar o Duo.
   - Atualização por cima da 0.11.0 conferida aqui: dados gravados pela 0.11.0 (tela e motor antigos) abertos pela 0.13.0, nada sumiu nem mudou; só entrou o registro novo das atividades.
   - Atividades reconhecidas sozinhas:
