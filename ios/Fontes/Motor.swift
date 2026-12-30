@@ -101,7 +101,7 @@ final class Motor {
         js.setObject(h, forKeyedSubscript: "host" as NSString)
         for f in ["core", "copia", "motor"] + (simulado ? ["simula"] : []) { roda(f) }
         m = js.evaluateScript("var M = GDMMotor(host, Pulse); M")
-        if simulado { js.evaluateScript("var S = GDMSimula(host, Pulse, M, {}); host.connect()"); if ProcessInfo.processInfo.arguments.contains("-provar-copia") { js.evaluateScript("GDMProvaCopia(host, Pulse, M)") } } else { radioBT.inicio() }
+        if simulado { js.evaluateScript("var S = GDMSimula(host, Pulse, M, {})"); if ProcessInfo.processInfo.arguments.contains("-corrida") { js.evaluateScript("GDMSimulaCorrida(Pulse, M, S.o)") }; js.evaluateScript("host.connect()"); if ProcessInfo.processInfo.arguments.contains("-provar-copia") { js.evaluateScript("GDMProvaCopia(host, Pulse, M)") } } else { radioBT.inicio() }
     }
 
     private func roda(_ nome: String) {

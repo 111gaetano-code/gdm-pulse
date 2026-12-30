@@ -265,6 +265,16 @@ function autoHabits(days) { // hábitos que a própria pulseira viu, sem precisa
 /* ---------- temperatura da pele ---------- */
 function tempMin(recs) { const m = new Map(); for (const r of recs) { if (r.temp == null) continue; const k = Math.floor(r.ts / 60), e = m.get(k) || [0, 0]; e[0] += r.temp; e[1]++; m.set(k, e); } return [...m].sort((a, b) => a[0] - b[0]).map(([k, e]) => [k * 60, Math.round(e[0] / e[1] * 100) / 100]); }
 
+/* ---------- modo corrida: a sessão sai do que a pulseira guardou ---------- */
+// Versões da pulseira com relatos de histórico bloqueado para outros apps. São relatos de usuários: a WHOOP não confirmou.
+const fwRuim = fw => /^50\.4[34](\D|$)/.test(String(fw || ''));
+// Só entra segundo que a pulseira mediu de verdade. O que faltar vira furo: [de, até, 1 se ela registrou o horário mas não leu o batimento].
+function montar(recs, t0, t1) {
+  const data = [], furos = []; let a = t0, mudos = 0; const fecha = z => { if (z - a >= 10) furos.push([a, z, mudos >= (z - a) / 2 ? 1 : 0]); };
+  for (const r of recs) { if (r.ts < t0 || r.ts >= t1 || r.ts < a) continue; if (r.hr > 25 && r.hr <= 230) { fecha(r.ts); data.push([r.ts, r.hr, ...(r.rr || [])]); a = r.ts + 1; mudos = 0; } else mudos++; } fecha(t1);
+  return { data, furos, n: data.length, tot: t1 - t0 };
+}
+
 /* ---------- pressão, sempre medida por aparelho de braço ---------- */
 // Faixas para medida em casa da Diretriz Brasileira de Hipertensão de 2025: normal abaixo de 12 por 8, limite de casa 13 por 8.
 const treinoDe = d => !d || d.load == null ? null : d.load >= 60 ? 3 : d.load >= 35 ? 2 : d.load >= 12 ? 1 : 0; // sugestão pela carga que a pulseira viu
@@ -336,5 +346,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);
