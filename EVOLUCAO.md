@@ -4,6 +4,11 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.11.0** (30/12/2026): cópia de segurança automática, com restauração.
+  - Uma cópia por dia dentro do app, sozinha, e outra numa pasta que ele escolhe uma vez (por exemplo no iCloud Drive). A de fora continua lá se o app for apagado.
+  - Tela nova em Pulseira > Seus dados > Cópia de segurança: estado, onde ficam, lista das cópias, o que cada uma traz e Restaurar. App vazio mostra "Trazer meus dados de uma cópia".
+  - Restaurar só junta: nada é apagado e, no mesmo dado, vence o que está no iPhone. Cópia com defeito é recusada antes de mexer em qualquer coisa.
+  - "Trazer cópia" (arquivo) deixou de trocar um dia do iPhone pelo dia do arquivo.
 - **0.10.0** (30/12/2026): feito para o iPhone Duo.
   - Compilação com o SDK do iOS 27.1 ou 27.2 (máquina `xcode-27`), o que faz o app ir até a borda das duas telas.
   - O iPhone conta à página as margens dos 4 lados, o lado dos menus e a dobra (`Tela.swift`, `mede()`), na abertura e a cada mudança.
@@ -16,11 +21,10 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Ideias, da melhor para a pior
 
-1. Cópia de segurança automática no iPhone, com restauração (começada no ramo `claude/project-thread-n7oi4q`, pausada para o Duo).
-2. Modo corrida: marcar o horário da sessão e usar os batimentos guardados na pulseira, mesmo com o celular longe do carro.
-3. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
-4. Modo viagem, para troca de fuso.
-5. Resumo da semana.
+1. Modo corrida: marcar o horário da sessão e usar os batimentos guardados na pulseira, mesmo com o celular longe do carro.
+2. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
+3. Modo viagem, para troca de fuso.
+4. Resumo da semana.
 
 Do estudo de 30/12/2026, esperando ele escolher, em ordem:
 
@@ -38,7 +42,8 @@ Do estudo de 30/12/2026, esperando ele escolher, em ordem:
 
 ## Próximo
 
-- Retomar a cópia de segurança automática.
+- Modo corrida, ou a ideia que ele escolher entre A e K.
+- Pequeno: o alerta de firmware só conhece a 50.43. Incluir a 50.44.
 
 ## Esperando teste na pulseira
 
@@ -50,8 +55,15 @@ Do estudo de 30/12/2026, esperando ele escolher, em ordem:
 - Meio dobrado como livro e como notebook, principalmente no Treino ao vivo.
 - Split View dos dois lados: só foi visto no navegador, com medidas imitadas.
 
+## Esperando teste no iPhone de verdade: cópia de segurança
+
+- Escolher a pasta no seletor do iPhone e ver a cópia aparecer no iCloud Drive (o simulador usou uma pasta de teste, sem iCloud).
+- Conferir, no dia seguinte, se a cópia de fora saiu sozinha com a tela apagada.
+- Reinstalar o app e trazer os dados só depois de ver a cópia na pasta pelo app Arquivos.
+
 ## Esperando ok dele
 
+- Cópia no iCloud sem escolher pasta: exige ligar o recurso iCloud no identificador do app, na conta da Apple. Hoje não é preciso mexer na conta.
 - Quais das ideias A a K entram, e qual ícone.
 
 ## Descartadas (não trazer de novo)
@@ -64,3 +76,11 @@ Do estudo de 30/12/2026, esperando ele escolher, em ordem:
 - `src/app.js`, `espaco()`: decide 1 página, 2 colunas ou 2 metades só pelo espaço e pela dobra, nunca pelo nome do aparelho.
 - `ios/fotos.sh`, `ios/abre.sh` e `ios.yml`: fotos no simulador. O hinge (código de fora, commit fixo e conferido) dobra o simulador num trabalho separado, sem segredos e só com leitura.
 - Às vezes falta máquina `xcode-27` no GitHub e o fluxo é cancelado depois de 15 minutos na fila: rodar de novo.
+
+## Como a cópia de segurança funciona aqui
+
+- `ios/web/copia.js` decide tudo (o que copiar, quais guardar, como juntar); `ios/Fontes/Copia.swift` só lê e grava, numa fila separada da do Bluetooth.
+- Cada cópia é um índice (`.gdmcopia`) que aponta para pacotes comprimidos em `partes/`, um por dia de registros e um por mês do resto. O nome do pacote leva a impressão digital do conteúdo: pacote igual não é regravado, e cópia pela metade não encosta na boa. O índice é gravado por último.
+- Ficam a última de cada um dos 7 dias mais novos, a mais completa e a última de cada instalação antiga.
+- Dado novo guardado no app: pôr na lista `KV` ou nos pacotes do `copia.js`, e em `aplica()` dizer como juntar.
+- Testes: `node ios/testa-copia.mjs` (também roda no `testa-motor.mjs`), `testes_tela.py` e, no simulador, `-simular -provar-copia`.
