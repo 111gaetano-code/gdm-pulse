@@ -46,6 +46,8 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
             DispatchQueue.main.async { UIImpactFeedbackGenerator(style: .light).impactOccurred() }; fim(nil, nil)
         case "fundo":
             let k = UserDefaults.standard; k.set([s(1), s(2), s(3)], forKey: "tema"); DispatchQueue.main.async { self.pinta() }; fim(nil, nil)
+        case "barra":
+            let v = (a.count > 1 ? a[1] as? Bool : nil) ?? false; DispatchQueue.main.async { if self.fotoNoTopo != v { self.fotoNoTopo = v; self.pinta() } }; fim(nil, nil)
         case "desenhou":
             NSLog("GDM tela desenhada: %@, %d ms", s(1), Int(Date().timeIntervalSince(inicio) * 1000)); fim(nil, nil)
         case "erro":
@@ -112,14 +114,18 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         medidas = t; NSLog("GDM tela medidas: %@", t); recado(t)
     }
 
-    /// O fundo atrás da página, o teclado e a barra de status seguem o tema escolhido.
+    private var fotoNoTopo = false
+
+    /// O fundo atrás da página e o teclado seguem o tema escolhido. A barra de status segue a janela: com a foto no topo da página, o relógio fica branco também no tema claro.
     func pinta() {
         let g = UserDefaults.standard.stringArray(forKey: "tema") ?? []
-        let claro = Self.cor(g.first) ?? UIColor(red: 0.965, green: 0.945, blue: 0.969, alpha: 1), escuro = Self.cor(g.count > 1 ? g[1] : nil) ?? UIColor(red: 0.078, green: 0.024, blue: 0.082, alpha: 1)
+        let claro = Self.cor(g.first) ?? UIColor(red: 0.969, green: 0.957, blue: 0.949, alpha: 1), escuro = Self.cor(g.count > 1 ? g[1] : nil) ?? UIColor(red: 0.051, green: 0.047, blue: 0.075, alpha: 1)
         web?.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? escuro : claro }
         let m = g.count > 2 ? g[2] : "auto", e: UIUserInterfaceStyle = m == "claro" ? .light : m == "escuro" ? .dark : .unspecified
-        web?.overrideUserInterfaceStyle = e
-        for c in UIApplication.shared.connectedScenes { (c as? UIWindowScene)?.windows.forEach { $0.overrideUserInterfaceStyle = e } }
+        let cenas = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        // Com a janela no escuro só por causa do relógio, a página recebe o modo do iPhone direto da cena.
+        web?.overrideUserInterfaceStyle = fotoNoTopo && e == .unspecified ? (cenas.first?.traitCollection.userInterfaceStyle ?? .unspecified) : e
+        for c in cenas { c.windows.forEach { $0.overrideUserInterfaceStyle = fotoNoTopo ? .dark : e } }
     }
 
     private static func cor(_ h: String?) -> UIColor? {
@@ -133,7 +139,7 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         while let x = topo.presentedViewController { topo = x }
         pastaFim?(nil, nil); pastaFim = fim
         let v = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
-        v.delegate = self
+        v.delegate = self; v.overrideUserInterfaceStyle = w.traitCollection.userInterfaceStyle
         topo.present(v, animated: true)
     }
 
@@ -150,6 +156,7 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         guard (try? Data(texto.utf8).write(to: u)) != nil, let w = web, var topo = w.window?.rootViewController else { return }
         while let x = topo.presentedViewController { topo = x }
         let v = UIActivityViewController(activityItems: [u], applicationActivities: nil)
+        v.overrideUserInterfaceStyle = w.traitCollection.userInterfaceStyle
         v.popoverPresentationController?.sourceView = w
         v.popoverPresentationController?.sourceRect = CGRect(x: w.bounds.midX, y: w.bounds.midY, width: 1, height: 1)
         topo.present(v, animated: true)
@@ -209,6 +216,8 @@ struct Tela: UIViewRepresentable {
         if #available(iOS 16.4, *) { w.isInspectable = true }
         context.coordinator.web = w
         context.coordinator.pinta()
+        // O iPhone pode ter trocado de claro para escuro com o app fora da frente.
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak p = context.coordinator] _ in p?.pinta() }
         Motor.shared.tela = context.coordinator
         context.coordinator.carrega()
         return w
