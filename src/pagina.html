@@ -17,7 +17,7 @@
 </div><div class="c2">
 <div class="bl" id="recado"></div>
 <div class="tres"><div id="lados"></div><div id="agora"></div></div>
-<div class="bl" id="g-dia"><div class="st"><h2>Seu dia</h2><span id="d-pico"></span></div><section class="pn"><svg class="g" id="d-svg" style="height:180px" role="img" aria-label="Batimento ao longo do dia, com sono e esforços marcados"></svg><p class="mute" id="d-frase"></p><div id="acts"></div></section></div>
+<div class="bl" id="g-dia"><div class="st"><h2>Seu dia</h2><span id="d-pico"></span></div><section class="pn"><svg class="g" id="d-svg" style="height:180px" role="img" aria-label="Batimento ao longo do dia, com sono e esforços marcados"></svg><p class="mute" id="d-frase"></p><div id="acts"></div><div class="cc-ent" hidden></div></section></div>
 <div class="bl" id="g-vit"><div class="st"><h2>Sinais vitais</h2><span id="vt-n"></span></div><div id="vitais"></div></div>
 <div class="bl" id="g-noite"><div class="st"><h2>Hoje à noite</h2></div><div id="h-noite" class="bl"></div></div>
 </div>
@@ -35,6 +35,7 @@
 </div><div class="c2">
 <div class="seg" data-seg="sono"><button data-s="noite">Noite</button><button data-s="agenda">Agenda</button><button data-s="historico">Histórico</button></div>
 <div data-p="noite">
+<section class="pn lista cc-ent" hidden></section>
 <div class="bl" id="estudo"></div>
 <div class="bl" id="p-nota"><div class="st"><h2>De onde vem a nota</h2></div><section class="pn lista"><div id="nota"></div><details><summary>Como a nota é feita</summary><p class="mute" style="padding-bottom:16px"><span id="nota-c"></span> A nota junta horas dormidas, consistência, eficiência, calma e inquietação, com pesos 45, 15, 15, 15 e 10. Ela nunca passa mais de 3 pontos do percentual de horas, então dormir pouco não vira nota alta. Os pesos são nossos: nem a WHOOP nem a Oura publicam os delas. Fechada a noite, a nota vale o dia todo: a hora em que você abre o app não muda nada nela.</p></details></section></div>
 <div class="bl" id="p-bat"><div class="st"><h2>Batimento da noite</h2></div><section class="pn"><svg class="g" id="s-svg" style="height:210px" role="img" aria-label="Batimento e momentos acordado na noite"></svg></section></div>
@@ -78,6 +79,7 @@
 <div id="v-copia" class="tela fer" hidden></div>
 <div id="v-corrida" class="tela fer" hidden></div>
 <div id="v-ativ" class="tela fer" hidden></div>
+<div id="v-cochilo" class="tela fer" hidden></div>
 
 <div id="v-resp" class="tela fer" hidden><section class="cheia"><button class="volta" data-v="corpo"></button><h1 id="r-tit">Respirar</h1><p class="mute" id="r-txt" aria-live="polite"></p><div class="anel"><svg id="r-anel" viewBox="0 0 306 306" aria-hidden="true"></svg><i id="r-bola"></i><div><span class="n" id="r-num"></span><span id="r-fase"></span></div></div></section>
 <div id="r-op" class="pn lista"><div class="op"><label for="r-rit">Ritmo</label><select id="r-rit"><option value="acalmar">Acalmar, 4 e 6</option><option value="igual">Constante, 5 e 5</option><option value="foco">Foco, quadrado de 4</option></select></div><div class="op"><label for="r-dur">Duração</label><select id="r-dur"><option value="2">2 minutos</option><option value="3" selected>3 minutos</option><option value="5">5 minutos</option></select></div><div class="op"><label for="r-vib">Vibrar na pulseira</label><input type="checkbox" class="sw" id="r-vib" checked></div></div><button class="bt forte cheio" id="r-ini">Começar</button></div>

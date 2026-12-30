@@ -400,6 +400,27 @@ function casaRel(l, w, novoId) {
 // Um batimento por segundo a partir das leituras do relógio, que vêm a cada 5 segundos mais ou menos. Falha maior que 15 segundos fica vazia.
 function porSegundo(h) { const m = new Map(); h.forEach(([t, b], i) => { const z = i + 1 < h.length ? Math.min(h[i + 1][0], t + 15) : t + 5; for (let k = Math.round(t); k < Math.max(t + 1, z); k++) m.set(k, b); }); return m; }
 
+/* ---------- cochilo: a contagem começa quando ele dorme ----------
+   Durante o cochilo os registros chegam aos poucos, e a cada chegada tudo é refeito do começo. Um minuto conta como sono de dois jeitos:
+   - a própria pulseira marcou sono (3 minutos seguidos bastam);
+   - ele está parado e o batimento caiu do que era deitado e acordado (5 minutos seguidos). Só ficar parado não vale: quem está tentando dormir também fica parado.
+   Os 2 primeiros minutos não servem de referência, porque o batimento cai só de deitar. Três minutos seguidos acordado pausam a conta; o que já dormiu fica. */
+function cochilo(mins, t0, o) {
+  const w = mins.filter(e => e.hr && e.t + 60 > t0), teto = (o && o.rhr || 55) + 15, runs = []; let ref = null, r = null; const fecha = () => { if (r && r.ok) runs.push(r); r = null; };
+  w.forEach((e, i) => {
+    if (i && e.t - w[i - 1].t > 180) fecha(); const v = w.slice(Math.max(0, i - 2), i + 1).filter(x => x.t >= t0 + 120).map(x => x.hr), marca = e.slp && e.mot < .09, corpo = ref != null && e.mot < .045 && e.hr <= ref - Math.max(4, ref * .07) && e.hr <= teto;
+    if (v.length === 3) ref = Math.max(ref ?? 0, median(v));
+    if (marca || corpo) { if (!r) r = { a: Math.max(t0, e.t), n: 0, m: 0 }; r.z = Math.min(e.t + 60, o && o.ate || 9e12); r.n++; if (marca) r.m++; r.f = 0; if (r.m >= 3 || r.n >= 5) r.ok = 1; } else if (r && ++r.f >= (r.ok ? 3 : 2)) fecha();
+  });
+  const on = !!(r && r.ok), L = on ? runs.concat(r) : runs, antes = (on ? runs : []).reduce((s, x) => s + x.z - x.a, 0), tot = L.reduce((s, x) => s + x.z - x.a, 0), ate = w.length ? w[w.length - 1].t + 60 : 0; if (!L.length) return { min: 0, on: false, ate };
+  return { de: L[0].a, fim: L[L.length - 1].z, min: Math.floor(tot / 60), on, ini: on ? r.a - antes : null, fonte: L.reduce((s, x) => s + x.m, 0) >= L.reduce((s, x) => s + x.n, 0) / 2 ? 'pulseira' : 'corpo', ate }; // ini + minutos pedidos = hora de vibrar
+}
+// O cochilo que ele iniciou conta mesmo curto. Se o app também achou aquele sono sozinho, fica um só, o mais comprido. O apagado (del) leva junto o que o app achou no mesmo horário.
+function juntaCochilos(naps, meus, noite) {
+  let l = (naps || []).slice(); for (const c of meus) { if (c.del) { l = l.filter(x => !(x.t < c.z && x.t + x.min * 60 > c.a)); continue; } if (!(c.min >= 3) || (noite && c.t < noite[1] && c.t + c.min * 60 > noite[0])) continue; const i = l.findIndex(x => x.t < c.z && x.t + x.min * 60 > c.a); if (i < 0) l.push({ t: c.t, min: c.min, meu: 1 }); else l[i] = { ...(l[i].min > c.min ? l[i] : { t: c.t, min: c.min }), meu: 1 }; }
+  return l.sort((a, b) => a.t - b.t);
+}
+
 /* ---------- pressão, sempre medida por aparelho de braço ---------- */
 // Faixas para medida em casa da Diretriz Brasileira de Hipertensão de 2025: normal abaixo de 12 por 8, limite de casa 13 por 8.
 const treinoDe = d => !d || d.load == null ? null : d.load >= 60 ? 3 : d.load >= 35 ? 2 : d.load >= 12 ? 1 : 0; // sugestão pela carga que a pulseira viu
@@ -471,5 +492,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);

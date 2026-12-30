@@ -4,13 +4,21 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
-- **0.14.0** (30/12/2026): Apple Watch e pulseira juntos, pelo app Saúde.
+- **0.14.0** (30/12/2026): Apple Watch e pulseira juntos, pelo app Saúde, e o cochilo que conta a partir do sono.
   - O treino gravado no Apple Watch entra sozinho na atividade, com o trajeto e o batimento da pulseira casados pelo horário. O mesmo treino visto pelos dois é uma atividade só. Pedido dele, que treina só com o relógio, sem o iPhone.
   - Página da atividade: mapa colorido pelo batimento, ponto que anda no trajeto junto com o gráfico, esforço de cada quilômetro (tempo, batimento, subida) e a comparação da pulseira com o relógio.
   - O fundo do mapa vem da Apple: o iPhone pede só a região, e a linha do trajeto é desenhada nele. Dá para desligar o fundo. Trajeto e saúde não saem do aparelho.
   - Liga em Pulseira > Funcionamento > Apple Watch. O app só lê do Saúde, nunca escreve. Desligar não apaga; apagar é outro botão.
   - O trajeto fica num lugar novo e entra na cópia de segurança. O formato do que já estava guardado não mudou.
   - Conserto: restaurar a cópia de dentro do app feita no mesmo dia dava "arquivo não existe", porque a cópia de garantia feita antes de restaurar apagava a escolhida. Nada do app se perdia. Vinha da 0.11.0.
+  - Cochilo que conta a partir do sono. Pedido dele: "Faz".
+  - Em Sono > Tirar um cochilo (e em Hoje, durante o dia) ele escolhe 10 ou 30 minutos e um tempo máximo deitado. A conta só começa quando a pulseira mostra que ele dormiu; se não dormir, ela vibra no tempo máximo.
+  - Dá para cancelar, dizer "Já acordei" e, na hora de levantar, encerrar com dois toques na pulseira. Depois aparece quanto dormiu, quanto demorou e o que mostrou o sono.
+  - O cochilo iniciado por ele entra no dia mesmo curto e sai do sono da noite, como os outros. Apagar um cochilo tira ele do dia e o app não acha de novo. Entra na cópia de segurança.
+  - O despertador da manhã volta sozinho para a pulseira. Se não voltou, Hoje e a tela do cochilo dizem.
+  - Conserto junto: conferir o alarme no último minuto antes do despertar podia trocar o de hoje pelo de amanhã. Não troca mais, com ou sem cochilo.
+  - Se a pulseira tocar antes de confirmar o alarme, o app espera a vibração acabar antes de mandar o da manhã. Se o da manhã vier logo depois do cochilo, os dois tocam.
+  - Conserto junto: com o Duo em pé e a pulseira conectada, as letras dos dias em Hoje ficavam cortadas.
 - **0.13.0** (30/12/2026): estilo Fotográfico e ícone novo, atividades reconhecidas sozinhas e nota do sono com a noite inteira. Leva junto o modo corrida (0.12.0), a pedido dele.
   - Estilo escolhido por ele entre seis versões, com páginas reorganizadas.
   - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a mesa onde ela fica. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.
@@ -88,11 +96,17 @@ Esperando ele decidir: app do GDM Pulse no próprio Apple Watch, com mapa e bati
 
 ## Próximo
 
-- Cochilo que conta a partir do sono (0.15.0), pedido dele.
+- A primeira da lista de ideias.
 
 ## Esperando teste na pulseira
 
 - Conexão, vibração, alarme, ECG, bateria do carregador e temperatura.
+
+## Esperando teste na pulseira: cochilo
+
+- Atraso de verdade entre dormir e o registro chegar. Cada cochilo mede e guarda (`atr`); com mais de 2 minutos a tela do resumo mostra. Com até uns 8 minutos o de 10 ainda sai perto da hora; acima disso ele passa do pedido, nunca do máximo.
+- Se a pulseira marca sono em cochilo curto. Sem a marca vale o batimento, com limites escolhidos em dado simulado.
+- O alarme trocado três vezes seguidas (máximo, hora certa, manhã), se ele toca com o app fechado e se os dois toques encerram. Ele confirmou que ela vibra.
 
 ## Esperando teste na pulseira: modo corrida
 
@@ -159,6 +173,16 @@ Esperando ele decidir: app do GDM Pulse no próprio Apple Watch, com mapa e bati
 - A pulseira entrega do mais antigo para o mais novo. Se o último registro passou do fim da sessão, está completa; se ela respondeu 20 minutos depois do fim e nada chegou, o histórico não veio, e continua tentando por 14 dias.
 - Só existe no app de iPhone: na página web a entrada fica escondida.
 - Testes: `ios/testa-corrida.mjs` (roda no `testa-motor.mjs`), `corrida()` no `testes_tela.py` e, no simulador, `-simular -corrida`.
+
+## Como o cochilo funciona aqui
+
+- Ao vivo só chega batimento. Movimento e a marca de sono vêm no histórico, então durante o cochilo o motor pede o histórico a cada minuto (`passoC` e `veC` em `ios/web/motor.js`). Nenhum comando novo: histórico, alarme e vibração já existiam.
+- `P.cochilo(minutos, t0, { rhr, ate })` no `core.js` refaz a conta do começo a cada leitura. Sono vale com 3 minutos marcados pela pulseira, ou 5 minutos parado com o batimento 7% (e pelo menos 4 bpm) abaixo do que era deitado e acordado. Só ficar parado não vale. Três minutos acordado pausam a conta.
+- O batimento cai na passagem para o sono: Burgess, Kleiman e Trinder, 1999, 6 pessoas (doi.org/10.1017/s0048577299980198). Os números 7% e 5 minutos são nossos.
+- A pulseira guarda um alarme só. `querAl()` decide qual, sempre pelo que está guardado: o que vier primeiro entre o despertar e o cochilo. `arma()` manda. `pul.alInc` diz que um comando saiu sem confirmação e precisa ir de novo. Quem for mexer em alarme passa por aí.
+- O alarme do tempo máximo entra no começo e é adiantado quando o sono aparece. App fechado ou iPhone longe: ela vibra no último horário que recebeu, e dois avisos já marcados no iPhone lembram de abrir o app para o despertador voltar.
+- Em andamento: `kv/cochilo`. Terminados: `kv/cochilos`. Só o motor grava ali.
+- Testes: `ios/testa-cochilo.mjs` (roda no `testa-motor.mjs`; sozinho aceita `conta`, `falhas` ou `sorteio`, e `SEMENTE=` muda o sorteio) e `testes_cochilo.py`.
 
 ## Como as atividades funcionam aqui
 

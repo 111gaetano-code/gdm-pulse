@@ -2,7 +2,7 @@
 // Regras: uma cópia só passa a valer quando todos os pacotes estão gravados e conferidos; restaurar só junta, nunca apaga o que é mais novo.
 (function (root) {
 'use strict';
-const KV = ['cfg', 'diary', 'snaps', 'fixes', 'press', 'calc', 'marcas', 'ativ', 'relogio'], EXT = '.gdmcopia', DIA = 864e5;
+const KV = ['cfg', 'diary', 'snaps', 'fixes', 'press', 'calc', 'marcas', 'ativ', 'relogio', 'cochilos'], EXT = '.gdmcopia', DIA = 864e5;
 const two = n => String(n).padStart(2, '0'), mes = t => new Date(t * 1000).toISOString().slice(0, 7);
 
 /* o que existe no app, separado em pacotes: horas por dia, o resto por mês */
@@ -99,7 +99,7 @@ root.GDMCopia = function (H, P, X) {
     for (const k of S.sessions) { const c = await pega('sessions/' + k), a = get('sessions', k); if (!a || (c.data || []).length > (a.data || []).length) { put('sessions', k, c); n.ses++; } }
     for (const k of S.ecg) if (!get('ecg', k)) { put('ecg', k, await pega('ecg/' + k)); n.ecg++; }
     for (const k of S.gps || []) { const c = await pega('gps/' + k), a = get('gps', k); if (!a || (a.t || []).length < (c.t || []).length) { put('gps', k, c); n.gps++; } }
-    for (const k of S.kv) { const c = await pega('kv/' + k), a = get('kv', k); if (k === 'cfg') { const o = { ...c }; for (const [i, v] of Object.entries(a || {})) if (!(v === null || (Array.isArray(v) && !v.length) || (i === 'max' && v === 190) || (i === 'need' && v === 480)) || c[i] === undefined) o[i] = v; put('kv', k, o); } else if (k === 'diary' || k === 'fixes') put('kv', k, { ...c, ...(a || {}) }); else if (k === 'snaps' || k === 'press') { const t = new Set((a || []).map(x => x.t)); put('kv', k, (a || []).concat(c.filter(x => !t.has(x.t)))); } else if (k === 'ativ') put('kv', k, { ...(a || c), l: P.uneAtiv((a && a.l) || [], c.l) }); else if (k === 'relogio') { const t = new Set(((a && a.l) || []).map(x => x.id)); put('kv', k, { ...(a || { ate: 0 }), l: ((a && a.l) || []).concat((c.l || []).filter(x => !t.has(x.id))).sort((x, y) => x.t0 - y.t0) }); } else if (k === 'marcas') { const t = new Set((a || []).map(x => x.id)); put('kv', k, (a || []).concat(c.filter(x => !t.has(x.id)))); } }
+    for (const k of S.kv) { const c = await pega('kv/' + k), a = get('kv', k); if (k === 'cfg') { const o = { ...c }; for (const [i, v] of Object.entries(a || {})) if (!(v === null || (Array.isArray(v) && !v.length) || (i === 'max' && v === 190) || (i === 'need' && v === 480)) || c[i] === undefined) o[i] = v; put('kv', k, o); } else if (k === 'diary' || k === 'fixes') put('kv', k, { ...c, ...(a || {}) }); else if (k === 'snaps' || k === 'press') { const t = new Set((a || []).map(x => x.t)); put('kv', k, (a || []).concat(c.filter(x => !t.has(x.t)))); } else if (k === 'ativ') put('kv', k, { ...(a || c), l: P.uneAtiv((a && a.l) || [], c.l) }); else if (k === 'relogio') { const t = new Set(((a && a.l) || []).map(x => x.id)); put('kv', k, { ...(a || { ate: 0 }), l: ((a && a.l) || []).concat((c.l || []).filter(x => !t.has(x.id))).sort((x, y) => x.t0 - y.t0) }); } else if (k === 'cochilos') { const t = new Set((a || []).map(x => x.t0)); put('kv', k, (a || []).concat(c.filter(x => x && x.t0 && !t.has(x.t0))).sort((x, y) => x.t0 - y.t0)); } else if (k === 'marcas') { const t = new Set((a || []).map(x => x.id)); put('kv', k, (a || []).concat(c.filter(x => !t.has(x.id)))); } }
     H.save('kv', 'restaurando', ''); await cop('limpa'); log('restaurou ' + JSON.stringify(n)); await X.depois([...mexeu], m.calc !== get('kv', 'calc')); emit({ k: 'restaurou' }); return n;
   }
 
