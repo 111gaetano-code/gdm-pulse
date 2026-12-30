@@ -26,7 +26,7 @@ root.GDMSimula = function (H, P, M, o) {
 root.GDMSimulaAtiv = async function (H, P, M, o) {
   const n = Math.floor(Date.now() / 6e4) * 60, d0 = new Date(), dia = (d, h) => new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - d).getTime() / 1000 + Math.round(h * 60) * 60; o.partes = [['parado', n - 190 * 60, n - 164 * 60], ['corrida', n - 92 * 60, n - 48 * 60]];
   const V = [[20, 'academia', 7, 8], [19, 'corrida', 18, 18.5], [17, 'academia', 7.1, 8.2], [15, 'caminhada', 17, 17.6], [14, 'corrida', 18.2, 18.9], [12, 'academia', 7, 7.9], [10, 'corrida', 17.8, 18.5], [8, 'academia', 7.2, 8.3], [7, 'corrida', 18.1, 18.6], [5, 'bike', 9, 10.2], [4, 'academia', 7, 8.1], [3, 'corrida', 18, 18.8], [2, 'caminhada', 12.4, 12.8], [2, 'caminhada', 13.3, 13.7], [1, 'academia', 7.1, 8], [1, 'corrida', 18, 18.4]];
-  if (!H.load('kv', 'ativ') || !JSON.parse(H.load('kv', 'ativ')).l.length) for (const [d, k, a, z] of V) { const by = new Map(); for (const r of root.GDMGera([[k, dia(d, a), dia(d, z)]], dia(d, a) - 1500, dia(d, z) + 1500)) { const h = Math.floor(r.ts / 3600); (by.get(h) || by.set(h, []).get(h)).push(r); } for (const [h, l] of by) H.append('hours', String(h), M.b64(P.pack(l))); }
+  if (!H.loadB64('hours', String(Math.floor(dia(20, 7) / 3600)))) for (const [d, k, a, z] of V) { const by = new Map(); for (const r of root.GDMGera([[k, dia(d, a), dia(d, z)]], dia(d, a) - 1500, dia(d, z) + 1500)) { const h = Math.floor(r.ts / 3600); (by.get(h) || by.set(h, []).get(h)).push(r); } for (const [h, l] of by) H.append('hours', String(h), M.b64(P.pack(l))); }
   await M.ops.atProcura(); const l = M.ops.atEstado().l.filter(x => !x.tipo && !x.duv); for (const x of l) if (x.f.dm > .08) await M.ops.atTipo(x.id, 'Academia'); return o.partes;
 };
 // Um fim de semana de mentira para o modo corrida (abrir com -simular -corrida): uma sessão que já foi, com uma falha no meio, e duas por vir.
@@ -39,13 +39,14 @@ root.GDMSimulaCorrida = function (P, M, o) {
 // Prova da cópia com o iPhone gravando de verdade (abrir com -simular -provar-copia). O resultado sai no registro.
 root.GDMProvaCopia = async function (H, P, M) {
   const T = t => new Promise(r => root.setTimeout(r, t)), op = (n, ...a) => M.ops[n](...a), certo = (c, m) => { if (!c) throw new Error(m); H.log('prova copia: ' + m); };
-  const foto = () => JSON.stringify(['hours', 'days', 'sessions'].map(s => JSON.parse(H.keys(s)).map(k => [k, P.quant ? H.loadB64(s, k) : 0])));
+  const tudo = () => new Map(['hours', 'days', 'sessions'].flatMap(s => JSON.parse(H.keys(s)).map(k => [s + '/' + k, H.loadB64(s, k)]))), muda = a => { const b = tudo(); return [...new Set([...a.keys(), ...b.keys()])].filter(k => a.get(k) !== b.get(k)); }, igual = (a, m) => { const d = muda(a); certo(!d.length, m + (d.length ? ': ' + d.slice(0, 6).join(', ') : '')); }; // a ordem dos arquivos no iPhone não conta
   try { for (let i = 0; !(M.step.hist && M.step.hist.s === 'ok' && JSON.parse(H.keys('days')).length); i++) { if (i > 240) throw new Error('sem dados para copiar'); await T(500); }
-    M.vis = false; H.drop(); await T(1500); await M.copia.cop('teste', { x: 'pasta' }); await op('copPasta'); const antes = foto(), e = await op('copiar'); certo(e.aqui.t && e.fora.t && !e.aqui.err && !e.fora.err, `copiou dentro e fora, ${e.fora.horas} horas em ${Math.round(e.fora.tam / 1024)} KB`);
+    M.vis = false; H.drop(); await T(1500); for (let i = 0; i < 120 && JSON.parse(H.load('kv', 'tocados') || '[]').length; i++) await T(500); // numa máquina lenta os dias ainda estão sendo calculados
+    await M.copia.cop('teste', { x: 'pasta' }); await op('copPasta'); const antes = tudo(), e = await op('copiar'); certo(e.aqui.t && e.fora.t && !e.aqui.err && !e.fora.err, `copiou dentro e fora, ${e.fora.horas} horas em ${Math.round(e.fora.tam / 1024)} KB`);
     const n1 = (await M.copia.cop('dest', { d: 'fora' })).partes.length; await op('copiar'); certo((await M.copia.cop('dest', { d: 'fora' })).partes.length === n1, 'segunda cópia não repete pacote');
     const c = (await op('copLista')).copias[0]; certo(c.em.length === 2, 'as duas cópias aparecem juntas');
-    await M.copia.cop('teste', { x: 'esvazia' }); certo((await op('copLista')).vazio, 'app esvaziado'); await op('copRestaura', 'fora', c.f); certo(foto() === antes, 'restaurou tudo igual, byte a byte');
+    await M.copia.cop('teste', { x: 'esvazia' }); certo((await op('copLista')).vazio, 'app esvaziado'); await op('copRestaura', 'fora', c.f); igual(antes, 'restaurou tudo igual, byte a byte');
     await M.copia.cop('teste', { x: 'estraga' }); await M.copia.cop('teste', { x: 'esvazia' }); let ruim = ''; try { await op('copRestaura', 'fora', c.f); } catch (x) { ruim = x.message; } certo(ruim === 'estragada' && (await op('copLista')).vazio, 'recusou a cópia estragada sem mexer no app');
-    await op('copRestaura', 'aqui', c.f); certo(foto() === antes, 'a cópia de dentro continuou boa'); H.log('prova copia: PASSOU');
+    await op('copRestaura', 'aqui', c.f); igual(antes, 'a cópia de dentro continuou boa'); H.log('prova copia: PASSOU');
   } catch (e) { H.log('prova copia: FALHOU ' + (e && e.message || e)); } };
 })(typeof window !== 'undefined' ? window : globalThis);
