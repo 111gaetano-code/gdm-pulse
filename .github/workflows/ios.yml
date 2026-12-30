@@ -98,7 +98,7 @@ jobs:
           echo "623d9ddc8e0668de344cc243455277e89ef20ae526dd55e8eefa677f6ed10fb3  skills/hinge/scripts/hinge_helper.m" | shasum -a 256 -c -
       - name: Abrir no Duo e passar por todas as posições
         id: duo
-        env: { TEMAS: "${{ github.event_name == 'push' && 'escuro' || 'escuro claro' }}", TELAS: "${{ inputs.telas || 'hoje sono agenda vivo corpo temp press check resp snap ecg puls copia corrida sessao atividades ativ trajeto' }}" }
+        env: { TEMAS: escuro claro, CLARAS: "${{ github.event_name == 'push' && 'hoje vivo corpo trajeto' || '' }}", TELAS: "${{ inputs.telas || 'hoje sono agenda vivo corpo temp press check resp snap ecg puls copia corrida sessao atividades ativ trajeto' }}" }
         run: |
           ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
           # Tela de fora é a 1, a de dentro é a 3.
@@ -108,7 +108,8 @@ jobs:
           ios/abre.sh $P "-simular -aba puls" 20; rm -f $P/sem-tela.txt
           for M in $TEMAS; do
             mkdir -p $P/$M; [ $M = claro ] && xcrun simctl ui $ID appearance light
-            date +%T; for a in $TELAS; do
+            L=$TELAS; [ $M = claro ] && L=${CLARAS:-$TELAS} # no envio à main o claro passa só pelas cenas que mais mudam
+            date +%T; for a in $L; do
               X=; E=3; case $a in corrida|sessao) X=-corrida; E=15;; atividades|ativ|trajeto) X=-ativ; E=15;; esac
               pos fechado; ios/abre.sh $P "-simular $X -aba $a" $E; foto $a-1-fechado 1
               pos aberto; foto $a-2-aberto 3; pos livro; foto $a-3-livro 3

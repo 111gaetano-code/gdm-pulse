@@ -4,6 +4,10 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.14.1** (30/12/2026): só consertos.
+  - Duo aberto em pé: o eclipse do Treino volta a ficar em volta do número depois de virar. O iPhone avisa a largura nova antes de a página se arrumar, e a cena ficava medida na largura velha. Vinha da 0.13.0. `testes_tela.py` agora vira o aparelho e mede o disco e o número.
+  - Em "Foi treino?", os números não ficam mais colados nos botões.
+  - As fotos "trajeto" do simulador abrem a última atividade com mapa, e o fluxo "app iPhone" passa também por algumas telas claras no Duo.
 - **0.14.0** (30/12/2026): Apple Watch e pulseira juntos, pelo app Saúde, e o cochilo que conta a partir do sono.
   - O treino gravado no Apple Watch entra sozinho na atividade, com o trajeto e o batimento da pulseira casados pelo horário. O mesmo treino visto pelos dois é uma atividade só. Pedido dele, que treina só com o relógio, sem o iPhone.
   - Página da atividade: mapa colorido pelo batimento, ponto que anda no trajeto junto com o gráfico, esforço de cada quilômetro (tempo, batimento, subida) e a comparação da pulseira com o relógio.

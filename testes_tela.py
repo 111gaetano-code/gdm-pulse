@@ -191,6 +191,12 @@ async def dobra(b): # abrir e fechar no meio de tudo
     await g.click('[data-cop="0"]')
     for p in ('fechado','aberto','mesa'): await poe(g,p); await g.wait_for_timeout(450); await g.screenshot(path=f'{F}/copia-folha-{p}.png'); r=await g.evaluate(CONFERE,POS[p][2]); ok(not r and await g.is_visible('#fc-ok'),f'folha da cópia: {p} {r}')
     await g.keyboard.press('Escape'); await poe(g,'aberto'); await g.wait_for_timeout(300)
+    # o eclipse do Treino fica sempre em volta do número, em cada posição e também quando o iPhone avisa a largura nova antes de a página se arrumar (virar o Duo em pé)
+    DISCO="(()=>{const s=document.getElementById('cena').style,x=parseFloat(s.getPropertyValue('--sx')),y=parseFloat(s.getPropertyValue('--sy')),r=parseFloat(s.getPropertyValue('--sr')),n=document.querySelector('#a-vivo .n').getBoundingClientRect(),z=[...document.querySelectorAll('#v-vivo .painel .diz *')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());return {dx:Math.round(n.left+n.width/2-x),dy:Math.round(n.top+n.height/2-y),r:Math.round(r),texto:z.every(q=>q.left>=x+r-1||q.top>=y+r-1)}})()"
+    certo=lambda d: abs(d['dx'])<=3 and abs(d['dy'])<=d['r']*.35 and d['texto']
+    await g.click('nav [data-v=vivo]')
+    for p in volta: await poe(g,p); await g.wait_for_timeout(200); d=await E(DISCO); ok(certo(d),f'eclipse em volta do número: {p} {d}')
+    await poe(g,'aberto'); w,h,m,pag,menu=POS['em-pe']; await g.evaluate("([w,h,m])=>{window.MED0=['innerWidth','innerHeight'].map(k=>[k,Object.getOwnPropertyDescriptor(window,k)]);Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>w});Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>h});gdmNative(m)}",[w,h,m]); await g.wait_for_timeout(150); await g.set_viewport_size({'width':w,'height':h}); await g.wait_for_timeout(300); d=await E(DISCO); await g.screenshot(path=f'{F}/vivo-virou-em-pe.png'); ok(certo(d),f'eclipse no lugar depois de virar em pé, com a largura chegando antes {d}'); await E("MED0.forEach(([k,d])=>Object.defineProperty(window,k,d))"); await poe(g,'aberto')
     # o aviso do iPhone pode chegar antes de a página mudar de tamanho, ou depois
     await g.click('nav [data-v=corpo]')
     for ordem in ('antes','depois'):
