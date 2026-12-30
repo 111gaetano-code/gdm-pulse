@@ -101,6 +101,13 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 
 - Pelo estudo de 30/12/2026, porque o dado não chega ou não é confiável: oxigênio, pressão pela pulseira, GPS, VO2, contar repetições, temperatura interna estimada.
 
+## Como conferir os testes aqui (sem encher o e-mail dele)
+
+- Cada execução do GitHub que falha ou é cancelada manda um e-mail para ele. Rode antes, no computador, tudo o que der: `node ios/testa-motor.mjs`, `node ios/testa-apple.mjs`, `node build.mjs` e os testes de tela com `roda_aqui.py` (o começo do arquivo diz como preparar). Junte as mudanças e envie poucas vezes.
+- **Verde nem sempre é aprovado.** O fluxo `telas` roda sozinho só na main; nos ramos, só à mão, e aí termina verde mesmo com falha, e o trabalho do Duo no "app iPhone" também, em qualquer ramo. Leia sempre PASSOU ou FALHOU no `resultado.txt` (o `telas` tem três partes, uma linha para cada): no resumo da execução, no anexo, no ramo `telas` ou em `duo/` no ramo `prova`. Sem esse arquivo, conta como não testado.
+- Na main, `telas`, o trabalho `app` do "app iPhone" e o `testflight` falham de verdade. Só lance com o `telas` e o Duo em PASSOU.
+- Faltou máquina `xcode-27`: espere pelo menos meia hora entre uma tentativa e outra.
+
 ## Como o Duo funciona aqui
 
 - `src/pagina.html`: cada tela tem `c1` (instrumento) e `c2` (detalhe). Numa página só, os dois somem com `display:contents`.
@@ -125,7 +132,7 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 - `P.parecida()` aprende: 2 ou mais parecidas com o mesmo nome dão o nome; 2 apagadas parecidas viram pergunta, 3 deixam de entrar.
 - Só existe no app de iPhone, como o modo corrida.
 - Testes: `ios/testa-ativ.mjs` (roda no `testa-motor.mjs`), `testes_ativ.py` e, no simulador, `-simular -ativ`.
-- Nos ramos de trabalho as fotos saem no registro do fluxo, nas linhas `FOTO:` (tar de webp em base64). No `ios.yml`, o campo `telas` escolhe quais telas fotografar no Duo.
+- No `ios.yml`, o campo `telas` escolhe quais telas fotografar no Duo; aí as fotos saem no registro, nas linhas `FOTO:` (tar de webp em base64), e o ramo `prova` não muda.
 
 ## Como a cópia de segurança funciona aqui
 

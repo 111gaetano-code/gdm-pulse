@@ -72,8 +72,10 @@ jobs:
 
   # O iPhone Duo em cada posição. Dobrar o simulador depende de uma ferramenta de fora (hinge, MIT): o código foi lido, o commit é fixo,
   # e ela roda só aqui, sem chaves, sem segredos e só com permissão de leitura.
+  # Só confere: se falhar, não derruba a execução nem manda e-mail. Verde aqui NÃO prova que passou: leia o resumo ou duo/resultado.txt no ramo "prova".
   duo:
     needs: app
+    continue-on-error: true
     runs-on: xcode-27
     timeout-minutes: 90
     permissions:
@@ -89,6 +91,8 @@ jobs:
           echo "2a039f54baaea35377e88bd7aae1a9826928128a9c2c59175acbc2bd3f40e394  skills/hinge/scripts/hinge" | shasum -a 256 -c -
           echo "623d9ddc8e0668de344cc243455277e89ef20ae526dd55e8eefa677f6ed10fb3  skills/hinge/scripts/hinge_helper.m" | shasum -a 256 -c -
       - name: Abrir no Duo e passar por todas as posições
+        id: duo
+        continue-on-error: true
         env: { TEMAS: "${{ github.event_name == 'push' && 'escuro' || 'escuro claro' }}", TELAS: "${{ inputs.telas || 'hoje sono agenda vivo corpo temp press check resp snap ecg puls copia corrida sessao atividades ativ' }}" }
         run: |
           ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
@@ -109,13 +113,20 @@ jobs:
           done
           $H posture || true
           grep 'GDM tela medidas' $P/log.txt | sed 's/.*medidas: //' | sort | uniq -c; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt; test ! -f $P/posicoes.txt
+      - name: Escrever o resultado de verdade
+        if: always()
+        env: { DUO: '${{ steps.duo.outcome }}' }
+        run: |
+          mkdir -p prova; R=PASSOU; [ "$DUO" = success ] || R=FALHOU
+          { echo "$R"; echo "commit $GITHUB_SHA"; echo "Duo no simulador: $DUO"; echo "fotos: $(find prova -name '*.png' | wc -l)"; cat prova/sem-tela.txt prova/posicoes.txt 2>/dev/null || true; grep 'GDM tela erro' prova/log.txt 2>/dev/null | head -20 || true; } > prova/resultado.txt
+          { echo "## Duo: $R"; echo '```'; cat prova/resultado.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; cat prova/resultado.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: fotos-duo, path: prova }
 
   guardar:
     needs: [app, duo]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.app.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
