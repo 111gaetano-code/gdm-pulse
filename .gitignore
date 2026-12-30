@@ -5,6 +5,7 @@ ios/web/imagens
 dist
 ios/GDMPulse.xcodeproj
 ios/Info.plist
+ios/GDMPulse.entitlements
 *.p8
 *.p12
 *.mobileprovision

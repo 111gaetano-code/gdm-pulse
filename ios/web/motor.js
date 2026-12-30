@@ -45,7 +45,7 @@ function resumeDia(d, n, t, hj) {
 // Sem registro novo ninguém recalcula: daqui a noite fecha quando a pulseira já respondeu que não tem mais nada, ou depois de 12 horas de espera.
 const noiteAberta = () => { const hj = iso(new Date()); return [hj, shift(hj, -1)].filter(d => (todos().get(d) || {}).ab); };
 async function fechaNoite() { const n = Date.now() / 1000, L = noiteAberta().filter(d => { const { ate } = todos().get(d).ab; return respondeu(ate) || n - ate > ESPERA; }); if (!L.length) return; for (const d of L) tocados.add(d); await calcula(); }
-async function calcula() { const hj = iso(new Date()), lista = [...tocados].sort(); let mudou = 0; for (const d of lista) { if (d <= hj) { const n = ler(at(shift(d, -1), 18), at(d, 15)), t = ler(at(d, 0), at(shift(d, 1), 0)); if (n.length || t.length) { const o = resumeDia(d, n, t, hj); if (o.asleep != null || o.load != null || o.ab) { put('days', d, o); todos().set(d, o); mudou++; manha(o); } procura(d); } await nap(0); } tocados.delete(d); } put('kv', 'tocados', [...tocados]); if (mudou) { emit({ k: 'dias' }); agenda(); } return mudou; }
+async function calcula() { const hj = iso(new Date()), lista = [...tocados].sort(); let mudou = 0; for (const d of lista) { if (d <= hj) { const n = ler(at(shift(d, -1), 18), at(d, 15)), t = ler(at(d, 0), at(shift(d, 1), 0)); if (n.length || t.length) { const o = resumeDia(d, n, t, hj); if (o.asleep != null || o.load != null || o.ab) { put('days', d, o); todos().set(d, o); mudou++; manha(o); } refazRel(d); procura(d); } await nap(0); } tocados.delete(d); } put('kv', 'tocados', [...tocados]); if (mudou) { emit({ k: 'dias' }); agenda(); } return mudou; }
 
 /* ---------- temperatura: média por minuto, com cada hora guardada depois de lida ---------- */
 const tcache = new Map(), thora = h => { if (!tcache.has(h)) tcache.set(h, P.tempMin(hora(h))); return tcache.get(h); };
@@ -138,11 +138,11 @@ const opsMc = {
 const leAt = () => { const a = get('kv', 'ativ'); return a && Array.isArray(a.l) ? a : { v: 0, l: [] }; }, gravaAt = a => { put('kv', 'ativ', a); emit({ k: 'ativ' }); }; let idAt = 0; const novoAt = () => idAt = Math.max(Date.now(), idAt + 1);
 const sesPerto = (a, z) => { const o = []; for (const k of keys('sessions')) { const t = +k; if (t > z || t < a - 86400) continue; let f = faixaSes.get(k); if (!f) { const s = get('sessions', k); if (!s) continue; faixaSes.set(k, f = [s.t0, s.t1 || s.t0]); } if (f[1] > a) o.push(f); } for (const m of leMc()) if (m.t0 < z && m.t1 > a) o.push([m.t0, m.t1]); if (ses) o.push([ses.t0, 9e9]); return o; };
 const repouso = d => { const o = todos().get(d); if (o && o.rhr) return o.rhr; const v = lista().filter(x => x.rhr && x.date < d).sort((x, y) => x.date < y.date ? 1 : -1).slice(0, 7).map(x => x.rhr); return v.length ? Math.round(P.median(v)) : cfg.rhr || 55; };
-const resumeAt = x => { x.r = P.resumoAtiv(ler(x.t0 - 90, x.t1 + 240), x.t0, x.t1, repouso(iso(new Date(x.t0 * 1000))), cfg.max || 190); return x; };
+const resumeAt = x => { const w = daAt(x), ant = x.r; x.r = P.resumoAtiv(ler(x.t0 - 90, x.t1 + 240), x.t0, x.t1, repouso(iso(new Date(x.t0 * 1000))), cfg.max || 190); if (w) comRel(x, w, ant); return x; };
 function procura(d, velho) {
   if (cfg.ativ === false) return 0; const de = at(d, 0), ate = at(shift(d, 1), 0), a0 = de - 10800, z0 = ate + 10800, recs = ler(a0, z0); if (!recs.length) return 0; const n = Date.now() / 1000, fim = recs[recs.length - 1].ts, A = leAt(), sono = [];
   for (const o of [todos().get(d), todos().get(shift(d, 1))]) if (o) { if (o.start) sono.push([o.start, o.end]); if (o.ab && o.ab.de) sono.push([o.ab.de, o.ab.ate]); for (const c of o.naps || []) sono.push([c.t, c.t + c.min * 60]); }
-  const fora = sesPerto(a0, z0).map(f => [f[0] - 300, f[1] + 300]).concat(A.l.filter(x => x.del || x.ed).map(x => { const c = x.cob || [x.t0, x.t1]; return x.del ? [c[0] - 600, c[1] + 600] : c; }));
+  const fora = sesPerto(a0, z0).map(f => [f[0] - 300, f[1] + 300]).concat(A.l.filter(x => x.del || x.ed).map(x => { const c = x.cob || [x.t0, x.t1]; return x.del ? [c[0] - 600, c[1] + 600] : c; })).concat(leRel().l.filter(w => !w.dup && w.t0 < z0 && w.t1 > a0).map(w => [w.t0 - 300, w.t1 + 300]));
   let falta = 0; const ach = P.atividades(recs, { rhr: repouso(d), max: cfg.max || 190, sono, fora }).filter(x => { if (x.t0 < de || x.t0 >= ate) return false; if (fim < x.t1 + 480 && n - x.t1 < 7200) { falta = Math.max(falta, x.t1 + 7200); return false; } return !(x.duv && n - x.t1 > 2 * 86400); }); if (falta !== ((A.ab || {})[d] || 0)) { A.ab = { ...A.ab }; if (falta) A.ab[d] = falta; else delete A.ab[d]; put('kv', 'ativ', A); }
   if (!ach.length) return 0; const { novos, mudou } = P.encaixa(A.l, ach, novoAt); if (!mudou.length) return 0; for (const x of mudou) resumeAt(x); gravaAt(A); if (novos.length) log(`atividades em ${d}: ${novos.map(x => `${x.tipo || 'atividade'}${x.duv ? ' (dúvida)' : ''} ${hm(x.t0)} a ${hm(x.t1)}`).join(', ')}`);
   if (!velho && !M.vis && cfg.avisos !== false) for (const x of novos) if (!x.duv && x.tipo !== 'Caminhada' && n - x.t1 < 6 * 3600) avisa('ativ' + x.id, `${x.tipo || 'Atividade'}: ${durMc(x.t1 - x.t0)}`, `Média ${x.r.med} e pico ${x.r.pico} bpm. ` + (x.tipo ? 'Toque para conferir.' : 'Toque para dizer o que foi.'), 0); return novos.length;
@@ -155,11 +155,11 @@ let olhando = false; async function procuraTudo() { if (olhando) return; olhando
 function cedeAt(f) { const A = leAt(), l = A.l.filter(x => x.del || x.ed || x.sim || x.por === 'voce' || Math.min(x.t1, f[1]) - Math.max(x.t0, f[0]) <= 60); if (l.length === A.l.length) return; antesAt = null; A.l = l; gravaAt(A); procura(iso(new Date(f[0] * 1000)), true); }
 // Ele apagou uma sessão do modo corrida: o app não pode trazer aquele horário de volta com outro nome.
 const somem = f => { const A = leAt(); if (A.l.some(x => P.cobre([x.t0, x.t1], f) >= .5)) return; antesAt = null; A.l.push({ id: novoAt(), t0: f[0], t1: f[1], del: 1 }); gravaAt(A); };
-const estadoAt = () => { const l = leAt().l; return { l: l.filter(x => !x.del), x: l.filter(x => x.del).map(x => x.cob || [x.t0, x.t1]), on: cfg.ativ !== false, desfaz: !!antesAt }; }; let antesAt = null;
+const estadoAt = () => { const l = leAt().l; return { l: l.filter(x => !x.del), x: l.filter(x => x.del).map(x => x.cob || [x.t0, x.t1]), on: cfg.ativ !== false, desfaz: !!antesAt, rel: leRel().l.filter(w => !w.dup) }; }; let antesAt = null;
 const mudaAt = f => { const A = leAt(), velha = JSON.parse(JSON.stringify(A.l)), acha = id => { const x = A.l.find(y => y.id === id && !y.del); if (!x) throw new Error('não achei essa atividade'); return x; }; f(A.l, acha); A.l.sort((x, y) => x.t0 - y.t0); antesAt = { velha, ids: new Set(velha.concat(A.l).map(x => x.id)) }; gravaAt(A); return estadoAt(); };
 // Horário escolhido por ele: precisa ter batimento guardado e não passar por cima de outra.
 const confereAt = (l, t0, t1, eu = []) => { if (!(t0 > 1.6e9) || !(t1 - t0 >= 180) || t1 - t0 > 43200 || t1 > Date.now() / 1000 + 60) throw new Error('horario'); if (l.some(x => !x.del && !x.duv && !eu.includes(x.id) && Math.min(x.t1, t1) - Math.max(x.t0, t0) > 60)) throw new Error('outra'); if (sesPerto(t0, t1).some(f => Math.min(f[1], t1) - Math.max(f[0], t0) > 60)) throw new Error('sessao'); };
-const refazAt = x => { const recs = ler(x.t0, x.t1), L = P.passoMin(recs).filter(e => e.hr); if (L.length < 2) throw new Error('vazio'); x.f = P.perfil(L, repouso(iso(new Date(x.t0 * 1000))), cfg.max || 190); return resumeAt(x); };
+const refazAt = x => { const recs = ler(x.t0, x.t1), L = P.passoMin(recs).filter(e => e.hr); if (L.length < 2) { if (daAt(x)) { delete x.f; return resumeAt(x); } throw new Error('vazio'); } x.f = P.perfil(L, repouso(iso(new Date(x.t0 * 1000))), cfg.max || 190); return resumeAt(x); };
 const opsAt = {
   atEstado: () => { fechaAt(); return estadoAt(); }, atProcura: async () => { await procuraTudo(); return estadoAt(); },
   atTipo: (id, tipo) => mudaAt((l, acha) => { const x = acha(id); x.tipo = tipo ? String(tipo) : null; x.por = tipo ? 'voce' : null; x.duv = 0; x.sim = 1; x.vis = 1; }), atSim: id => mudaAt((l, acha) => { const x = acha(id); x.duv = 0; x.sim = 1; x.vis = 1; }), atViu: id => { const A = leAt(), x = A.l.find(y => y.id === id); if (x && !x.vis) { x.vis = 1; put('kv', 'ativ', A); } H.unnotify('ativ' + id); return true; },
@@ -171,16 +171,57 @@ const opsAt = {
   atDesfaz: () => { if (antesAt) { const A = leAt(), b = antesAt; antesAt = null; A.l = b.velha.concat(A.l.filter(x => !b.ids.has(x.id) && !b.velha.some(y => !y.del && Math.min(x.t1, y.t1) - Math.max(x.t0, y.t0) > 60))).sort((x, y) => x.t0 - y.t0); gravaAt(A); } return estadoAt(); },
   atRecebe: a => { const A = leAt(); A.l = P.uneAtiv(A.l, a && a.l); gravaAt(A); return estadoAt(); } };
 
+/* ---------- Apple Watch: o treino do relógio, com trajeto, entra na atividade daquele horário ----------
+   Quem lê o app Saúde é o Saude.swift, e só lê. A lista fica em kv 'relogio' { l, ate, err } e o trajeto de cada treino no arquivo 'gps/<começo>': nada disso existia antes, e nada do que já existia muda de formato.
+   Cada um da lista: { id, k (arquivo), t0, t1, tipo, km, sub, dentro, pau, n (pontos), nh (batimentos), rv (versão do trajeto no Saúde), dup }.
+   cfg.relogio liga e desliga. O iPhone só entrega dados do Saúde destravado: se estiver travado, tento de novo quando ele abrir. */
+const leRel = () => { const a = get('kv', 'relogio'); return a && Array.isArray(a.l) ? a : { l: [], ate: 0 }; }, gravaRel = a => put('kv', 'relogio', a), daAt = x => x.rel ? leRel().l.find(w => w.id === x.rel) : null, esperaSau = new Map(); let nSau = 0, relRoda = null, relDeve = false, relVez = 0;
+const sau = (op, a = {}, ms = 60000) => new Promise((ok, no) => { if (!H.saude) return no(new Error('sem')); const id = ++nSau, t = root.setTimeout(() => { esperaSau.delete(id); no(new Error('demorou')); }, ms); esperaSau.set(id, (r, e) => { root.clearTimeout(t); e ? no(new Error(e)) : ok(r == null ? null : JSON.parse(r).r); }); H.saude(id, op, JSON.stringify(a)); });
+M.sauR = (id, r, e) => { const f = esperaSau.get(id); if (f) { esperaSau.delete(id); f(r || null, e || null); } };
+// Distância, subida e tempo em movimento do pedaço que é desta atividade, e o batimento do relógio quando a pulseira não tem nenhum.
+function comRel(x, w, ant) {
+  const g = P.desempacota(get('gps', w.k)), inteiro = Math.abs(x.t0 - w.t0) < 60 && Math.abs(x.t1 - w.t1) < 60;
+  if ((x.r.n || 0) < 10 && g.h.length >= 10) { const h = [...P.porSegundo(g.h)].map(([ts, hr]) => ({ ts, hr, mot: null, steps: 0, act: 0, state: 0 })); x.r = { ...P.resumoAtiv(h, x.t0, x.t1, repouso(iso(new Date(x.t0 * 1000))), cfg.max || 190), pas: 0, cad: 0, src: 'relogio' }; }
+  let km = inteiro ? w.km : null, sub = inteiro ? w.sub : null; if (g.p.length > 10 && (km == null || sub == null)) { const L = P.linha(g.p, x.t0, x.t1, x.tipo), q = P.linha(g.p, w.t0, w.t1, x.tipo), c = w.km && q.length > 1 && q.at(-1).d ? P.clamp(w.km * 1000 / q.at(-1).d, .8, 1.25) : 1; if (L.length > 1) { if (km == null) km = L.at(-1).d * c / 1000; if (sub == null) sub = P.subida(L); } }
+  if (km > .05) x.r.km = Math.round(km * 1000) / 1000; if (sub != null) x.r.sub = Math.round(sub); x.r.mov = Math.round(x.t1 - x.t0 - P.parado(w.pau, x.t0, x.t1));
+}
+// Chegou batimento da pulseira depois que o treino do relógio já tinha entrado: os números são refeitos.
+function refazRel(d) { const de = at(d, 0), ate = at(shift(d, 1), 0), A = leAt(); let m = 0; for (const x of A.l) if (x.rel && !x.del && x.t0 >= de && x.t0 < ate && daAt(x) && (!x.r || x.r.src || x.r.n < x.r.tot * .98)) { const a = JSON.stringify(x.r); resumeAt(x); if (!x.f && !x.r.src) { const L = P.passoMin(ler(x.t0, x.t1)).filter(e => e.hr); if (L.length > 1) x.f = P.perfil(L, repouso(d), cfg.max || 190); } if (JSON.stringify(x.r) !== a) m++; } if (m) gravaAt(A); }
+function entraRel(w) { // o treino vira atividade, ou se junta à que já existe naquele horário
+  if (sesPerto(w.t0, w.t1).some(f => Math.min(f[1], w.t1) - Math.max(f[0], w.t0) >= (w.t1 - w.t0) * .5)) return emit({ k: 'ativ' }); // sessão gravada ou modo corrida: a página dela mostra o trajeto
+  const A = leAt(), c = P.casaRel(A.l, w, novoAt); if (!c) return; antesAt = null; for (const x of c.todos) { const L = P.passoMin(ler(x.t0, x.t1)).filter(e => e.hr); if (L.length > 1) x.f = P.perfil(L, repouso(iso(new Date(x.t0 * 1000))), cfg.max || 190); resumeAt(x); } gravaAt(A); for (const d of new Set([iso(new Date(w.t0 * 1000)), iso(new Date(w.t1 * 1000))])) procura(d, true);
+  const x = c.x, n = Date.now() / 1000; if (c.novo && !M.vis && cfg.avisos !== false && n - x.t1 < 6 * 3600) avisa('ativ' + x.id, `${x.tipo || 'Atividade'}: ${x.r.km ? kmT(x.r.km) : durMc(x.t1 - x.t0)}`, `${x.r.med ? `Média ${x.r.med} e pico ${x.r.pico} bpm. ` : ''}Veio do Apple Watch. Toque para ver${w.n ? ' o trajeto' : ''}.`, 0);
+}
+const kmT = k => (Math.round(k * (k < 10 ? 100 : 10)) / (k < 10 ? 100 : 10)).toString().replace('.', ',') + ' km';
+function relogio(tudo) {
+  if (cfg.relogio !== true || !H.saude) return Promise.resolve(null); if (relRoda) { relDeve = true; return relRoda; } relDeve = false; relVez = Date.now(); H.busy(true);
+  return relRoda = (async () => { let novos = 0, A = leRel(); try {
+    const n = Date.now() / 1000, h0 = Math.min(...keys('hours').map(Number)) * 3600, ini = Number.isFinite(h0) ? h0 : n - 14 * 86400, de = tudo || !A.ate ? ini : Math.max(ini, Math.min(A.ate, n) - 7 * 86400); // o relógio pode ficar dias longe do iPhone
+    const L = (await sau('lista', { de, ate: n + 300 })).filter(w => w.t1 - w.t0 >= 180).sort((a, b) => a.t0 - b.t0);
+    for (const w of L) { const v = A.l.find(x => x.id === w.id), rv = w.rotas.join(), igual = v && v.t0 === w.t0 && v.t1 === w.t1; if (igual && v.dup) continue; if (igual && v.rv === rv && (v.nh || n - w.t1 > 86400)) continue;
+      const d = await sau('treino', { id: w.id }), outro = A.l.find(x => x.id !== w.id && !x.dup && P.cobre([x.t0, x.t1], [w.t0, w.t1]) >= .8 && Math.min(x.t1 - x.t0, w.t1 - w.t0) >= .8 * Math.max(x.t1 - x.t0, w.t1 - w.t0)); A = leRel(); A.l = A.l.filter(x => x.id !== w.id);
+      const e = { id: w.id, k: v && v.k ? v.k : w.t0, t0: w.t0, t1: w.t1, tipo: w.tipo || null, km: w.km ?? null, sub: w.sub ?? null, dentro: w.dentro ? 1 : 0, pau: w.pau || [], n: d.p.length, nh: d.h.length, rv }; if (outro && outro.n >= e.n) { A.l.push({ id: e.id, t0: e.t0, t1: e.t1, rv, dup: 1 }); gravaRel(A); continue; } // dois apps do relógio gravaram o mesmo treino
+      if (!(v && v.k)) while (get('gps', e.k)) e.k++; put('gps', e.k, P.empacota(d.p, d.h)); if (outro) { const o = A.l.find(x => x.id === outro.id); o.dup = 1; H.del('gps', String(o.k)); const B = leAt(); for (const x of B.l) if (x.rel === o.id) x.rel = e.id; put('kv', 'ativ', B); }
+      A.l.push(e); A.l.sort((a, b) => a.t0 - b.t0); gravaRel(A); entraRel(e); novos++; await nap(0); }
+    A = leRel(); A.ate = Math.round(n); A.err = null; gravaRel(A); if (novos) log(`Apple Watch: ${novos} ${novos === 1 ? 'treino' : 'treinos'}`);
+  } catch (e) { const m = msg(e); if (m !== 'trancado') log('Apple Watch: ' + m); relDeve = m === 'trancado'; A = leRel(); A.err = m; gravaRel(A); } finally { relRoda = null; H.busy(false); emit({ k: 'relogio' }); sau('pronto').catch(() => { }); } if (relDeve && (leRel().err !== 'trancado')) { relDeve = false; return relogio(); } return novos; })();
+}
+M.saude = () => { if (relRoda) relDeve = true; else relogio(); };
+const estadoRel = async () => { const A = leRel(); let pedido = 'sem'; try { pedido = await sau('estado', {}, 8000); } catch (e) { pedido = msg(e); } return { pode: pedido === 'feito' || pedido === 'falta', pedido, on: cfg.relogio === true, n: A.l.filter(w => !w.dup).length, rota: A.l.filter(w => w.n).length, ult: A.l.filter(w => !w.dup).at(-1) || null, ate: A.ate || 0, err: A.err || null, roda: !!relRoda }; };
+const poeCfg = o => { leCfg(); cfg = { ...cfg, ...o }; put('kv', 'cfg', { ...(get('kv', 'cfg') || {}), ...o }); };
+const opsRel = { relEstado: estadoRel, relLiga: async () => { await sau('pede', {}, 6e5); poeCfg({ relogio: true }); await sau('vigia').catch(() => { }); await relogio(true); return estadoRel(); }, relBusca: async () => { await relogio(true); return estadoRel(); }, relDesliga: async () => { poeCfg({ relogio: false }); await sau('solta').catch(() => { }); return estadoRel(); },
+  relApaga: async () => { while (relRoda) await relRoda; const A = leRel(), B = leAt(); for (const k of keys('gps')) H.del('gps', k); for (const x of B.l) if (x.rel) { delete x.rel; x.ed = x.ed || 1; for (const k of ['km', 'sub', 'mov']) if (x.r) delete x.r[k]; } A.l = []; A.ate = 0; antesAt = null; gravaRel(A); gravaAt(B); return estadoRel(); } };
+
 /* ---------- cópia de segurança (copia.js) ---------- */
 const cs = root.GDMCopia(H, P, { get, put, keys, iso, nap, log, emit, msg, un64, b64, avisa, avisos: () => cfg.avisos !== false,
   depois: async (datas, tudo) => { leCfg(); dias = null; tcache.clear(); if (tudo) for (const h of keys('hours')) { const d = iso(new Date(h * 3.6e6)); datas.push(d, shift(d, 1)); } for (const d of datas) tocados.add(d); if (tocados.size) { put('kv', 'tocados', [...tocados]); await calcula(); } faixaSes.clear(); procuraTudo(); agenda(); ajustaVivo(); arma(); } });
 M.copR = cs.volta; M.b64 = b64;
 
 /* ---------- pedidos da tela ---------- */
-const ops = { ...cs.ops, ...opsMc, ...opsAt,
+const ops = { ...cs.ops, ...opsMc, ...opsAt, ...opsRel,
   notaJa: async d => { forca.add(d); tocados.add(d); try { await calcula(); } finally { forca.delete(d); } return true; }, viuNota: d => { const a = todos().get(d); if (a && a.f && !a.vista) { a.vista = 1; put('days', d, a); } return true; },
   estado: () => ({ link: M.link, pronta: !!M.pronta, step: M.step, pul, ses, log: lines.slice(-200), conhecida: H.known() }),
-  visivel: v => { M.vis = v; if (v) { agenda(); fechaNoite().catch(e => log('noite: ' + msg(e))); } if (v && M.perdeu) { M.perdeu = false; emit({ k: 'volta' }); } if (!v) { try { put('kv', 'log', lines); } catch { } } ajustaVivo(); if (v) { M.wake(); root.setTimeout(() => cs.auto(), 6000); } return true; },
+  visivel: v => { M.vis = v; if (v) { agenda(); fechaNoite().catch(e => log('noite: ' + msg(e))); } if (v && M.perdeu) { M.perdeu = false; emit({ k: 'volta' }); } if (!v) { try { put('kv', 'log', lines); } catch { } } ajustaVivo(); if (v) { M.wake(); root.setTimeout(() => cs.auto(), 6000); if (relDeve || Date.now() - relVez > 6e4) relogio(); } return true; },
   conectar: () => { H.ask(); H.connect(); return true; }, esquecer: () => { H.forget(); return true; }, sync: () => sync(true), cfg: () => { leCfg(); ajustaVivo(); agenda(); arma(); return true; },
   tempVivo: v => { tvez++; if (v) tempCiclo(tvez); return pul.temp || null; }, temps: h => { const n = Math.floor(Date.now() / 3.6e6), o = []; for (let k = n - h; k <= n; k++) o.push(...thora(k)); return o; },
   tempRef: () => { const n = Math.floor(Date.now() / 3.6e6), v = []; for (let d = 1; d <= 7; d++) { const a = thora(n - 24 * d); if (a.length >= 10) v.push(P.mean(a.map(x => x[1]))); } return v.length >= 3 ? { n: v.length, m: P.median(v), lo: Math.min(...v), hi: Math.max(...v) } : { n: v.length }; },
@@ -194,6 +235,6 @@ const ops = { ...cs.ops, ...opsMc, ...opsAt,
 M.call = async (id, op, args) => { try { const r = await ops[op](...JSON.parse(args)); H.reply(id, JSON.stringify(r === undefined ? null : r), null); } catch (e) { log(op + ': ' + msg(e)); H.reply(id, null, msg(e)); } };
 leCfg(); pul = { ...pul, ...(get('kv', 'pul') || {}), chg: null, worn: null }; { const s = get('kv', 'sesviva'); if (s && Date.now() / 1000 - s.t0 < 43200) ses = s; }
 if (get('kv', 'calc') !== 5) { for (const h of keys('hours')) { const d = iso(new Date(h * 3.6e6)); tocados.add(d); tocados.add(shift(d, 1)); } if (tocados.size) put('kv', 'tocados', [...tocados]); put('kv', 'calc', 5); }
-cs.retoma().catch(e => log('cópia: ' + msg(e))); root.setTimeout(() => { try { agenda(); } catch (e) { log('agenda: ' + msg(e)); } }, 500); root.setTimeout(async () => { try { if (tocados.size) await calcula(); } catch (e) { log('cálculo: ' + msg(e)); } fechaNoite().catch(e => log('noite: ' + msg(e))); if (!leAt().v) procuraTudo(); else fechaAt(); }, 1000); log('motor ligado');
+cs.retoma().catch(e => log('cópia: ' + msg(e))); root.setTimeout(() => { try { agenda(); } catch (e) { log('agenda: ' + msg(e)); } }, 500); root.setTimeout(async () => { try { if (tocados.size) await calcula(); } catch (e) { log('cálculo: ' + msg(e)); } fechaNoite().catch(e => log('noite: ' + msg(e))); if (!leAt().v) procuraTudo(); else fechaAt(); }, 1000); if (cfg.relogio === true && H.saude) sau('vigia').catch(e => log('Apple Watch: ' + msg(e))); log('motor ligado');
 M.ops = ops; M.copia = cs; return M; };
 })(typeof window !== 'undefined' ? window : globalThis);

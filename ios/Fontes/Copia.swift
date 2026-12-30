@@ -10,7 +10,7 @@ final class Copia {
         var errorDescription: String? { t }
     }
 
-    static let lojas = ["hours", "days", "sessions", "ecg", "kv"]
+    static let lojas = ["hours", "days", "sessions", "ecg", "gps", "kv"]
     private static let chave = "pastaCopia", pastaNome = "GDM Pulse", partes = "partes"
     let fila = DispatchQueue(label: "gdm.copia", qos: .utility)
     private let cofre: Cofre

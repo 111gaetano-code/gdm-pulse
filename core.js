@@ -326,10 +326,10 @@ function parecida(f, ex) {
   const lg = (a, b, k) => Math.log((a + k) / (b + k)), D = g => { const h = Math.abs(f.h - g.h); return Math.sqrt(((f.c - g.c) / 35) ** 2 + ((f.r - g.r) / .4) ** 2 + (lg(f.m, g.m, .03) / .6) ** 2 + (lg(f.dm, g.dm, .03) / .8) ** 2 + ((f.x - g.x) / .12) ** 2 + ((f.dx - g.dx) / .07) ** 2 + (lg(f.d, g.d, 0) / .8) ** 2 + .5 * (Math.min(h, 24 - h) / 5) ** 2); };
   const l = ex.map(e => [D(e.f), e.del ? '' : e.tipo]).filter(x => x[0] <= 1.8).sort((a, b) => a[0] - b[0]).slice(0, 3); if (l.length < 2 || l.some(x => x[1] !== l[0][1])) return null; return { tipo: l[0][1], n: l.length };
 }
-const cobre = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0])) / Math.max(1, Math.min(a[1] - a[0], b[1] - b[0])), faixaA = x => x.cob || [x.t0, x.t1], tocada = x => !!(x.del || x.ed), encosta = (x, y) => Math.min(x.t1, y.t1) - Math.max(x.t0, y.t0) > 60;
+const cobre = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0])) / Math.max(1, Math.min(a[1] - a[0], b[1] - b[0])), faixaA = x => x.cob || [x.t0, x.t1], tocada = x => !!(x.del || x.ed || x.rel), encosta = (x, y) => Math.min(x.t1, y.t1) - Math.max(x.t0, y.t0) > 60;
 // Junta o que foi achado agora com o que já estava guardado. O que ele mexeu não muda; o que é só do app acompanha os dados que ainda estavam chegando.
 function encaixa(l, achados, novoId) {
-  const ex = l.filter(x => x.f && (x.del || (x.por === 'voce' && x.tipo))), novos = [], mudou = [], vivos = new Set();
+  const ex = l.filter(x => x.f && (x.del || ((x.por === 'voce' || x.por === 'relogio') && x.tipo))), novos = [], mudou = [], vivos = new Set();
   for (const a of achados) {
     if (l.some(x => tocada(x) && cobre(faixaA(x), [a.t0, a.t1]) >= .5)) continue; let { tipo, duv } = a, por = tipo ? 'dados' : null; const p = parecida(a.f, ex);
     if (p && p.tipo && (!tipo || p.n >= 3)) { if (p.tipo !== tipo) por = 'aprendeu'; tipo = p.tipo; duv = 0; } else if (p && !p.tipo) { if (p.n >= 3) continue; duv = 1; } // apagou três iguais: para de anotar
@@ -349,6 +349,56 @@ function recupera(data, t1) {
   let b = null; for (const [t, h] of q) { if (h < top - 12) continue; const a = md(t + 60); if (a != null && (!b || h - a >= b.h - b.a)) b = { t, h, a }; } return b && { t: b.t, h: [b.h, b.a, md(b.t + 120)].map(x => x == null ? null : Math.round(x)) };
 }
 function resumoAtiv(recs, t0, t1, rhr, max) { const d = recs.filter(r => r.ts >= t0 && r.ts < t1), h = d.filter(r => r.hr > 25 && r.hr <= 230), b = h.map(r => r.hr), e = recs.filter(r => r.ts >= t0 - 60 && r.ts < t1 + 240 && r.hr > 25 && r.hr <= 230).map(r => [r.ts, r.hr]), q = recupera(e, t1); if (!b.length) return { n: 0, tot: t1 - t0 }; const M = passoMin(d); return { n: h.length, tot: t1 - t0, med: Math.round(mean(b)), pico: b.reduce((x, y) => Math.max(x, y), 0), carga: load(M, rhr, max), pas: stepCount(d), cad: Math.round(median(M.filter(x => x.c >= 60).map(x => x.c)) || 0), ...(q ? { rec: q.h } : {}) }; }
+
+/* ---------- treino do Apple Watch: o trajeto dele com o batimento da pulseira ----------
+   Quem lê o app Saúde é o Saude.swift. Aqui só entram números: ponto = [segundo, latitude, longitude, altitude, erro em metros] e batimento = [segundo, bpm].
+   A pulseira não tem GPS e o relógio não sabe do batimento dela: o que junta os dois é o relógio de parede, segundo a segundo. */
+// Guardado como diferenças inteiras: uma hora de trajeto cabe em uns 20 KB.
+const empacota = (p, h) => { const d = (a, k) => { let u = 0; return a.map(x => { const v = Math.round(x * k), r = v - u; u = v; return r; }); }; p = p.filter(x => x.slice(0, 3).every(Number.isFinite)); return { v: 1, t: d(p.map(x => x[0]), 1), y: d(p.map(x => x[1]), 1e6), x: d(p.map(x => x[2]), 1e6), a: d(p.map(x => x[3] || 0), 10), e: p.map(x => Math.round(Math.max(-1, Math.min(999, x[4] ?? -1)))), ht: d(h.map(x => x[0]), 1), hb: d(h.map(x => x[1]), 1) }; };
+const desempacota = g => { const s = (a, k) => { let u = 0; return (a || []).map(x => (u += x) / k); }; if (!g || !g.t) return { p: [], h: [] }; const [t, y, x, a, ht, hb] = [s(g.t, 1), s(g.y, 1e6), s(g.x, 1e6), s(g.a, 10), s(g.ht, 1), s(g.hb, 1)]; return { p: t.map((q, i) => [q, y[i], x[i], a[i], g.e[i]]), h: ht.map((q, i) => [q, hb[i]]) }; };
+const metros = (a, b) => { const r = Math.PI / 180, x = (b[2] - a[2]) * r * Math.cos((a[1] + b[1]) / 2 * r), y = (b[1] - a[1]) * r; return Math.hypot(x, y) * 6371008.8; };
+const VMAX = { 'Corrida a pé': 9, Caminhada: 5, Bicicleta: 30, Futebol: 11, 'Tênis ou padel': 11, 'Natação': 5 };
+// Limpa e alisa. Sai { t, y, x, a, d, s }: d é a distância em metros desde o começo e s muda quando o sinal some por mais de 20 segundos.
+function linha(p, t0, t1, tipo) {
+  const vm = VMAX[tipo] || 90, q = []; let u = null, fora = 0;
+  for (const x of p) { if (x[0] < t0 || x[0] > t1 || !(x[4] >= 0 && x[4] <= 50) || (u && x[0] <= u[0])) continue; if (u && metros(u, x) / (x[0] - u[0]) > vm && ++fora < 6) continue; fora = 0; q.push(x); u = x; } // ponto que exigiria velocidade impossível é erro de GPS
+  const out = []; let d = 0, s = 0; q.forEach((x, i) => { let y = 0, z = 0, a = 0, w = 0; for (let j = Math.max(0, i - 3); j <= Math.min(q.length - 1, i + 3); j++) { const b = q[j]; if (Math.abs(b[0] - x[0]) > 6) continue; const k = (4 - Math.abs(j - i)) / Math.max(3, b[4]); y += b[1] * k; z += b[2] * k; a += b[3] * k; w += k; } const n = { t: x[0], y: y / w, x: z / w, a: a / w }, v = out.at(-1); if (v) { d += metros([0, v.y, v.x], [0, n.y, n.x]); if (n.t - v.t > 20) s++; } out.push({ ...n, d, s }); }); return out;
+}
+// Subida acumulada, contando só o que passa de 2 metros: abaixo disso é ruído do barômetro.
+const subida = (L, i = 0, z = L.length - 1) => { let r = 0, lo = null; for (let k = i; k <= z; k++) { const a = L[k].a; if (lo == null || a < lo) lo = a; else if (a - lo >= 2) { r += a - lo; lo = a; } } return r; };
+const parado = (pau, a, z) => (pau || []).reduce((s, p) => s + Math.max(0, Math.min(p[1], z) - Math.max(p[0], a)), 0);
+const passoTrecho = d => d < 2500 ? 500 : d <= 16000 ? 1000 : d <= 40000 ? 5000 : 10000;
+// Um item por trecho. k acerta a distância do GPS pela que o relógio calculou, que usa também a passada. hr é um Map de segundo para bpm.
+function trechos(L, hr, { passo, k = 1, pau, ate } = {}) {
+  if (L.length < 2) return []; const D = L.at(-1).d * k; passo = passo || passoTrecho(D); const out = [], em = m => { let i = 1; while (i < L.length - 1 && L[i].d * k < m) i++; const a = L[i - 1], b = L[i], f = b.d > a.d ? clamp((m / k - a.d) / (b.d - a.d), 0, 1) : 1; return { t: a.t + (b.t - a.t) * f, i }; };
+  for (let m = 0, a = { t: L[0].t, i: 0 }; m < D - Math.min(passo * .1, 50); m += passo) { const fim = Math.min(m + passo, D), z = fim >= D ? { t: ate && ate - L.at(-1).t < 60 ? Math.max(ate, L.at(-1).t) : L.at(-1).t, i: L.length - 1 } : em(fim), b = []; for (let t = Math.ceil(a.t); t < z.t; t++) { const h = hr.get(t); if (h) b.push(h); } const s = Math.max(1, z.t - a.t - parado(pau, a.t, z.t)), med = b.length >= Math.min(20, s * .3) ? mean(b) : null; out.push({ de: m, ate: fim, t0: a.t, t1: z.t, s, km: (fim - m) / 1000, hr: med && Math.round(med), sub: Math.round(subida(L, a.i, z.i)), ...(med ? { bk: Math.round(med * s / 60 / ((fim - m) / 1000)) } : {}), ...(fim - m < passo * .95 ? { resto: 1 } : {}) }); a = z; }
+  return out;
+}
+// O coração trabalhou mais para o mesmo ritmo na segunda metade? Compara metros por batimento, sem os 5 minutos iniciais. Só vale em esforço longo, contínuo e com subida parecida dos dois lados.
+function deriva(L, hr, pau) {
+  if (L.length < 60) return null; const a = L[0].t + 300, z = L.at(-1).t; if (z - a < 1500 || parado(pau, a, z) > (z - a) * .1) return null; const meio = (a + z) / 2, em = t => L.reduce((b, x) => Math.abs(x.t - t) < Math.abs(b.t - t) ? x : b), P1 = [em(a), em(meio), em(z)], lado = (p, q) => { const b = []; for (let t = Math.ceil(p.t); t < q.t; t++) { const h = hr.get(t); if (h) b.push(h); } const s = q.t - p.t - parado(pau, p.t, q.t); return b.length < s * .8 ? null : { hr: mean(b), v: (q.d - p.d) / s, m: (q.a - p.a) / Math.max(1, q.d - p.d) }; }, A = lado(P1[0], P1[1]), B = lado(P1[1], P1[2]);
+  if (!A || !B || A.v < .5 || B.v < .5 || Math.abs(A.m - B.m) > .01) return null; return { pc: Math.round((1 - (B.v / B.hr) / (A.v / A.hr)) * 1000) / 10, hr: [Math.round(A.hr), Math.round(B.hr)], v: [A.v, B.v] };
+}
+// Relógio e pulseira no mesmo segundo. dif é pulseira menos relógio. Não diz quem acertou: só um cinto no peito diria.
+function compara(hr, w) {
+  const par = []; for (const [t, b] of w) { const v = []; for (let k = t - 2; k <= t + 2; k++) { const h = hr.get(k); if (h) v.push(h); } if (v.length) par.push([t, median(v), b]); } if (par.length < 20) return null; const d = par.map(x => x[1] - x[2]), L = []; let c = null;
+  for (const [t, a, b] of par) { const f = a - b; if (Math.abs(f) >= 12 && (!c || (Math.sign(f) === Math.sign(c.f) && t - c.z <= 20))) { if (!c) c = { a: t, z: t, f: 0, n: 0 }; c.z = t; c.f += f; c.n++; } else { if (c && c.z - c.a >= 30) L.push(c); c = null; } } if (c && c.z - c.a >= 30) L.push(c);
+  return { n: par.length, dif: Math.round(mean(d) * 10) / 10, perto: d.filter(x => Math.abs(x) <= 5).length / d.length, fora: L.map(x => ({ t0: x.a, t1: x.z, dif: Math.round(x.f / x.n) })).sort((x, y) => (y.t1 - y.t0) - (x.t1 - x.t0)).slice(0, 3), par };
+}
+const pegaT = (a, b) => Math.max(0, Math.min(a.t1, b.t1) - Math.max(a.t0, b.t0));
+// O treino do relógio que vale para esta atividade: o que mais cobre o horário dela.
+const doRelogio = (a, l) => (l || []).filter(w => !w.dup && pegaT(a, w) >= Math.min(w.t1 - w.t0, a.t1 - a.t0) * .5 && pegaT(a, w) >= 60).sort((x, y) => pegaT(a, y) - pegaT(a, x))[0] || null;
+/* Põe o treino do relógio na lista de atividades, sem repetir. O relógio sabe a hora certa de começo e fim e o tipo; o que a pessoa corrigiu, nomeou ou apagou continua mandando.
+   Devolve { x, novo }, ou null quando não deve entrar. */
+function casaRel(l, w, novoId) {
+  const ov = x => pegaT(x, w), dw = w.t1 - w.t0, dx = x => Math.max(1, x.t1 - x.t0); if (l.some(x => x.del && pegaT({ t0: faixaA(x)[0], t1: faixaA(x)[1] }, w) >= dw * .5)) return null;
+  const perto = l.filter(x => !x.del && ov(x) > 60 && ov(x) >= Math.min(dw, dx(x)) * .5), dele = x => !!(x.ed || x.por === 'voce' || x.sim), meu = l.find(x => x.rel === w.id && !x.del && !x.ed), D = perto.filter(dele);
+  if (!meu && (D.length > 1 || D.some(x => x.ed || ov(x) < dx(x) * .5))) { for (const x of D) { x.rel = w.id; if (!x.tipo && w.tipo) { x.tipo = w.tipo; x.por = 'relogio'; } } return { x: D[0], novo: false, todos: D }; }
+  let x = meu || D[0] || perto.sort((a, b) => ov(b) - ov(a))[0], novo = !x; if (novo) l.push(x = { id: novoId(), por: null, tipo: null }); for (const y of perto) if (y !== x && !dele(y)) l.splice(l.indexOf(y), 1);
+  Object.assign(x, { t0: w.t0, t1: w.t1, rel: w.id, duv: 0 }); if (x.por !== 'voce' && w.tipo) { x.tipo = w.tipo; x.por = 'relogio'; } else if (!x.tipo && !x.por) x.por = 'relogio'; l.sort((a, b) => a.t0 - b.t0); return { x, novo, todos: [x] };
+}
+// Um batimento por segundo a partir das leituras do relógio, que vêm a cada 5 segundos mais ou menos. Falha maior que 15 segundos fica vazia.
+function porSegundo(h) { const m = new Map(); h.forEach(([t, b], i) => { const z = i + 1 < h.length ? Math.min(h[i + 1][0], t + 15) : t + 5; for (let k = Math.round(t); k < Math.max(t + 1, z); k++) m.set(k, b); }); return m; }
 
 /* ---------- pressão, sempre medida por aparelho de braço ---------- */
 // Faixas para medida em casa da Diretriz Brasileira de Hipertensão de 2025: normal abaixo de 12 por 8, limite de casa 13 por 8.
@@ -421,5 +471,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);

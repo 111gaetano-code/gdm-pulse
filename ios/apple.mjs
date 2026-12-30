@@ -11,15 +11,22 @@ export function cracha(p8, keyId, issuer, agora = Math.floor(Date.now() / 1000))
   return corpo + '.' + sign('sha256', Buffer.from(corpo), { key: createPrivateKey(p8), dsaEncoding: 'ieee-p1363' }).toString('base64url')
 }
 
-export async function confere(pede) {
+// O treino do Apple Watch precisa do HealthKit ligado neste registro. Ligar muda a conta do dono: só acontece quando ele diz sim (ligar).
+export async function confere(pede, ligar = false) {
   const ids = await pede('GET', `bundleIds?filter[identifier]=${BUNDLE}&limit=200`)
-  if (!ids.data.some(d => d.attributes.identifier === BUNDLE)) {
-    await pede('POST', 'bundleIds', { data: { type: 'bundleIds', attributes: { identifier: BUNDLE, name: 'GDM Pulse', platform: 'IOS' } } })
+  let id = ids.data.find(d => d.attributes.identifier === BUNDLE)
+  if (!id) {
+    id = (await pede('POST', 'bundleIds', { data: { type: 'bundleIds', attributes: { identifier: BUNDLE, name: 'GDM Pulse', platform: 'IOS' } } })).data
     console.log('Identificador ' + BUNDLE + ' registrado.')
   }
   const apps = await pede('GET', `apps?filter[bundleId]=${BUNDLE}&limit=200`)
   const app = apps.data.find(d => d.attributes.bundleId === BUNDLE)
   if (!app) throw new Error(`Falta criar a ficha do app: appstoreconnect.apple.com > Apps > + > Novo app > iOS, identificador ${BUNDLE}, SKU gdm-pulse. Depois rode de novo.`)
+  if (!(await pede('GET', `bundleIds/${id.id}/bundleIdCapabilities`)).data.some(c => c.attributes.capabilityType === 'HEALTHKIT')) {
+    if (!ligar) throw new Error('Falta ligar o HealthKit no registro do app na conta da Apple. Depois do sim do dono, rode com ligar_saude.')
+    await pede('POST', 'bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: 'HEALTHKIT', settings: [] }, relationships: { bundleId: { data: { type: 'bundleIds', id: id.id } } } } })
+    console.log('HealthKit ligado no registro do app.')
+  }
   console.log('Tudo certo com a conta. App: ' + app.attributes.name)
 }
 
@@ -73,5 +80,5 @@ export async function libera(pede, versao, { espera = ms => new Promise(f => set
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const pede = ligacao();
-  (process.argv[2] === 'libera' ? libera(pede, process.argv[3]) : confere(pede)).catch(e => { console.log('::error::' + e.message); process.exit(1) })
+  (process.argv[2] === 'libera' ? libera(pede, process.argv[3]) : confere(pede, process.env.LIGAR_SAUDE === 'sim')).catch(e => { console.log('::error::' + e.message); process.exit(1) })
 }

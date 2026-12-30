@@ -38,6 +38,9 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
             partilha(s(1), s(2)); fim(nil, nil)
         case "pasta":
             DispatchQueue.main.async { self.pedePasta(fim) }
+        case "mapa":
+            let a = (try? JSONSerialization.jsonObject(with: Data(s(1).utf8))) as? [String: Any] ?? [:]
+            DispatchQueue.main.async { Mapa.foto(a) { r, e in fim(r, e) } }
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (a.count > 1 ? a[1] as? Bool : nil) ?? false; fim(nil, nil)
         case "certo":

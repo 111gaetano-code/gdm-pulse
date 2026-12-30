@@ -42,7 +42,8 @@ jobs:
           xcodebuild -project GDMPulse.xcodeproj -scheme GDMPulse -configuration Release -destination 'generic/platform=iOS' -archivePath apa.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} archive > apa.log 2>&1 || { grep -E 'error:' apa.log | sort -u | head -40; tail -20 apa.log; exit 1; }
           mkdir -p Payload && cp -R apa.xcarchive/Products/Applications/GDMPulse.app Payload/ && zip -qry GDM-Pulse.ipa Payload && ls -la GDM-Pulse.ipa
           test -f Payload/GDMPulse.app/PrivacyInfo.xcprivacy && plutil -p apa.xcarchive/Info.plist
-          plutil -p Payload/GDMPulse.app/Info.plist | grep -E 'Bluetooth|Background|Version|Identifier|bluetooth|fetch|MinimumOS|DTSDK'
+          cp -R Payload/GDMPulse.app assinado.app && ./assina.sh poe assinado.app && rm -rf assinado.app
+          plutil -p Payload/GDMPulse.app/Info.plist | grep -E 'Bluetooth|Health|Background|Version|Identifier|bluetooth|fetch|MinimumOS|DTSDK'
       - uses: actions/upload-artifact@v4
         with: { name: ipa, path: ios/GDM-Pulse.ipa }
       # O iPhone de sempre: tem que continuar igual.
@@ -58,6 +59,13 @@ jobs:
           foto 3-sem-simular "" 5
           grep 'GDM tela' $P/log.txt; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt
           tail -30 $P/arquivos.txt
+      # Este app do simulador vai sem a permissão do Saúde de propósito: cada pedido tem que recusar com um motivo, sem derrubar o app.
+      - name: Provar que o app aguenta ficar sem o Saúde
+        if: always()
+        run: |
+          P=prova; . $P/.id; ios/abre.sh $P "-simular -provar-saude -aba puls" 5
+          for _ in $(seq 1 60); do grep -q 'prova saude: FIM' $P/log.txt && break; sleep 1; done
+          grep 'prova saude' $P/log.txt | cut -c1-200; grep -q 'prova saude: FIM' $P/log.txt; grep -q 'prova saude: lista recusou com' $P/log.txt
       # A cópia de segurança com os arquivos do iPhone de verdade: copia, esvazia o app, restaura, estraga um pacote e confere que ele é recusado.
       - name: Provar a cópia de segurança
         if: always()
