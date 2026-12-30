@@ -48,11 +48,11 @@ async def duo(b,modo):
     print('\n'.join(P)); ok(not P,f'{modo}: cabe em todas as posições ({len(P)} problemas)')
     c,g=await nova(b,modo,466,678,POS['fechado'][2],rel='true'); await g.evaluate("gdmNative({k:'abre',v:'ativ'})"); await g.wait_for_selector('#mp-p',state='attached')
     for p in ('aberto','em-pe','mesa','fechado'): await poe(g,p); await g.wait_for_timeout(500); r=await g.evaluate("(()=>{const e=document.getElementById('at-mp'),s=e.querySelector('svg').viewBox.baseVal;return [Math.round(e.clientWidth),Math.round(s.width),e.querySelector('img').hidden]})()"); ok(r[0]==r[1] and not r[2],f'{modo}: o mapa se refaz ao abrir e fechar: {p} {r}')
-    ok(not g.er,f'{modo}: nenhum erro ao abrir e fechar {g.er}'); await c.close()
+    await g.evaluate("gdmNative({k:'abre',v:'trajeto'})"); await g.wait_for_timeout(900); r=await g.evaluate("document.getElementById('at-mp').getBoundingClientRect().toJSON()"); ok(r['top']>=0 and r['bottom']<=678,f'{modo}: abre direto no mapa'); ok(not g.er,f'{modo}: nenhum erro ao abrir e fechar {g.er}'); await c.close()
 # PARTE=comum, falhas, duo-dark ou duo-light roda só aquele pedaço.
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(); q=os.environ.get('PARTE'); L={'comum':lambda:[comum(b,'dark'),comum(b,'light')],'falhas':lambda:[falhas(b)],'duo-dark':lambda:[duo(b,'dark')],'duo-light':lambda:[duo(b,'light')]}; r=await asyncio.gather(*[x for k,f in L.items() if q in (None,k) for x in f()],return_exceptions=True); await b.close()
+        b=await p.chromium.launch(); L={'comum':lambda:[comum(b,'dark'),comum(b,'light')],'falhas':lambda:[falhas(b)],'duo-dark':lambda:[duo(b,'dark')],'duo-light':lambda:[duo(b,'light')]}; q=os.environ.get('PARTE'); q=q if q in L else None; r=await asyncio.gather(*[x for k,f in L.items() if q in (None,k) for x in f()],return_exceptions=True); await b.close()
         for x in r:
             if isinstance(x,BaseException): print('PAROU:',repr(x)[:1500],flush=True)
         if any(isinstance(x,BaseException) for x in r): sys.exit(1)

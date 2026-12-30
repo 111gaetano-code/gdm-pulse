@@ -54,7 +54,7 @@ jobs:
           foto 1-pulseira "-simular -aba puls" 25
           for a in hoje sono agenda vivo corpo temp press check copia; do foto 2-$a "-simular -aba $a" 6; done
           for a in corrida sessao vivo; do foto 5-$a "-simular -corrida -aba $a" 20; done
-          for a in hoje atividades ativ; do foto 6-$a "-simular -ativ -aba $a" 15; done
+          for a in hoje atividades ativ trajeto; do foto 6-$a "-simular -ativ -aba $a" 15; done
           D=$(xcrun simctl get_app_container $ID br.gdm.pulse data); (cd "$D/Library/Application Support/dados" && find . -type f | xargs ls -la) > $P/arquivos.txt || true
           foto 3-sem-simular "" 5
           grep 'GDM tela' $P/log.txt; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt
@@ -98,7 +98,7 @@ jobs:
           echo "623d9ddc8e0668de344cc243455277e89ef20ae526dd55e8eefa677f6ed10fb3  skills/hinge/scripts/hinge_helper.m" | shasum -a 256 -c -
       - name: Abrir no Duo e passar por todas as posições
         id: duo
-        env: { TEMAS: "${{ github.event_name == 'push' && 'escuro' || 'escuro claro' }}", TELAS: "${{ inputs.telas || 'hoje sono agenda vivo corpo temp press check resp snap ecg puls copia corrida sessao atividades ativ' }}" }
+        env: { TEMAS: "${{ github.event_name == 'push' && 'escuro' || 'escuro claro' }}", TELAS: "${{ inputs.telas || 'hoje sono agenda vivo corpo temp press check resp snap ecg puls copia corrida sessao atividades ativ trajeto' }}" }
         run: |
           ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
           # Tela de fora é a 1, a de dentro é a 3.
@@ -109,7 +109,7 @@ jobs:
           for M in $TEMAS; do
             mkdir -p $P/$M; [ $M = claro ] && xcrun simctl ui $ID appearance light
             date +%T; for a in $TELAS; do
-              X=; E=3; case $a in corrida|sessao) X=-corrida; E=15;; atividades|ativ) X=-ativ; E=15;; esac
+              X=; E=3; case $a in corrida|sessao) X=-corrida; E=15;; atividades|ativ|trajeto) X=-ativ; E=15;; esac
               pos fechado; ios/abre.sh $P "-simular $X -aba $a" $E; foto $a-1-fechado 1
               pos aberto; foto $a-2-aberto 3; pos livro; foto $a-3-livro 3
               pos aberto; pos em-pe; foto $a-4-em-pe 3; pos livro; foto $a-5-mesa 3

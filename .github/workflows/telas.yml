@@ -12,14 +12,14 @@ concurrency:
   group: telas-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  # Três partes que não dependem uma da outra, ao mesmo tempo.
+  # Quatro partes que não dependem uma da outra, ao mesmo tempo.
   telas:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        parte: [telas, ativ, luz]
+        parte: [telas, ativ, relogio, luz]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, persist-credentials: false }
@@ -35,6 +35,7 @@ jobs:
         run: |
           F=/tmp/telas; mkdir -p $F
           if [ $PARTE = luz ]; then set -- testes_luz.py $F
+          elif [ $PARTE = relogio ]; then set -- testes_relogio.py $F
           elif [ $PARTE = ativ ]; then set -- testes_ativ.py $F; else set -- testes_tela.py $F; fi
           python3 "$@" 2>&1 | tee $F/$PARTE.txt; exit ${PIPESTATUS[0]}
       - name: Escrever o resultado de verdade
