@@ -75,6 +75,7 @@ Do estudo de 30/12/2026, esperando ele escolher, em ordem:
 - `src/pagina.html`: cada tela tem `c1` (instrumento) e `c2` (detalhe). Numa página só, os dois somem com `display:contents`.
 - `src/app.js`, `espaco()`: decide 1 página, 2 colunas ou 2 metades só pelo espaço e pela dobra, nunca pelo nome do aparelho.
 - `ios/fotos.sh`, `ios/abre.sh` e `ios.yml`: fotos no simulador. O hinge (código de fora, commit fixo e conferido) dobra o simulador num trabalho separado, sem segredos e só com leitura.
+- A Apple às vezes leva quase meia hora para mostrar a versão nova, e o trabalho "liberar" desiste antes: rodar de novo só o que falhou (não envia outra vez).
 - Às vezes falta máquina `xcode-27` no GitHub e o fluxo é cancelado depois de 15 minutos na fila: rodar de novo.
 
 ## Como a cópia de segurança funciona aqui
