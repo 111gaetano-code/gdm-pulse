@@ -5,7 +5,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 ## Feito
 
 - **Pronto no ramo, falta lançar** (30/12/2026): estilo Fotográfico, páginas reorganizadas e ícone novo. Escolha dele entre seis versões.
-  - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a pulseira. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.
+  - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a mesa onde ela fica. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.
   - Em Hoje, a nota abre ou fecha o céu e a hora muda só a luz. A tela diz "vale o dia todo", e tocar na nota mostra de onde ela vem.
   - Sono: a montanha é o batimento da noite. Treino: a luz do eclipse muda com a zona. Saúde: a onda bate no ritmo do coração.
   - Sem cartões: número grande, linhas finas e um assunto por trecho, o mais usado em cima. Fonte Hanken Grotesk.
@@ -13,6 +13,9 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - O antigo tema virou "Cor da luz", com os mesmos seis nomes. Claro e escuro mudam o fundo dos detalhes.
   - Ícone do app: Linha de luz, em claro, escuro e tingido. Ícones novos dentro do app: Hoje, atividades, cronômetro e taças que enchem com as doses.
   - `testes_luz.py` é novo: mede se cada texto se lê sobre a cena em várias horas, notas e cores. `testes_igual.py` saiu, porque comparava o iPhone comum com a cara da 0.9.0.
+  - A pulseira é uma imagem calculada por `ferramentas/pulseira.c` (caminho da luz sobre um modelo em fórmulas), com tricô, moldura de aço e sem tela, como a de verdade, e sem logotipo. A luz verde por dentro acende quando ela está conectada. Pedido dele: "Foto da pulseira não ta muito realista".
+  - Treino: Começar aparece inteiro sem rolar. No Duo aberto, Saúde mostra a semana ao lado da tensão, e os tipos de sessão quebram linha. O que passa embaixo da barra some aos poucos.
+  - Custo medido aqui: com a tela parada a cena não é redesenhada. A onda do batimento anda por 12 segundos depois de um toque e para; com movimento reduzido, não anda.
   - Falta ver no iPhone de verdade: velocidade ao trocar de aba, bateria e a cor do relógio do iPhone sobre a foto. O Swift mudou pouco (`Tela.swift`) e só compila no fluxo "app iPhone".
 - **0.13.0** (30/12/2026): atividades reconhecidas sozinhas.
   - O app acha o treino pelo batimento e pelo movimento guardados na pulseira e registra com começo, fim, média, pico, carga e passos. Treinos antigos, dos dias já guardados, também entram.

@@ -1,6 +1,7 @@
 ios/web/core.js
 ios/web/index.html
 ios/web/fontes
+ios/web/imagens
 dist
 ios/GDMPulse.xcodeproj
 ios/Info.plist

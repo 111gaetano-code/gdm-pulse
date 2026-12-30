@@ -1,5 +1,5 @@
 # Usa o app como no iPhone: tela de verdade, motor de verdade, pulseira simulada. Uso: python3 testes_tela.py [pasta das fotos]
-import asyncio, http.server, threading, functools, sys, os
+import asyncio, json, http.server, threading, functools, sys, os
 from playwright.async_api import async_playwright
 R=os.path.dirname(os.path.abspath(__file__)); F=sys.argv[1] if len(sys.argv)>1 else '/tmp/telas'; os.makedirs(F,exist_ok=True); W=R+'/ios/web/'
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -58,7 +58,7 @@ async def main():
     await E("gdmNative({k:'abre',v:'check'})"); await g.wait_for_timeout(300); ok(await g.is_visible('#v-check'),'aviso abre a pergunta'); await E('salva()'); await g.reload(); await g.wait_for_timeout(800); ok(await E("document.documentElement.dataset.cor")=='azul' and not await g.is_visible('#demo'),'reabre com tema e dados')
     ok(not er and not await E("feitos.some(x=>x[0]==='erro')"),'nenhum erro de tela no iPhone comum '+str(er)); await c.close()
     await reinstala(b,FORA)
-    if os.environ.get('PARTE')!='comum': await corrida(b); await posicoes(b); await dobra(b)
+    if os.environ.get('PARTE')!='comum': await corrida(b); await posicoes(b); await dobra(b); await comeca(b)
     print(n,'verificações'); await b.close()
 
 # ---- app apagado e instalado de novo: só a pasta de fora sobrou ----
@@ -157,6 +157,10 @@ async def posicoes(b):
         ok(not er,f'{nome} {modo}: sem erro {er}'); await c.close()
     await asyncio.gather(*[uma(x,y) for x in ('dark','light') for y in POS])
     print('\n'.join(problemas)); ok(not problemas,f'todas as telas cabem em todas as posições ({len(problemas)} problemas)')
+async def comeca(b): # a ação principal do Treino aparece inteira, sem rolar, no iPhone comum
+    for w,h,cima in((393,852,59),(402,874,62),(375,812,50),(440,956,62)):
+        c=await b.new_context(viewport={'width':w,'height':h},locale='pt-BR'); g=await c.new_page(); await g.add_init_script('window.MEDIDAS='+json.dumps({'k':'espaco','w':w,'h':h,'t':cima,'r':0,'b':34,'l':0})+';'+MOTOR); await g.goto(U); await g.wait_for_function('()=>window.S'); await g.evaluate('S.volta()'); await g.click('nav [data-v=vivo]'); await g.wait_for_function("()=>!document.getElementById('ini').disabled")
+        r=await g.evaluate("[document.getElementById('ini').getBoundingClientRect().bottom,document.querySelector('nav>div').getBoundingClientRect().top]"); ok(r[0]<=r[1]-6,f'Começar inteiro em {w}x{h} ({r[0]:.0f} de {r[1]:.0f})'); await c.close()
 async def dobra(b): # abrir e fechar no meio de tudo
     motor='window.GDM_TETO=200;window.GDM_SNAP=6;window.GDM_RESP=.12;window.GDM_TEMP=400;'+MOTOR
     c=await b.new_context(color_scheme='dark',viewport={'width':466,'height':678},device_scale_factor=1,locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda x:x.type=='error' and er.append(x.text)); T=lambda s: g.inner_text(s); E=lambda s: g.evaluate(s)
@@ -192,7 +196,7 @@ async def dobra(b): # abrir e fechar no meio de tudo
     await poe(g,'fechado'); await g.click('nav [data-v=hoje]'); await E("scrollTo(0,document.getElementById('vitais').getBoundingClientRect().top+scrollY-40)"); await g.wait_for_timeout(200); y0=await g.evaluate(topo,'#vitais'); await poe(g,'aberto'); y1=await g.evaluate(topo,'#vitais'); await g.screenshot(path=f'{F}/rolagem-aberto.png'); await poe(g,'fechado'); y2=await g.evaluate(topo,'#vitais'); ok(abs(y1-y0)<=30 and abs(y2-y0)<=6,f'rolagem volta para o mesmo lugar ({y0}, {y1}, {y2})')
     await poe(g,'aberto'); await E("document.querySelector('#v-hoje .c2').scrollTop=0"); await g.wait_for_timeout(100); await g.click('#vitais [data-fo=rhr]'); await g.wait_for_timeout(400); await poe(g,'fechado'); ok(await E("document.body.classList.contains('aberta')") and 'repouso' in await T('#fo-tit'),'folha aberta continua aberta'); await g.keyboard.press('Escape'); await poe(g,'aberto'); await g.click('#h-noite [data-check], #recado [data-check] >> nth=0'); await g.wait_for_timeout(200); ok(await g.is_visible('#v-check') and await g.is_visible('#a-main'),'pergunta da noite abre à direita, com Hoje à esquerda'); await g.click('[data-cko="1"]'); await g.wait_for_timeout(300); q=await T('#v-check h1'); await poe(g,'fechado'); ok(await T('#v-check h1')==q and not await g.is_visible('#a-main'),'pergunta continua no mesmo passo')
     ok(not er and not await E("feitos.some(x=>x[0]==='erro')"),'nenhum erro de tela no Duo '+str(er)); await c.close()
-# PARTE=corrida, posicoes ou dobra roda só aquele pedaço, para dividir o tempo em processos lado a lado; PARTE=comum pula os três.
+# PARTE=corrida, posicoes, dobra ou comeca roda só aquele pedaço, para dividir o tempo em processos lado a lado; PARTE=comum pula essas.
 async def parte(f):
     async with async_playwright() as p: b=await p.chromium.launch(); await f(b); await b.close(); print(n,'verificações')
-if __name__=='__main__': asyncio.run({'corrida':lambda: parte(corrida),'posicoes':lambda: parte(posicoes),'dobra':lambda: parte(dobra)}.get(os.environ.get('PARTE'),main)())
+if __name__=='__main__': asyncio.run({'corrida':lambda: parte(corrida),'posicoes':lambda: parte(posicoes),'dobra':lambda: parte(dobra),'comeca':lambda: parte(comeca)}.get(os.environ.get('PARTE'),main)())

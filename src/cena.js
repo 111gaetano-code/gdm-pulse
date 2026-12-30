@@ -1,10 +1,10 @@
 /* A cena: céu, mar, noite, eclipse, água e pulseira, desenhados pela placa de vídeo do iPhone, sem nenhuma foto.
    Cada cena é desenhada uma vez, quando a tela muda, e depois fica parada: não gasta bateria. Sem WebGL, fica o degradê do CSS.
-   Modos: 0 céu e mar (Hoje), 1 noite com montanhas (Sono), 2 eclipse (Treino), 3 água (Saúde), 4 pulseira. As medidas são em pontos, a partir do canto de cima. */
+   Modos: 0 céu e mar (Hoje), 1 noite com montanhas (Sono), 2 eclipse (Treino), 3 água (Saúde), 4 mesa da pulseira, que é uma imagem calculada por ferramentas/pulseira.c. As medidas são em pontos, a partir do canto de cima. */
 const Cena = (() => { const FRAG = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #endif
-uniform vec2 R;uniform float K,modo,tod,clar,hz,rs,sd,fase;uniform vec2 sun;uniform float N[80];uniform vec2 nx;uniform vec3 zc;uniform vec4 calm;uniform vec3 ton;uniform float satu,led;
+uniform vec2 R;uniform float K,modo,tod,clar,hz,rs,sd,fase;uniform vec2 sun;uniform float N[80];uniform vec2 nx;uniform vec3 zc;uniform vec4 calm;uniform vec3 ton;uniform float satu;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
@@ -68,30 +68,17 @@ vec3 agua(vec2 p){vec2 u=p-sun;float d=length(u)/rs;vec2 di=normalize(u+1e-4);ve
  vec2 w=(vec2(fb(p*.011+sd),fb(p*.011+7.))-.48)*.9+(vec2(ns(p*.05),ns(p*.05+4.))-.5)*.12;vec2 g=di*s*.85+w;vec3 n=normalize(vec3(g,1.));
  vec3 L=normalize(vec3(-.35,-.75,.62));float sp=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),9.),df=.5+.5*dot(n,normalize(vec3(-.3,-.8,.35)));
  vec3 c=mix(A*.32,A*1.5,df*(1.15-.75*p.y/R.y));c+=B*sp*.34*(1.1-.8*p.y/R.y);c+=B*pow(df,5.)*.22*exp(-d*.45);return c*(1.-.35*smoothstep(1.5,4.,d));}
-// pulseira em 3D
-float rb(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
-vec2 mapa(vec3 p){vec3 q=p;float e=length(vec2(q.y*1.0,(q.z+1.02)*1.14))-1.08;float fx=max(abs(e)-.048,abs(q.x)-.47)-.02;fx-=.007*sin(q.x*80.)*sin(atan(q.y,q.z+1.02)*78.);
- float mo=rb(p-vec3(0.,0.,.1),vec3(.56,.74,.15),.13);float ve=rb(p-vec3(0.,0.,.225),vec3(.45,.62,.06),.05);vec2 r=vec2(fx*.7,1.);if(mo<r.x)r=vec2(mo,2.);if(ve<r.x)r=vec2(ve,3.);return r;}
-vec3 obj(vec2 p,vec3 fundo){vec2 u=(p-sun)/rs;u.y=-u.y;float ax=.5,ay=-.62;mat2 X=mat2(cos(ax),sin(ax),-sin(ax),cos(ax)),Y=mat2(cos(ay),sin(ay),-sin(ay),cos(ay)),Z=mat2(.94,.34,-.34,.94);
- vec3 ro=vec3(u*1.28*Z,4.),rd=vec3(0.,0.,-1.);ro.yz=X*ro.yz;rd.yz=X*rd.yz;ro.xz=Y*ro.xz;rd.xz=Y*rd.xz;ro.z-=.45;float t=0.;vec2 m=vec2(0.);bool ok=false;for(int i=0;i<110;i++){m=mapa(ro+rd*t);if(m.x<.0012){ok=true;break;}t+=m.x*.85;if(t>8.)break;}
- if(!ok)return fundo;vec3 q=ro+rd*t;vec2 e=vec2(.0015,0.);vec3 n=normalize(vec3(mapa(q+e.xyy).x-mapa(q-e.xyy).x,mapa(q+e.yxy).x-mapa(q-e.yxy).x,mapa(q+e.yyx).x-mapa(q-e.yyx).x));
- vec3 L1=normalize(vec3(-.7,.75,.6)),L2=normalize(vec3(.9,-.1,.15));vec3 r=reflect(rd,n);vec3 a=m.y<1.5?vec3(.03,.031,.036):m.y<2.5?vec3(.035,.036,.042):vec3(.008);
- float ao=clamp(mapa(q+n*.09).x/.09,.25,1.);vec3 c=a*(max(dot(n,L1),0.)*2.6+max(dot(n,L2),0.)*1.4+.5)*ao;float br=m.y<1.5?0.:m.y<2.5?1.:.8;
- vec3 q1=vec3(1.,.86,.74),q2=vec3(.6,.72,1.);
- c+=br*(q1*(smoothstep(.72,.98,dot(r,L1))*.85+pow(max(dot(r,L1),0.),40.)*.9)+q2*(smoothstep(.55,.97,dot(r,L2))*.75))*(m.y>2.5?.62:.72);c+=(m.y<1.5?.05:.14)*pow(1.-max(dot(n,-rd),0.),3.)*q2;
- if(m.y>2.5){vec2 lp=q.xy-vec2(0.,-.4);c+=(vec3(.25,1.,.62)*exp(-dot(lp,lp)*1500.)*1.6+vec3(.1,.6,.36)*exp(-dot(lp,lp)*90.)*.28)*led;}
- return c;}
 vec3 mesa(vec2 p){float t=(p.y-hz)/(R.y-hz);vec3 a=hx(26.,28.,38.),b=hx(150.,112.,96.),z=hx(9.,9.,14.);float h=1.-p.y/hz;float l=exp(-pow((p.x-sun.x)/(R.x*.55),2.));
- vec3 c=mix(b*.62*l+a*.5,a*.6,smoothstep(0.,.4,h));c=mix(c,z,smoothstep(.2,1.,h));c+=b*.05*fb(p*.006+3.)*exp(-h*3.);if(t>0.){c=mix((b*.42*l+a*.3)*exp(-t*5.),z*.75,smoothstep(0.,.55,t));vec2 s=(p-vec2(sun.x,hz+(R.y-hz)*.16))/vec2(rs*1.15,rs*.17);c*=1.-.75*exp(-dot(s,s));}return c;}
+ vec3 c=mix(b*.62*l+a*.5,a*.6,smoothstep(0.,.4,h));c=mix(c,z,smoothstep(.2,1.,h));c+=b*.05*fb(p*.006+3.)*exp(-h*3.);if(t>0.){c=mix((b*.42*l+a*.3)*exp(-t*5.),z*.75,smoothstep(0.,.55,t));}return c;}
 void main(){vec2 p=vec2(gl_FragCoord.x,K*R.y-gl_FragCoord.y)/K;vec3 c;
- if(modo<.5)c=p.y<hz?ceu(vec2(p.x,hz-p.y),true):mar(p);else if(modo<1.5)c=noite(p);else if(modo<2.5)c=calor(p);else if(modo<3.5)c=agua(p);else c=obj(p,mesa(p));
+ if(modo<.5)c=p.y<hz?ceu(vec2(p.x,hz-p.y),true):mar(p);else if(modo<1.5)c=noite(p);else if(modo<2.5)c=calor(p);else if(modo<3.5)c=agua(p);else c=mesa(p);
  if(modo<1.5||modo>2.5)c*=ton;c=c*(1.+c*.12)/(1.+c*.42);c=pow(max(c,0.),vec3(1./2.2));c=mix(vec3(sat3(c)),c,satu);float g=h1(gl_FragCoord.xy+sd)-.5+.5*(h1(gl_FragCoord.yx*.7+sd)-.5);c+=g*.034*(1.-.4*sat3(c));gl_FragColor=vec4(c,1.);}`;
   let g = null, prog = null, tela = null, vez = 0, chave = '', falhou = false, U = {};
   const monta = () => { tela = document.createElement('canvas'); g = tela.getContext('webgl', { antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!g) throw new Error('sem WebGL'); U = {}; const s = (t, x) => { const a = g.createShader(t); g.shaderSource(a, x); g.compileShader(a); if (!g.getShaderParameter(a, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(a) || 'desenho recusado'); return a; };
     prog = g.createProgram(); g.attachShader(prog, s(g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); g.attachShader(prog, s(g.FRAGMENT_SHADER, FRAG)); g.linkProgram(prog); if (!g.getProgramParameter(prog, g.LINK_STATUS)) throw new Error('desenho não ligou'); g.useProgram(prog);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); };
   const u = (n, ...v) => { const l = U[n] === undefined ? U[n] = g.getUniformLocation(prog, n) : U[n]; if (v[0] instanceof Array) g.uniform1fv(l, v[0]); else g['uniform' + v.length + 'f'](l, ...v); };
-  const pinta = (cv, w, h, o) => { if (!g || g.isContextLost()) monta(); const K = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(w * K), H = Math.round(h * K); tela.width = W; tela.height = H; g.viewport(0, 0, W, H); u('R', w, h); u('K', K); u('modo', o.modo); u('tod', o.tod || 0); u('clar', o.clar ?? 1); u('hz', o.hz || h * .6); u('rs', o.rs || 60); u('sd', o.sd || 3.7); u('fase', o.fase || 0); u('sun', ...(o.sol || [w / 2, h / 2])); u('nx', ...(o.nx || [0, w])); u('zc', ...(o.cor || [1, .55, .12])); u('calm', ...(o.calma || [-900, -900, -800, -800])); u('ton', ...(o.ton || [1, 1, 1])); u('satu', o.satu ?? 1); u('led', o.led ?? 1);
+  const pinta = (cv, w, h, o) => { if (!g || g.isContextLost()) monta(); const K = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(w * K), H = Math.round(h * K); tela.width = W; tela.height = H; g.viewport(0, 0, W, H); u('R', w, h); u('K', K); u('modo', o.modo); u('tod', o.tod || 0); u('clar', o.clar ?? 1); u('hz', o.hz || h * .6); u('rs', o.rs || 60); u('sd', o.sd || 3.7); u('fase', o.fase || 0); u('sun', ...(o.sol || [w / 2, h / 2])); u('nx', ...(o.nx || [0, w])); u('zc', ...(o.cor || [1, .55, .12])); u('calm', ...(o.calma || [-900, -900, -800, -800])); u('ton', ...(o.ton || [1, 1, 1])); u('satu', o.satu ?? 1);
     u('N[0]', o.N || Array(80).fill((o.hz || h * .6) - 6)); g.drawArrays(g.TRIANGLES, 0, 3); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(tela, 0, 0); };
   // Põe a cena na tela. Se nada mudou, não desenha de novo. A troca é um esmaecer curto.
   return (w, h, o) => { const el = document.getElementById('cena'); el.style.height = Math.round(h) + 'px'; const k = JSON.stringify([w, h, o], (_, v) => typeof v === 'number' ? Math.round(v * 100) / 100 : v); if (k === chave) return; chave = k; el.dataset.c = o.modo; el.dataset.h = !o.modo ? o.tod > 1.5 ? 'noite' : o.tod > .5 ? 'dia' : 'cedo' : ''; const n = ++vez; if (falhou || window.GDM_LUZ === 0) { for (const c of el.querySelectorAll('canvas')) c.className = ''; return; }
