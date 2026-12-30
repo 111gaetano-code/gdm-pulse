@@ -64,8 +64,8 @@ const manhaAl = n => { const p = cfg.despertar ? P.nextWake(cfg, n - 60) : null;
 let armando = null, denovo = false, soltou = false, tentAl = 0;
 function arma(solta) { if (solta) soltou = true; if (armando) { denovo = true; return armando; } return armando = (async () => { try { do { denovo = false; await arma1(); } while (denovo); } finally { armando = null; } })(); }
 async function arma1() {
-  const solta = soltou; soltou = false; if (!strap || !M.pronta || ecg) return; const n = Date.now() / 1000, quer = querAl(n), tem = pul.alarme > n ? pul.alarme : null, tocando = pul.alarme && pul.alarme <= n && n - pul.alarme < 90;
-  if (tocando && !solta) return; // acabou de tocar: mexer agora poderia calar a vibração
+  const solta = soltou; soltou = false; if (!strap || !M.pronta || ecg) return; const n = Date.now() / 1000, quer = querAl(n), tem = pul.alarme > n ? pul.alarme : null, tocou = Math.max(pul.alarme && pul.alarme <= n ? pul.alarme : 0, coch && coch.alvo <= n ? coch.alvo : 0), m = manhaAl(n), tocando = tocou && n - tocou < (m && m - tocou < 120 ? 20 : 90);
+  if (tocando && !solta) return; // acabou de tocar, mesmo que a pulseira não tenha confirmado: mexer agora poderia calar a vibração. Com o da manhã logo depois, espera menos
   if (quer === tem && !pul.alInc && !(tocando && solta)) return voltouAl(quer);
   pul.alInc = 1; put('kv', 'pul', pul); try { if (quer) { const r = await strap.alarm(quer); pul.alarme = r === quer ? quer : null; pul.alarmeErro = r !== quer; if (r === quer) pul.alInc = 0; log(r === quer ? `alarme armado para ${dia(quer)} ${hm(quer)}` : 'a pulseira não confirmou o alarme'); } else { const ok = await strap.alarmOff(); if (ok) { pul.alarme = null; pul.alInc = 0; } pul.alarmeErro = !ok; } if (!pul.alInc) { tentAl = 0; voltouAl(quer); } gravaPul(); } catch (e) { log('alarme: ' + msg(e)); }
 }
@@ -197,7 +197,7 @@ const contaSono = (t0, ate) => P.cochilo(P.minutes(ler(t0, ate)), t0, { rhr: rep
 let vezC = 0; function passoC() {
   const m = Date.now(), n = m / 1000; if (!coch || m - vezC < (root.GDM_COCH || 15000) * .9) return; vezC = m;
   if (coch.st !== 'tocou' && n >= coch.alvo) { coch.st = 'tocou'; coch.tocou = coch.alvo; log('cochilo: hora de levantar'); gravaC(); }
-  if (coch.st === 'tocou') { if (n >= coch.alvo + 90 || pul.alInc) arma(); if (n >= coch.alvo + 1200) fimC('sozinho'); return; }
+  if (coch.st === 'tocou') { arma(); if (n >= coch.alvo + 1200) fimC('sozinho'); return; }
   arma(); if (!strap || !M.pronta || ecg || vendoC || m - olhaC < (root.GDM_COCH || 15000) * 4) return; olhaC = m; vendoC = true; sync(true, true).then(veC).catch(e => log('cochilo: ' + msg(e))).finally(() => { vendoC = false; });
 }
 function laco() { root.clearTimeout(lacoC); if (!coch) return; passoC(); lacoC = root.setTimeout(laco, root.GDM_LACO || 15000); }

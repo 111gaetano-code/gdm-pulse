@@ -10,9 +10,10 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - O cochilo iniciado por ele entra no dia mesmo curto e sai do sono da noite, como os outros. Apagar um cochilo tira ele do dia e o app não acha de novo. Entra na cópia de segurança.
   - O despertador da manhã volta sozinho para a pulseira. Se não voltou, Hoje e a tela do cochilo dizem.
   - Conserto junto: conferir o alarme no último minuto antes do despertar podia trocar o de hoje pelo de amanhã. Não troca mais, com ou sem cochilo.
+  - Se a pulseira tocar antes de confirmar o alarme, o app espera a vibração acabar antes de mandar o da manhã. Se o da manhã vier logo depois do cochilo, os dois tocam.
   - Conserto junto: com o Duo em pé e a pulseira conectada, as letras dos dias em Hoje ficavam cortadas.
-
-- **Pronto no ramo, falta lançar** (30/12/2026): estilo Fotográfico, páginas reorganizadas e ícone novo. Escolha dele entre seis versões.
+- **0.13.0** (30/12/2026): estilo Fotográfico e ícone novo, atividades reconhecidas sozinhas e nota do sono com a noite inteira. Leva junto o modo corrida (0.12.0), a pedido dele.
+  - Estilo escolhido por ele entre seis versões, com páginas reorganizadas.
   - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a mesa onde ela fica. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.
   - Em Hoje, a nota abre ou fecha o céu e a hora muda só a luz. A tela diz "vale o dia todo", e tocar na nota mostra de onde ela vem.
   - Sono: a montanha é o batimento da noite. Treino: a luz do eclipse muda com a zona. Saúde: a onda bate no ritmo do coração.
@@ -25,7 +26,10 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - Treino: Começar aparece inteiro sem rolar. No Duo aberto, Saúde mostra a semana ao lado da tensão, e os tipos de sessão quebram linha. O que passa embaixo da barra some aos poucos.
   - Custo medido aqui: com a tela parada a cena não é redesenhada. A onda do batimento anda por 12 segundos depois de um toque e para; com movimento reduzido, não anda.
   - Falta ver no iPhone de verdade: velocidade ao trocar de aba, bateria e a cor do relógio do iPhone sobre a foto. O Swift mudou pouco (`Tela.swift`) e só compila no fluxo "app iPhone".
-- **0.13.0** (30/12/2026): atividades reconhecidas sozinhas.
+  - Quando o alto da tela é refeito sem trocar de página, a folga abaixo da cena volta sozinha: na atividade, no modo claro, os números caíam em cima da cena. `testes_luz.py` agora mede essa página também.
+  - Gráfico da sessão se refaz quando a folha muda de largura: ficava pequeno ao fechar o Duo.
+  - Atualização por cima da 0.11.0 conferida aqui: dados gravados pela 0.11.0 (tela e motor antigos) abertos pela 0.13.0, nada sumiu nem mudou; só entrou o registro novo das atividades.
+  - Atividades reconhecidas sozinhas:
   - O app acha o treino pelo batimento e pelo movimento guardados na pulseira e registra com começo, fim, média, pico, carga e passos. Treinos antigos, dos dias já guardados, também entram.
   - Só dá nome quando os passos mostram: corrida a pé e caminhada. O resto entra como "Atividade" e ele diz o que foi com um toque; o app aprende com as escolhas dele.
   - Batimento alto e parado (calor, tensão, café, mas também simulador) não vira treino: o app pergunta "Foi treino?".
@@ -33,7 +37,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - Corrigir: tipo, horário, dividir, juntar, apagar e desfazer. A apagada não volta. Dá para pôr uma à mão.
   - Nota do sono só com a noite inteira. Antes, abrir o app com o histórico pela metade dava nota a uma noite cortada, e ela mudava com a hora. Agora a tela diz até que horas já veio, e a nota fechada não muda mais, a não ser que ele corrija o horário, volte a dormir ou o resto da noite apareça depois, e aí a tela diz o motivo.
   - A aba Sessões do Treino virou Atividades. Sessão gravada à mão e modo corrida mandam: o app não repete o que elas já têm. Liga e desliga em Pulseira > Funcionamento.
-- **0.12.0** (30/12/2026): modo corrida.
+- **0.12.0** (30/12/2026): modo corrida. Não foi lançada em separado: entrou na 0.13.0.
   - Em Treino > Modo corrida ele marca tipo, dia e horário. O iPhone pode ficar no box: a pulseira guarda o batimento, e a sessão é montada sozinha quando ela volta para perto.
   - Sessão montada: média, pico, gráfico com o antes e o depois, zonas, onde faltou batimento e CSV. Só entra segundo que a pulseira mediu.
   - Largada atrasou: muda o horário e monta de novo com o que já está no iPhone. Vale para sessões de outros dias.
@@ -60,7 +64,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar na evolução interna do app.
 
-1. C. Visual: botão Começar sempre à vista, frases que não brigam entre si, ícone novo (sem luzes de largada).
+1. GPS do Apple Watch junto com a pulseira, pelo app Saúde (0.14.0): trajeto do treino do relógio com o batimento da pulseira.
 2. D. Despertador que toca no silencioso e no Foco (AlarmKit, iOS 26 ou mais novo).
 3. "Como você acordou?" antes de mostrar a nota (parte da E).
 4. I. Widget e tela bloqueada.
@@ -84,7 +88,7 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 
 ## Próximo
 
-- C. Visual.
+- GPS do Apple Watch (0.14.0).
 
 ## Esperando teste na pulseira
 
@@ -127,7 +131,7 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 ## Esperando ok dele
 
 - Cópia no iCloud sem escolher pasta: exige ligar o recurso iCloud no identificador do app, na conta da Apple. Hoje não é preciso mexer na conta.
-- J (muda os dados guardados) e a escolha do ícone.
+- J (muda os dados guardados).
 
 ## Descartadas (não trazer de novo)
 
