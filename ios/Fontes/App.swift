@@ -37,7 +37,7 @@ struct GDMPulse: App {
     @Environment(\.scenePhase) private var fase
 
     var body: some Scene {
-        WindowGroup { Tela().ignoresSafeArea() }
+        WindowGroup { TelaCheia() }
             .onChange(of: fase) { _, nova in
                 if nova == .active { Motor.shared.visivel(true) }
                 if nova == .background { Motor.shared.visivel(false); Motor.agenda() }

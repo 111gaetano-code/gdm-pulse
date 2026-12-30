@@ -6,7 +6,7 @@
 --ink:light-dark(oklch(.25 var(--hc) var(--h)),oklch(.965 calc(var(--hc)*.2) var(--h)));--mute:light-dark(oklch(.51 var(--hc) var(--h)),oklch(.76 calc(var(--hc)*.75) var(--h)));--line:light-dark(oklch(.25 var(--hc) var(--h)/.1),oklch(.965 0 0/.1));
 --hot:light-dark(var(--hl),var(--he));--good:light-dark(#0a7449,#58d9a0);--warn:light-dark(#b3261e,#ff8d7e);
 --c-cor:light-dark(#c80060,#ff5fa5);--c-son:light-dark(#6a4fc8,#ab97ff);--c-tmp:light-dark(#a84500,#ff9d57);--c-res:light-dark(#0a6d8c,#5fcbf0);--c-prs:light-dark(#0c7466,#50dcc3);--c-car:light-dark(#7d5c00,#ffd060);--c-tom:var(--hot);--c-ok:var(--good);--c-al:var(--warn);--c-neu:var(--mute);--lav:var(--c-son);
---topo:env(safe-area-inset-top,0px);--pe:env(safe-area-inset-bottom,0px)}
+--topo:env(safe-area-inset-top,0px);--pe:env(safe-area-inset-bottom,0px);--dirm:env(safe-area-inset-right,0px);--esqm:env(safe-area-inset-left,0px)}
 :root[data-cor=carbono]{--warn:light-dark(#7d5000,#ffc24a)}
 :root[data-modo=claro]{color-scheme:light}:root[data-modo=escuro]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html{height:100%;-webkit-text-size-adjust:100%}
@@ -22,9 +22,9 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .bt{white-space:nowrap;min-height:52px;padding:0 20px;border-radius:17px;background:var(--p2);display:inline-flex;align-items:center;justify-content:center;gap:9px;text-align:center;font-size:17px}.bt.forte{background:var(--pink);color:#fff}.bt.cheio{width:100%}select.bt{border:0}.bt.fino{min-height:44px;font-size:15.5px;padding:0 15px;border-radius:14px}.bt .ic{width:20px;height:20px;stroke-width:2.1}
 .fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #barra{position:fixed;inset:0 0 auto;height:var(--topo);z-index:6;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-main{max-width:680px;margin:0 auto;padding:calc(var(--topo) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(var(--pe) + 124px) max(16px,env(safe-area-inset-left,0px))}
+main{max-width:680px;margin:0 auto;padding:calc(var(--topo) + 10px) max(16px,var(--dirm)) calc(var(--pe) + 124px) max(16px,var(--esqm))}
 .tela{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;animation:entra .2s ease-out}@keyframes entra{from{opacity:0}}
-.tela>[data-p],.bl{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.bl:empty{display:none}
+.tela [data-p],.bl{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.bl:empty{display:none}
 /* cabeçalho, seções e painéis */
 .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}
 .st{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 4px 2px}.st h2{font-size:23px;font-weight:740;font-stretch:110%;letter-spacing:-.02em;line-height:1.15}.st>span{font-size:15px;color:var(--mute);font-weight:560;text-align:right}.st>button{color:var(--hot);min-height:44px;display:inline-flex;align-items:center;gap:6px}
@@ -81,5 +81,55 @@ details>summary{cursor:pointer;min-height:54px;display:flex;align-items:center;g
 #veu{position:fixed;inset:0;background:oklch(0 0 0/.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}#folha{position:fixed;inset:auto 0 0;z-index:9;max-width:680px;margin:0 auto;background:var(--p1);border-radius:30px 30px 0 0;padding:0 20px calc(var(--pe) + 24px);transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.25,1),visibility 0s .32s;max-height:90dvh;overflow:auto;overscroll-behavior:contain}.aberta #veu{opacity:1;pointer-events:auto}.aberta #folha{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.25,1)}.aberta{overflow:hidden}.pega{display:block;width:100%;height:34px;position:relative;touch-action:none}.pega::before{content:"";position:absolute;left:50%;top:12px;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--p3)}#folha h2{font-size:25px;font-weight:750;font-stretch:110%;letter-spacing:-.02em;line-height:1.12}#fo>*+*{margin-top:14px}
 /* barra de baixo */
 nav{position:fixed;inset:auto 0 0;z-index:7;padding:0 12px calc(var(--pe)*.55 + 10px);pointer-events:none}nav>div{pointer-events:auto;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in oklab,var(--p1) 84%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);border-radius:27px;padding:6px;box-shadow:0 0 0 1px var(--line),0 10px 30px oklch(0 0 0/.26)}nav button{display:grid;justify-items:center;gap:4px;padding:8px 0 7px;border-radius:21px;font-size:12.5px;font-weight:620;color:var(--mute)}nav button[aria-current]{background:var(--p2);color:var(--ink)}nav button[aria-current] .ic{color:var(--hot)}
+/* ---- uma ou duas páginas ----
+   Cada tela tem dois blocos: c1 é o instrumento, c2 é o detalhe. Numa página só eles somem (display:contents) e a ordem volta a ser a de sempre.
+   app.js mede o espaço e escreve no <html>: data-pag (1, col, lin), data-menu (baixo, dir, esq), data-dobra, e as variáveis --topo --dirm --pe --esqm --da --dz --mx --mc --mnt --mnb. */
+.c1,.c2{display:contents}.so2{display:none}[data-pag=col] .so1,[data-pag=lin] .so1{display:none}[data-pag=col] .so2,[data-pag=lin] .so2{display:inline}
+.tela .seg[data-seg]{order:1}.c1>[data-p]{order:2}.c2>[data-p]{order:3}#v-puls .c2>*{order:3}#v-puls .c2>.cedo{order:1}#nat{order:2}
+nav button span{display:block}
+/* menu na lateral: coluna de ícones na faixa da câmera e do relógio, sempre abaixo deles */
+[data-menu=dir],[data-menu=esq]{--alto:max(calc(var(--topo) + 10px),20px)}
+[data-menu=dir] main{padding:var(--alto) calc(var(--mc) + 8px) calc(var(--pe) + 24px) max(18px,var(--esqm))}[data-menu=esq] main{padding:var(--alto) max(18px,var(--dirm)) calc(var(--pe) + 24px) calc(var(--mc) + 8px)}
+[data-menu=dir] nav,[data-menu=esq] nav{inset:var(--mnt) auto auto;height:calc(var(--mnb) - var(--mnt));width:calc(var(--mx)*2);padding:0;display:grid;align-content:end;justify-items:center}[data-menu=dir] nav{right:0}[data-menu=esq] nav{left:0}
+[data-menu=dir] nav>div,[data-menu=esq] nav>div{--lad:min(50px,calc((var(--mnb) - var(--mnt) - 24px)/5));margin:0;grid-template-columns:var(--lad);gap:3px;padding:5px;border-radius:calc(var(--lad)/2 + 5px)}
+[data-menu=dir] nav button,[data-menu=esq] nav button{width:var(--lad);height:var(--lad);padding:0;gap:0;place-items:center;border-radius:50%;position:relative}[data-menu=dir] nav button .ic,[data-menu=esq] nav button .ic{width:25px;height:25px}
+[data-menu=dir] nav span,[data-menu=esq] nav span{position:absolute;top:50%;padding:7px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:660;white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.92);transition:opacity .16s,transform .16s}[data-menu=dir] nav span{right:calc(100% + 14px);transform-origin:right}[data-menu=esq] nav span{left:calc(100% + 14px);transform-origin:left}
+[data-menu=dir] .nomes span,[data-menu=esq] .nomes span{opacity:1;transform:translateY(-50%)}
+[data-menu=dir][data-pag="1"] main{margin:0;max-width:none}[data-menu=esq][data-pag="1"] main{margin:0;max-width:none}
+[data-menu=dir][data-pag="1"] #folha,[data-menu=esq][data-pag="1"] #folha{margin:0;max-width:none;max-height:calc(100dvh - var(--topo) - 14px)}[data-menu=dir][data-pag="1"] #folha{right:var(--mc);border-radius:30px 30px 0 0}[data-menu=esq][data-pag="1"] #folha{left:var(--mc)}
+/* tela fechada, larga e baixa: o mostrador encolhe para o número e a frase caberem sem rolar */
+[data-pag="1"][data-menu=dir] .painel .mostr,[data-pag="1"][data-menu=esq] .painel .mostr{width:min(100%,clamp(196px,40dvh,332px))}
+[data-pag="1"][data-menu=dir] .mc .n,[data-pag="1"][data-menu=esq] .mc .n{font-size:clamp(64px,12.6dvh,104px)}[data-pag="1"][data-menu=dir] .mc .n.cem,[data-pag="1"][data-menu=esq] .mc .n.cem{font-size:clamp(54px,10.4dvh,84px)}
+/* duas páginas: cada uma rola sozinha e o vão entre elas fica sempre onde o aparelho dobra */
+[data-pag=col],[data-pag=lin]{overflow:hidden;overscroll-behavior:none}[data-pag=col] body,[data-pag=lin] body{position:fixed;inset:0;overflow:hidden}
+[data-pag=col] main,[data-pag=lin] main{position:absolute;inset:0;margin:0;padding:0;max-width:none}
+[data-pag=col] .tela,[data-pag=lin] .tela{display:contents}
+[data-pag=col] :is(.c1,.c2,.tela.fer),[data-pag=lin] :is(.c1,.c2,.tela.fer){position:absolute;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+[data-pag] :is(.c1,.c2,.fer)::-webkit-scrollbar{display:none}
+[data-pag=col] .c1{inset:0 calc(100% - var(--da)) 0 0;padding:var(--alto) 0 calc(var(--pe) + 20px) max(20px,var(--esqm))}
+[data-pag=col] :is(.c2,.tela.fer){inset:0 0 0 var(--dz);padding:var(--alto) max(20px,var(--dirm)) calc(var(--pe) + 20px) 0}
+[data-pag=col][data-menu=dir] :is(.c2,.tela.fer){padding-right:calc(var(--mc) + 8px)}[data-pag=col][data-menu=esq] .c1{padding-left:calc(var(--mc) + 8px)}
+[data-pag=lin]{--alto:calc(var(--topo) + 10px)}
+[data-pag=lin] .c1{inset:0 0 calc(100% - var(--da)) 0;padding:var(--alto) max(20px,var(--dirm)) 0 max(20px,var(--esqm))}
+[data-pag=lin] :is(.c2,.tela.fer){inset:var(--dz) 0 0 0;padding:6px max(20px,var(--dirm)) calc(var(--pe) + 112px) max(20px,var(--esqm))}
+[data-pag=col] .par>.c2,[data-pag=lin] .par>.c2{display:none}
+[data-pag=col] :is(.c1,.c2)>*,[data-pag=lin] :is(.c1,.c2)>*{order:0}
+[data-pag=col] .c2>.st:first-child,[data-pag=lin] .c2>.st:first-child{margin-top:0;min-height:52px}[data-pag=col] .c2>[data-p]>.st:first-child,[data-pag=lin] .c2>[data-p]>.st:first-child{margin-top:8px}
+[data-pag=col] #demo,[data-pag=lin] #demo{margin:0;grid-column:1/-1}
+[data-pag=col] #v-check,[data-pag=lin] #v-check{min-height:0}
+[data-pag=col] #medir [aria-current],[data-pag=lin] #medir [aria-current]{background:var(--p2)}[data-pag=col] #medir .lin[aria-current],[data-pag=lin] #medir .lin[aria-current]{margin-inline:-18px;padding-inline:18px;width:calc(100% + 36px)}
+/* em duas colunas: o instrumento inteiro cabe na página esquerda */
+[data-pag=col] .painel .mostr{width:min(100%,clamp(210px,39dvh,332px))}[data-pag=col] .c1 .mc .n{font-size:clamp(66px,12.4dvh,104px)}[data-pag=col] .c1 .mc .n.cem{font-size:clamp(56px,10.2dvh,84px)}
+[data-pag=col] .lado,[data-pag=lin] .lado{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:11px;align-content:center;text-align:left;padding:12px 13px}[data-pag=col] .lado .mostr,[data-pag=lin] .lado .mostr{grid-row:span 2;width:78px;margin:0;align-self:center}[data-pag=col] .lado h3,[data-pag=lin] .lado h3{justify-content:flex-start;align-self:end;margin:0}[data-pag=col] .lado small,[data-pag=lin] .lado small{align-self:start}[data-pag=col] .lado .mc .n,[data-pag=lin] .lado .mc .n{font-size:19px!important;letter-spacing:-.03em}
+/* em duas metades, com o aparelho em pé: mostrador deitado em cima, controles embaixo */
+[data-pag=lin] .c1 .painel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:center;align-content:center}[data-pag=lin] .c1 .painel .mostr{grid-row:1/span 4;width:min(100%,calc((var(--da) - var(--topo))*.72),332px)}[data-pag=lin] .c1 .painel .fala{align-self:end}[data-pag=lin] .c1 .painel>p{align-self:start}
+[data-pag=lin] #v-hoje .c1{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;grid-auto-rows:auto}[data-pag=lin] #v-hoje .c1 .painel{display:block;grid-column:1;grid-row:3/span 2}[data-pag=lin] #v-hoje .c1 .painel .mostr{width:min(100%,calc((var(--da) - var(--topo))*.6),300px)}[data-pag=lin] #v-hoje .c1 .topo{grid-column:1;grid-row:2}[data-pag=lin] #sem7{grid-column:2;grid-row:2;margin:0}[data-pag=lin] #lados{grid-column:2;grid-row:3;align-self:end}[data-pag=lin] #recado{grid-column:2;grid-row:4;align-self:start}[data-pag=lin] #v-hoje .c1 .mc .n{font-size:84px}[data-pag=lin] #v-hoje .c1 .mc .n.cem{font-size:70px}
+[data-pag=lin] #medir{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:stretch}[data-pag=lin] #medir .dois{grid-template-columns:minmax(0,1fr)}
+[data-pag=lin] nav{padding-bottom:calc(var(--pe)*.55 + 10px)}
+/* folha em duas páginas: cartão na página do detalhe, nunca em cima da dobra */
+[data-pag=col] #veu,[data-pag=lin] #veu{background:oklch(0 0 0/.42)}
+[data-pag=col] #folha,[data-pag=lin] #folha{margin:0;max-width:none;border-radius:30px;padding-bottom:22px;transform:translateY(calc(100% + 60px))}[data-pag=col] .aberta #folha,[data-pag=lin] .aberta #folha{transform:none}
+[data-pag=col] #folha{inset:auto max(20px,var(--dirm)) max(16px,var(--pe)) var(--dz);max-height:calc(100dvh - var(--alto) - max(16px,var(--pe)))}[data-pag=col][data-menu=dir] #folha{right:calc(var(--mc) + 8px)}
+[data-pag=lin] #folha{inset:auto max(20px,var(--dirm)) max(16px,var(--pe)) max(20px,var(--esqm));max-height:calc(100dvh - var(--dz) - max(16px,var(--pe)))}
 @media(max-width:360px){.mc .n{font-size:88px}.vt .n{font-size:32px}.pl .n{font-size:32px}h1{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}

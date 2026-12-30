@@ -14,7 +14,7 @@ concurrency:
 jobs:
   enviar:
     if: ${{ !inputs.so_liberar }}
-    runs-on: macos-26-intel
+    runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +24,7 @@ jobs:
           CHAVE: ${{ secrets.CHAVE }}
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: ios/chaves.sh
+      - run: ios/xcode.sh
       - run: ios/pega-xcodegen.sh
       - name: Testar e montar
         run: |
