@@ -3,7 +3,11 @@ on:
   push:
     branches: [main]
     paths: ['ios/**', 'core.js', 'index.html', 'fontes/**', '.github/workflows/ios.yml']
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      telas:
+        description: 'Só estas telas no Duo, com as fotos no registro e sem mexer no ramo "prova". Vazio: todas.'
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -49,6 +53,7 @@ jobs:
           foto 1-pulseira "-simular -aba puls" 25
           for a in hoje sono agenda vivo corpo temp press check copia; do foto 2-$a "-simular -aba $a" 6; done
           for a in corrida sessao vivo; do foto 5-$a "-simular -corrida -aba $a" 20; done
+          for a in hoje atividades ativ; do foto 6-$a "-simular -ativ -aba $a" 15; done
           D=$(xcrun simctl get_app_container $ID br.gdm.pulse data); (cd "$D/Library/Application Support/dados" && find . -type f | xargs ls -la) > $P/arquivos.txt || true
           foto 3-sem-simular "" 5
           grep 'GDM tela' $P/log.txt; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt
@@ -84,7 +89,7 @@ jobs:
           echo "2a039f54baaea35377e88bd7aae1a9826928128a9c2c59175acbc2bd3f40e394  skills/hinge/scripts/hinge" | shasum -a 256 -c -
           echo "623d9ddc8e0668de344cc243455277e89ef20ae526dd55e8eefa677f6ed10fb3  skills/hinge/scripts/hinge_helper.m" | shasum -a 256 -c -
       - name: Abrir no Duo e passar por todas as posições
-        env: { TEMAS: "${{ github.event_name == 'push' && 'escuro' || 'escuro claro' }}" }
+        env: { TEMAS: "${{ github.event_name == 'push' && 'escuro' || 'escuro claro' }}", TELAS: "${{ inputs.telas || 'hoje sono agenda vivo corpo temp press check resp snap ecg puls copia corrida sessao atividades ativ' }}" }
         run: |
           ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
           # Tela de fora é a 1, a de dentro é a 3.
@@ -94,8 +99,8 @@ jobs:
           ios/abre.sh $P "-simular -aba puls" 20; rm -f $P/sem-tela.txt
           for M in $TEMAS; do
             mkdir -p $P/$M; [ $M = claro ] && xcrun simctl ui $ID appearance light
-            date +%T; for a in hoje sono agenda vivo corpo temp press check resp snap ecg puls copia corrida sessao; do
-              X=; E=3; case $a in corrida|sessao) X=-corrida; E=15;; esac
+            date +%T; for a in $TELAS; do
+              X=; E=3; case $a in corrida|sessao) X=-corrida; E=15;; atividades|ativ) X=-ativ; E=15;; esac
               pos fechado; ios/abre.sh $P "-simular $X -aba $a" $E; foto $a-1-fechado 1
               pos aberto; foto $a-2-aberto 3; pos livro; foto $a-3-livro 3
               pos aberto; pos em-pe; foto $a-4-em-pe 3; pos livro; foto $a-5-mesa 3
@@ -119,12 +124,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: tudo }
       - name: Guardar provas e publicar o app
-        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', TELAS: '${{ inputs.telas }}' }
         run: |
           mkdir -p p; for d in comum duo duo/escuro duo/claro; do [ -d tudo/fotos-$d ] || continue; mkdir -p p/$d; find tudo/fotos-$d -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' \) -exec cp {} p/$d/ \; ; done
           sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
           find p -name '*.png' -exec mogrify -resize '1400x1400>' {} \; || true
           cp tudo/ipa/GDM-Pulse.ipa p/ 2>/dev/null || true
+          if [ -n "$TELAS" ]; then
+            find p -name '*.png' -exec mogrify -format webp -quality 60 {} \; ; T=$(find p -name '*.webp' -o -name '*.txt' | tar cf - -T - | base64 -w 6000 | sed 's/^/FOTO:/'); echo "$T"; exit 0
+          fi
           (cd p && git init -q -b prova && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "prova ${{ github.run_number }}" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO" prova)
           [ "$GITHUB_REF" = refs/heads/main ] && [ -f p/GDM-Pulse.ipa ] || exit 0
           gh release view iphone >/dev/null 2>&1 || gh release create iphone --title "GDM Pulse para iPhone" --notes "App nativo, sem assinatura. Precisa ser assinado com o Apple ID do dono antes de instalar."
