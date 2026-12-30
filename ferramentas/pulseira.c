@@ -58,7 +58,7 @@ static v3 hemi(v3 n,rng*r){float a=6.2831853f*U(r),b=U(r),s=sqrtf(b);v3 t=norm(c
 static v3 ggx(v3 n,float al,rng*r){float a=6.2831853f*U(r),b=U(r);float c=sqrtf((1-b)/(1+(al*al-1)*b)),s=sqrtf(fmaxf(0,1-c*c));v3 t=norm(cross(fabsf(n.x)>.7f?V(0,1,0):V(1,0,0),n)),k=cross(n,t);return norm(add(add(mul(t,s*cosf(a)),mul(k,s*sinf(a))),mul(n,c)));}
 static float G1(float c,float al){float a2=al*al;return 2*c/(c+sqrtf(a2+(1-a2)*c*c));}
 /* luz verde dos sensores, embaixo do módulo, virada para dentro da volta */
-static v3 sensor(v3 p,v3 n){if(!VERDE)return V(0,0,0);v3 r=V(0,0,0);for(int i=-1;i<=1;i+=2){v3 c=V(i*.35f,-1.52f,LZ+.07f);v3 d=sub(c,p);float d2=dot(d,d);v3 l=mul(d,1/sqrtf(d2));float cs=fmaxf(dot(n,l),0)*fmaxf(-l.y,0);if(cs<=0)continue;float T;hit H;if(anda(add(p,mul(n,.004f)),l,&T,&H)&&T*T<d2-.03f)continue;r=add(r,mul(V(.05f,1.f,.42f),cs/d2));}return r;}
+static v3 sensor(v3 p,v3 n){if(!VERDE)return V(0,0,0);v3 r=V(0,0,0);for(int i=-1;i<=1;i+=2){v3 c=V(i*.35f,-1.52f,LZ+.07f);v3 d=sub(c,p);float d2=dot(d,d);v3 l=mul(d,1/sqrtf(d2));float fe=fmaxf(dot(l,V(0,-.985f,.17f)),0);fe=powf(fe,30);float cs=fmaxf(dot(n,l),0)*fe*5;if(cs<=1e-4f)continue;float T;hit H;if(anda(add(p,mul(n,.004f)),l,&T,&H)&&T*T<d2-.03f)continue;r=add(r,mul(V(.05f,1.f,.42f),cs/d2));}return r;}
 static v3 traca(v3 o,v3 d,rng*r,int*acertou,float*sombra){v3 T=V(1,1,1),L=V(0,0,0);int espec=1;*acertou=0;*sombra=1;
  for(int k=0;k<6;k++){float t;hit H;if(!anda(o,d,&t,&H)){
    if(d.z<-1e-4f&&o.z>0){ /* mesa: na primeira batida vira só sombra; depois, um cinza escuro que rebate */
