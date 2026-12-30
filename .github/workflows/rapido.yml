@@ -1,0 +1,28 @@
+name: conferir swift
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/rapido.yml', 'ios/Fontes/**']
+permissions: { contents: read }
+jobs:
+  swift:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: |
+          mkdir /tmp/x; cat > /tmp/x/Ponte.swift <<'S'
+          import WebKit
+          final class Ponte: NSObject { var viva = false; func recado(_ j: String) {}; func mede() {} }
+          S
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -typecheck -target arm64-apple-ios17.0-simulator ios/Fontes/{Cofre,Copia,Motor,Radio}.swift /tmp/x/Ponte.swift
+          # Tela.swift sem as partes do iOS 27.1
+          python3 - <<'P'
+          s=open('ios/Fontes/Tela.swift').read()
+          a=s.index("        if #available(iOS 27.1, *) {\n            let lado"); z=s.index("        guard let j = try?",a); s=s[:a]+s[z:]
+          a=s.index("                if #available(iOS 27.1, *) {\n                    for r in g"); z=s.index("                return v\n",a); s=s[:a]+s[z:]
+          s=s.replace("var v = [g.size","let v = [g.size").replace("var o: [String: Any] = [\"k\"","let o: [String: Any] = [\"k\"")
+          open('/tmp/x/Tela.swift','w').write(s)
+          P
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -typecheck -target arm64-apple-ios18.0-simulator ios/Fontes/{Cofre,Copia,Motor,Radio,App}.swift /tmp/x/Tela.swift
