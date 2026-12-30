@@ -25,7 +25,7 @@ async def main():
             w,hh,md,_,_=P[pos]; c=await b.new_context(color_scheme=modo,viewport={'width':w,'height':hh},locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); g.on('pageerror',lambda e:erros.append(str(e)))
             await g.add_init_script(f'window.GDM_LUZ=1;localStorage.setItem("gdm-tema",JSON.stringify(["{cor}","auto"]));window.GDM_HORA={h};window.MEDIDAS={json.dumps(md)};'+MOTOR); await g.goto(U); await g.wait_for_timeout(500); semluz+=await g.evaluate("+('semluz' in document.documentElement.dataset)")
             if nota is not None and pos=='comum': notas.add(await g.inner_text('#m-main'))
-            for t in ['hoje'] if nota is not None else ['sono','vivo','corpo','puls','temp','press','check','resp','snap','ecg','copia','corrida','agenda']:
+            for t in ['hoje'] if nota is not None else ['sono','vivo','corpo','puls','temp','press','check','resp','snap','ecg','copia','corrida','agenda','cochilo']:
                 await g.evaluate("v=>gdmNative({k:'abre',v})",t)
                 if nota is not None: await g.evaluate("n=>GDM_NOTA(n)",nota)
                 await g.wait_for_timeout(1300); T=await g.evaluate(JS); await g.add_style_tag(content=LIMPA); await g.wait_for_timeout(120)

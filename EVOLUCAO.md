@@ -4,6 +4,14 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **Pronto no ramo, falta lançar como 0.15.0** (30/12/2026): cochilo que conta a partir do sono. Pedido dele: "Faz".
+  - Em Sono > Tirar um cochilo (e em Hoje, durante o dia) ele escolhe 10 ou 30 minutos e um tempo máximo deitado. A conta só começa quando a pulseira mostra que ele dormiu; se não dormir, ela vibra no tempo máximo.
+  - Dá para cancelar, dizer "Já acordei" e, na hora de levantar, encerrar com dois toques na pulseira. Depois aparece quanto dormiu, quanto demorou e o que mostrou o sono.
+  - O cochilo iniciado por ele entra no dia mesmo curto e sai do sono da noite, como os outros. Apagar um cochilo tira ele do dia e o app não acha de novo. Entra na cópia de segurança.
+  - O despertador da manhã volta sozinho para a pulseira. Se não voltou, Hoje e a tela do cochilo dizem.
+  - Conserto junto: conferir o alarme no último minuto antes do despertar podia trocar o de hoje pelo de amanhã. Não troca mais, com ou sem cochilo.
+  - Conserto junto: com o Duo em pé e a pulseira conectada, as letras dos dias em Hoje ficavam cortadas.
+
 - **Pronto no ramo, falta lançar** (30/12/2026): estilo Fotográfico, páginas reorganizadas e ícone novo. Escolha dele entre seis versões.
   - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a mesa onde ela fica. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.
   - Em Hoje, a nota abre ou fecha o céu e a hora muda só a luz. A tela diz "vale o dia todo", e tocar na nota mostra de onde ela vem.
@@ -82,6 +90,12 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 
 - Conexão, vibração, alarme, ECG, bateria do carregador e temperatura.
 
+## Esperando teste na pulseira: cochilo
+
+- Atraso de verdade entre dormir e o registro chegar. Cada cochilo mede e guarda (`atr`); com mais de 2 minutos a tela do resumo mostra. Com até uns 8 minutos o de 10 ainda sai perto da hora; acima disso ele passa do pedido, nunca do máximo.
+- Se a pulseira marca sono em cochilo curto. Sem a marca vale o batimento, com limites escolhidos em dado simulado.
+- O alarme trocado três vezes seguidas (máximo, hora certa, manhã), se ele toca com o app fechado e se os dois toques encerram. Ele confirmou que ela vibra.
+
 ## Esperando teste na pulseira: modo corrida
 
 - Sessão de verdade com o celular longe: ver se o histórico chega sozinho ao voltar para perto, também com a tela apagada.
@@ -141,6 +155,16 @@ Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permiss�
 - A pulseira entrega do mais antigo para o mais novo. Se o último registro passou do fim da sessão, está completa; se ela respondeu 20 minutos depois do fim e nada chegou, o histórico não veio, e continua tentando por 14 dias.
 - Só existe no app de iPhone: na página web a entrada fica escondida.
 - Testes: `ios/testa-corrida.mjs` (roda no `testa-motor.mjs`), `corrida()` no `testes_tela.py` e, no simulador, `-simular -corrida`.
+
+## Como o cochilo funciona aqui
+
+- Ao vivo só chega batimento. Movimento e a marca de sono vêm no histórico, então durante o cochilo o motor pede o histórico a cada minuto (`passoC` e `veC` em `ios/web/motor.js`). Nenhum comando novo: histórico, alarme e vibração já existiam.
+- `P.cochilo(minutos, t0, { rhr, ate })` no `core.js` refaz a conta do começo a cada leitura. Sono vale com 3 minutos marcados pela pulseira, ou 5 minutos parado com o batimento 7% (e pelo menos 4 bpm) abaixo do que era deitado e acordado. Só ficar parado não vale. Três minutos acordado pausam a conta.
+- O batimento cai na passagem para o sono: Burgess, Kleiman e Trinder, 1999, 6 pessoas (doi.org/10.1017/s0048577299980198). Os números 7% e 5 minutos são nossos.
+- A pulseira guarda um alarme só. `querAl()` decide qual, sempre pelo que está guardado: o que vier primeiro entre o despertar e o cochilo. `arma()` manda. `pul.alInc` diz que um comando saiu sem confirmação e precisa ir de novo. Quem for mexer em alarme passa por aí.
+- O alarme do tempo máximo entra no começo e é adiantado quando o sono aparece. App fechado ou iPhone longe: ela vibra no último horário que recebeu, e dois avisos já marcados no iPhone lembram de abrir o app para o despertador voltar.
+- Em andamento: `kv/cochilo`. Terminados: `kv/cochilos`. Só o motor grava ali.
+- Testes: `ios/testa-cochilo.mjs` (roda no `testa-motor.mjs`; sozinho aceita `conta`, `falhas` ou `sorteio`, e `SEMENTE=` muda o sorteio) e `testes_cochilo.py`.
 
 ## Como as atividades funcionam aqui
 

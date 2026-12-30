@@ -58,10 +58,11 @@ vec3 noite(vec2 p){float h=1.-p.y/hz;vec3 z=hx(4.,6.,14.),m=hx(18.,26.,50.),o=hx
  float f3=hz+78.-30.*fb(vec2(p.x*.008+9.,4.))-10.*fb(vec2(p.x*.045,3.));c=mix(c,z*1.05,smoothstep(-1.,1.,p.y-f3)*.96);return c;}
 vec3 calor(vec2 p){vec2 u=p-sun;float d=length(u)/rs;vec2 di=normalize(u+1e-4);float l=log(max(d,1.));
  float n=fb(di*2.3+vec2(l*1.1,-l*.7)+sd),n2=fb(di*7.+vec2(-l*2.2,l*1.6)+n*1.4),st=pow(clamp(n*1.25,0.,1.),1.6)*(.55+n2);
- float al=3.4;float co=pow(1./max(d,1.),al)*(.35+1.9*st);vec3 a=zc,b=a*vec3(1.,.42,.2);
+ float al=3.4;float co=pow(1./max(d,1.),al)*(.35+1.9*st);vec3 a=zc,b=a*mix(vec3(1.,.42,.2),vec3(.34,.44,1.),fase);
  vec3 c=mix(vec3(.007,.006,.008),b*.05,.7)*(1.2-.5*p.y/R.y);c+=mix(b*.9,a*1.25,smoothstep(.12,.85,co))*co*.95;c+=b*.15*exp(-(d-1.)*1.7);
  float an=abs(d-1.);c+=mix(a,vec3(1.,.95,.86),.65)*exp(-an*rs*.62)*(.7+.8*n2)*1.35;float pr=smoothstep(.62,.8,fb(di*3.6+11.))*smoothstep(1.17,1.0,d);c+=a*pr*.9;
 
+ if(calm.w>0.)c*=mix(.2,1.,smoothstep(calm.w-34.,calm.w+50.,p.y));
  float D=smoothstep(1.004,.994,d);c=mix(c,vec3(.008,.006,.008)+b*.05*smoothstep(.55,1.,d),D);return c;}
 vec3 agua(vec2 p){vec2 u=p-sun;float d=length(u)/rs;vec2 di=normalize(u+1e-4);vec3 A=hx(12.,30.,36.)*zc,B=hx(128.,170.,172.)*zc;
  float s=0.;for(int i=0;i<4;i++){float r0=.62+float(i)*.62;s+=-sin((d-r0)*24.)*exp(-pow((d-r0)*5.2,2.))/(1.+float(i)*.75);}
