@@ -39,6 +39,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'fotos-${{ matrix.parte }}', path: /tmp/telas, retention-days: 14 }
+      # Nos ramos de trabalho as fotos (só dado simulado) saem também no registro, menores, para conferir sem baixar o pacote.
+      - name: Fotos no registro
+        if: always() && github.ref != 'refs/heads/main' && matrix.parte != 'igual'
+        run: |
+          python3 - <<'PY'
+          import base64,glob,io,os,tarfile
+          from PIL import Image
+          b=io.BytesIO(); t=tarfile.open(fileobj=b,mode='w')
+          for f in sorted(glob.glob('/tmp/telas/**/*.png',recursive=True)):
+              i=Image.open(f).convert('RGB'); i.thumbnail((1200,2600)); o=io.BytesIO(); i.save(o,'WEBP',quality=62); d=o.getvalue(); n=tarfile.TarInfo(os.path.relpath(f,'/tmp/telas')[:-4]+'.webp'); n.size=len(d); t.addfile(n,io.BytesIO(d))
+          t.close(); s=base64.b64encode(b.getvalue()).decode(); print(len(s)); [print('FOTO:'+s[k:k+6000]) for k in range(0,len(s),6000)]
+          PY
   guarda:
     needs: telas
     if: always() && github.ref == 'refs/heads/main'
