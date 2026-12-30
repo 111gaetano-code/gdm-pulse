@@ -1,0 +1,47 @@
+# TEMPORÁRIO, só neste ramo: compila o Swift e mostra o mapa da Apple de verdade, sem ocupar a máquina xcode-27. Sai antes de ir para a main.
+name: prova do gps
+on:
+  push:
+    branches: [claude/gps-atividades-5td8c0]
+    paths: ['.github/workflows/gps-prova.yml']
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: macos-26-intel
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: xcodebuild -version; xcrun --sdk iphoneos --show-sdk-version; ios/pega-xcodegen.sh
+      - name: Tirar o que só existe no iOS 27.1
+        run: |
+          python3 - <<'P'
+          import re
+          p='ios/Fontes/Tela.swift'; s=open(p).read(); n=0
+          while True:
+              i=s.find('if #available(iOS 27.1, *) {')
+              if i<0: break
+              k=s.index('{',i); d=0
+              for j in range(k,len(s)):
+                  d+=(s[j]=='{')-(s[j]=='}')
+                  if d==0: break
+              s=s[:i]+s[j+1:]; n+=1
+          open(p,'w').write(s); print(n,'trechos')
+          P
+      - name: Compilar
+        run: |
+          ios/monta.sh; cd ios; xcodegen generate; cat GDMPulse.entitlements
+          xcodebuild -project GDMPulse.xcodeproj -scheme GDMPulse -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath sim CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || { grep -E 'error:' sim.log | sort -u | head -40; tail -20 sim.log; exit 1; }
+          grep -E 'warning:' sim.log | sort -u | grep -E 'Saude|Mapa|Motor' | head -30 || true
+          xcodebuild -project GDMPulse.xcodeproj -scheme GDMPulse -configuration Release -destination 'generic/platform=iOS' -archivePath apa.xcarchive CODE_SIGNING_ALLOWED=NO archive > apa.log 2>&1 || { grep -E 'error:' apa.log | sort -u | head -40; exit 1; }
+          A=apa.xcarchive/Products/Applications/GDMPulse.app; ./assina.sh confere $A && exit 1 || echo "sem assinatura a permissão se perde, como esperado"; ./assina.sh poe $A; plutil -p $A/Info.plist | grep Health
+      - name: Abrir no simulador
+        run: |
+          P=prova; ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[(k,x['name'],x['udid']) for k,a in d.items() if 'iOS' in k for x in a if x['name'].startswith('iPhone 17')];l.sort();print(l[-1][2])"); mkdir -p $P; echo "ID=$ID" > $P/.id
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; xcrun simctl ui $ID appearance dark; xcrun simctl install $ID ios/sim/Build/Products/Debug-iphonesimulator/GDMPulse.app
+          (xcrun simctl spawn $ID log stream --style compact --predicate 'process == "GDMPulse" AND eventMessage CONTAINS "GDM "' > $P/log.txt &) ; sleep 3
+          ios/abre.sh $P "-simular -provar-saude -aba puls" 30; grep 'prova saude' $P/log.txt | cut -c1-220
+          for m in dark light; do xcrun simctl ui $ID appearance $m; ios/abre.sh $P "-simular -ativ -aba trajeto" 40; xcrun simctl io $ID screenshot $P/$m.png >/dev/null; done
+          grep -E 'erro|mapa' $P/log.txt | cut -c1-300 || true
+          for m in dark light; do sips -Z 1300 -s format jpeg -s formatOptions 70 $P/$m.png --out $P/$m.jpg >/dev/null; done; tar cf - -C $P dark.jpg light.jpg | base64 | fold -w 6000 | sed 's/^/FOTO:/'
