@@ -41,20 +41,10 @@ jobs:
           plutil -p Payload/GDMPulse.app/Info.plist | grep -E 'Bluetooth|Background|Version|Identifier|bluetooth|fetch|MinimumOS|DTSDK'
       - uses: actions/upload-artifact@v4
         with: { name: ipa, path: ios/GDM-Pulse.ipa }
-
-  # O iPhone de sempre: tem que continuar igual.
-  comum:
-    needs: app
-    runs-on: xcode-27
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with: { persist-credentials: false }
-      - uses: actions/download-artifact@v4
-        with: { name: app-simulador, path: app }
+      # O iPhone de sempre: tem que continuar igual.
       - name: Abrir no iPhone comum com a pulseira simulada
         run: |
-          ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; ios/fotos.sh comum app/GDMPulse.app $P; . $P/.id
+          P=prova; ios/fotos.sh comum ios/sim/Build/Products/Debug-iphonesimulator/GDMPulse.app $P; . $P/.id
           foto() { ios/abre.sh $P "$2" "$3"; xcrun simctl io $ID screenshot $P/$1.png >/dev/null 2>&1; }
           foto 1-pulseira "-simular -aba puls" 25
           for a in hoje sono agenda vivo corpo temp press check; do foto 2-$a "-simular -aba $a" 6; done
@@ -74,9 +64,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix: { modo: [escuro, claro] }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -88,27 +75,28 @@ jobs:
           echo "2a039f54baaea35377e88bd7aae1a9826928128a9c2c59175acbc2bd3f40e394  skills/hinge/scripts/hinge" | shasum -a 256 -c -
           echo "623d9ddc8e0668de344cc243455277e89ef20ae526dd55e8eefa677f6ed10fb3  skills/hinge/scripts/hinge_helper.m" | shasum -a 256 -c -
       - name: Abrir no Duo e passar por todas as posições
-        env: { MODO: '${{ matrix.modo }}' }
         run: |
           ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
-          [ $MODO = claro ] && xcrun simctl ui $ID appearance light
-          foto() { sleep 1.5; $H screenshot $P/$1.png >/dev/null || echo "sem foto $1"; }
-          pos() { case $1 in fechado) $H --wait close;; livro) $H set 110;; aberto) $H --wait open;; esac >/dev/null || echo "POSIÇÃO FALHOU: $1 $2" | tee -a $P/posicoes.txt; }
+          foto() { sleep 1.5; $H screenshot $P/$M/$1.png >/dev/null || echo "sem foto $M $1" | tee -a $P/posicoes.txt; }
+          pos() { case $1 in fechado) $H --wait close;; livro) $H set 110;; aberto) $H --wait open;; em-pe) $H rotate left;; deitado) $H rotate right;; esac >/dev/null || echo "POSIÇÃO FALHOU: $M $a $1" | tee -a $P/posicoes.txt; }
           ios/abre.sh $P "-simular -aba puls" 20
-          for a in hoje sono agenda vivo corpo temp press check resp snap ecg puls; do
-            pos fechado $a; $H orient portrait >/dev/null || true; ios/abre.sh $P "-simular -aba $a" 3
-            foto $a-1-fechado; pos aberto $a; foto $a-2-aberto; pos livro $a; foto $a-3-livro
-            pos aberto $a; $H rotate left >/dev/null || echo "POSIÇÃO FALHOU: girar $a" | tee -a $P/posicoes.txt; foto $a-4-em-pe; pos livro $a; foto $a-5-mesa
-            pos aberto $a; $H rotate right >/dev/null || true; pos fechado $a; foto $a-6-fechou
+          for M in escuro claro; do
+            mkdir -p $P/$M; [ $M = claro ] && xcrun simctl ui $ID appearance light
+            for a in hoje sono agenda vivo corpo temp press check resp snap ecg puls; do
+              pos fechado; ios/abre.sh $P "-simular -aba $a" 3; foto $a-1-fechado
+              pos aberto; foto $a-2-aberto; pos livro; foto $a-3-livro
+              pos aberto; pos em-pe; foto $a-4-em-pe; pos livro; foto $a-5-mesa
+              pos aberto; pos deitado; pos fechado; foto $a-6-fechou
+            done
           done
           $H posture || true
-          grep 'GDM tela' $P/log.txt | cut -c1-400 | tail -150; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt; test ! -f $P/posicoes.txt
+          grep 'GDM tela medidas' $P/log.txt | sed 's/.*medidas: //' | sort | uniq -c; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt; test ! -f $P/posicoes.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'fotos-duo-${{ matrix.modo }}', path: prova }
+        with: { name: fotos-duo, path: prova }
 
   guardar:
-    needs: [app, comum, duo]
+    needs: [app, duo]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -120,7 +108,7 @@ jobs:
       - name: Guardar provas e publicar o app
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
-          mkdir -p p; for d in comum duo-escuro duo-claro; do [ -d tudo/fotos-$d ] || continue; mkdir -p p/$d; find tudo/fotos-$d -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' \) -exec cp {} p/$d/ \; ; done
+          mkdir -p p; for d in comum duo duo/escuro duo/claro; do [ -d tudo/fotos-$d ] || continue; mkdir -p p/$d; find tudo/fotos-$d -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' \) -exec cp {} p/$d/ \; ; done
           sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
           find p -name '*.png' -exec mogrify -resize '1400x1400>' {} \; || true
           cp tudo/ipa/GDM-Pulse.ipa p/ 2>/dev/null || true
