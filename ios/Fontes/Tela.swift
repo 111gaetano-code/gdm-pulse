@@ -1,13 +1,15 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 import WebKit
 
 /// A tela é a mesma página do app web, guardada dentro do app. Funciona sem internet.
-final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
+final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate, UIDocumentPickerDelegate {
     weak var web: WKWebView?
     var viva = false
     private var inicio = Date(), refez = false
     private var motor: Motor { .shared }
+    private var pastaFim: ((Any?, String?) -> Void)?
 
     func recado(_ json: String) { DispatchQueue.main.async { self.web?.evaluateJavaScript("window.gdmNative&&gdmNative(\(json))", completionHandler: nil) } }
 
@@ -34,6 +36,8 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
             motor.pede(s(1), Motor.json(Array(a.dropFirst(2)))) { r, e in fim(r, e) }
         case "share":
             partilha(s(1), s(2)); fim(nil, nil)
+        case "pasta":
+            DispatchQueue.main.async { self.pedePasta(fim) }
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (a.count > 1 ? a[1] as? Bool : nil) ?? false; fim(nil, nil)
         case "certo":
@@ -122,6 +126,24 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         guard let h, h.count == 7, h.first == "#", let v = UInt32(h.dropFirst(), radix: 16) else { return nil }
         return UIColor(red: CGFloat(v >> 16 & 255) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1)
     }
+
+    /// Abre o seletor do iPhone para a pessoa escolher onde guardar a cópia, por exemplo no iCloud Drive.
+    private func pedePasta(_ fim: @escaping (Any?, String?) -> Void) {
+        guard let w = web, var topo = w.window?.rootViewController else { fim(nil, "a tela não está aberta"); return }
+        while let x = topo.presentedViewController { topo = x }
+        pastaFim?(nil, nil); pastaFim = fim
+        let v = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+        v.delegate = self
+        topo.present(v, animated: true)
+    }
+
+    func documentPicker(_ c: UIDocumentPickerViewController, didPickDocumentsAt l: [URL]) {
+        let f = pastaFim; pastaFim = nil
+        guard let u = l.first else { f?(nil, nil); return }
+        do { try Copia.escolhe(u); f?("true", nil) } catch { f?(nil, error.localizedDescription) }
+    }
+
+    func documentPickerWasCancelled(_ c: UIDocumentPickerViewController) { let f = pastaFim; pastaFim = nil; f?(nil, nil) }
 
     private func partilha(_ nome: String, _ texto: String) {
         let u = FileManager.default.temporaryDirectory.appendingPathComponent(nome)

@@ -10,6 +10,7 @@ final class Motor {
     static let tarefa = "br.gdm.pulse.atualiza"
     let q = DispatchQueue(label: "gdm.motor", qos: .userInitiated)
     let cofre = Cofre()
+    private(set) lazy var copia = Copia(cofre, motor: q)
     weak var tela: Ponte?
     var aAbrir: String? // tela pedida por um aviso antes de a página carregar
     private var js: JSContext!
@@ -66,6 +67,16 @@ final class Motor {
             guard let f = self?.respostas.removeValue(forKey: id) else { return }
             f(r.isString ? r.toString() : nil, e.isString ? e.toString() : nil)
         }
+        let cop: @convention(block) (Int, String, String) -> Void = { [weak self] id, op, t in
+            guard let self else { return }
+            let c = self.copia, a = (try? JSONSerialization.jsonObject(with: Data(t.utf8))) as? [String: Any] ?? [:]
+            c.fila.async {
+                var r: String?, e: String?
+                do { r = Motor.json(try c.faz(op, a)) } catch { e = error.localizedDescription }
+                self.q.async { self.chama("copR", [id, (r as Any?) ?? NSNull(), (e as Any?) ?? NSNull()]) }
+            }
+        }
+        h.setObject(cop, forKeyedSubscript: "cop" as NSString)
         h.setObject(send, forKeyedSubscript: "send" as NSString)
         h.setObject(subscribe, forKeyedSubscript: "subscribe" as NSString)
         h.setObject(connect, forKeyedSubscript: "connect" as NSString)
@@ -88,9 +99,9 @@ final class Motor {
         h.setObject(unnotify, forKeyedSubscript: "unnotify" as NSString)
         h.setObject(reply, forKeyedSubscript: "reply" as NSString)
         js.setObject(h, forKeyedSubscript: "host" as NSString)
-        for f in ["core", "motor"] + (simulado ? ["simula"] : []) { roda(f) }
+        for f in ["core", "copia", "motor"] + (simulado ? ["simula"] : []) { roda(f) }
         m = js.evaluateScript("var M = GDMMotor(host, Pulse); M")
-        if simulado { js.evaluateScript("var S = GDMSimula(host, Pulse, M, {}); host.connect()") } else { radioBT.inicio() }
+        if simulado { js.evaluateScript("var S = GDMSimula(host, Pulse, M, {}); host.connect()"); if ProcessInfo.processInfo.arguments.contains("-provar-copia") { js.evaluateScript("GDMProvaCopia(host, Pulse, M)") } } else { radioBT.inicio() }
     }
 
     private func roda(_ nome: String) {

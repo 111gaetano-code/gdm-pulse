@@ -1,0 +1,50 @@
+// Cópia de segurança: copiar, guardar as certas, restaurar e recusar o que não presta. Roda junto do testa-motor.mjs.
+import '../core.js'; import './web/copia.js'; import assert from 'assert'; const P = globalThis.Pulse; let casa, chama;
+const nap = t => new Promise(r => setTimeout(r, t)), H0 = Math.floor(Date.now() / 3.6e6), DIA = 864e5;
+const iso = d => P.isoDe(d), reg = (ts, hr) => ({ ts, hr, state: 0, act: 0, rr: [], temp: null, steps: 0 });
+function hora(H, h, n = 60, hr = 60, de = 0) { const l = []; for (let i = de; i < de + n; i++) l.push(reg(h * 3600 + i, hr)); H.D.set('hours/' + h, Buffer.from(P.pack(l))); }
+const dado = (H, k) => H.D.get(k), txt = (H, k, v) => H.D.set(k, JSON.stringify(v));
+function cheia(H = casa()) { // dados inventados: 6 dias de horas, dias, uma sessão, um ECG, pressão, respostas e ajustes
+  for (let d = 1; d <= 6; d++) for (let k = 0; k < 24; k++) hora(H, H0 - 24 * d - k, 60, 50 + d); for (let d = 1; d <= 6; d++) { const x = iso(new Date(Date.now() - d * DIA)); txt(H, 'days/' + x, { date: x, src: 'pulseira', hrv: 60 + d, asleep: 400 }); }
+  const t0 = H0 * 3600 - 9e4; txt(H, 'sessions/' + t0, { t0, t1: t0 + 60, tipo: 'Kart', data: [...Array(60)].map((_, i) => [t0 + i, 150]), laps: [] }); txt(H, 'ecg/' + (t0 + 500), { t: t0 + 500, x: [1, 2, 3], fs: 100 });
+  txt(H, 'kv/cfg', { max: 197, need: 450, cor: 'azul', agenda: [{ id: 1, dias: [1], h: 420, on: false }] }); txt(H, 'kv/press', [{ t: 1, s: 120, d: 80 }]); txt(H, 'kv/diary', { '2026-01-01': { alcool: 0, feito: 1 } }); txt(H, 'kv/calc', 5); return H; }
+const liga = H => GDMMotor(H, P), so = H => JSON.stringify([...H.D].filter(([k]) => /^(hours|days|sessions|ecg)\//.test(k) || ['kv/cfg', 'kv/press', 'kv/diary'].includes(k)).map(([k, v]) => [k, typeof v === 'string' ? JSON.parse(v) : Buffer.from(v).toString('base64')]).sort((a, b) => a[0] < b[0] ? -1 : 1));
+const quieta = async (M, H) => { for (let i = 0; i < 400; i++) { await nap(5); if (H.kv('tocados') && !H.kv('tocados').length || !H.kv('tocados')) return; } };
+const erro = async p => { try { await p; } catch (e) { return e.message; } return null; };
+const estraga = (m, re) => { for (const [f, t] of m) if (re.test(f)) m.set(f, t.slice(0, -9) + 'x' + t.slice(-8)); };
+
+export async function testa(motor) { ({ casa, chama } = motor);
+  let n = 0; const ok = m => { n++; console.log('ok', m); };
+  { const H = cheia(), M = liga(H); await quieta(M, H); H.disco.fora = new Map(); await chama(M, H, 'copPasta'); const antes = so(H), e = await chama(M, H, 'copiar'); assert(e.aqui.t && e.fora.t && !e.aqui.err && !e.fora.err); assert.equal(e.fora.horas, 144); assert.equal(so(H), antes); const q = H.disco.fora.size; ok(`copia para dentro e para fora sem mexer nos dados (${q} arquivos)`);
+    H.disco.gravou = []; await nap(5); await chama(M, H, 'copiar'); assert(H.disco.gravou.every(f => f.endsWith('.gdmcopia'))); assert.equal(H.disco.fora.size, q); ok('sem novidade, não grava nenhum pacote de novo');
+    hora(H, H0, 30); H.disco.gravou = []; await nap(5); await chama(M, H, 'copiar'); const g = H.disco.gravou.filter(f => f.endsWith('.gdm')); assert(g.length === 2 && g.every(f => f.startsWith('h-' + Math.floor(H0 / 24))), String(g)); ok('com uma hora nova, regrava só o pacote daquele dia');
+    // app apagado e instalado de novo: só a pasta de fora sobra
+    const fim = so(H), N = casa(), M2 = liga(N); N.disco.fora = H.disco.fora; const L = await chama(M2, N, 'copPasta'); assert(L.vazio && L.copias.length >= 1 && !L.copias[0].eu); assert.equal(L.copias[0].falta.horas, 145); assert.equal(await chama(M2, N, 'copiar').then(x => x.fora.t), undefined); ok('reinstalado: acha a cópia na pasta e, vazio, não grava nada por cima');
+    const r = await chama(M2, N, 'copRestaura', 'fora', L.copias[0].f); assert.equal(so(N), fim); assert.equal(r.horas, 145); assert.equal(N.disco.palco.size, 0); assert(N.emits.length === 0 && !N.kv('restaurando')); ok('restaura tudo igual: horas, dias, sessões, ECG, pressão, respostas e ajustes'); 
+    const L2 = await chama(M2, N, 'copLista'); assert.deepEqual(L2.copias[0].falta, { horas: 0, dias: 0, ses: 0, ecg: 0 }); ok('depois de restaurar, a cópia não tem mais nada a trazer'); }
+  { // restaurar por cima de dados mais novos
+    const H = cheia(), M = liga(H); await quieta(M, H); await chama(M, H, 'copiar'); const c = (await chama(M, H, 'copLista')).copias[0], h1 = H0 - 25, ontem = iso(new Date(Date.now() - DIA));
+    hora(H, h1, 60, 99, 30); hora(H, H0 + 1, 10, 77); H.D.delete('hours/' + (H0 - 100)); txt(H, 'days/' + ontem, { date: ontem, src: 'pulseira', hrv: 99, asleep: 1 }); txt(H, 'kv/press', [{ t: 9, s: 130, d: 85 }]); txt(H, 'kv/diary', { '2026-01-01': { alcool: 3, feito: 9 } }); txt(H, 'kv/cfg', { max: 201, need: 480, cor: 'verde', agenda: [] });
+    const nova = Buffer.from(dado(H, 'hours/' + (H0 + 1))).toString('base64'); await chama(M, H, 'copRestaura', 'aqui', c.f); await quieta(M, H);
+    const a = P.unpack(new Uint8Array(dado(H, 'hours/' + h1))); assert.equal(a.length, 90); assert.equal(a.find(r => r.ts === h1 * 3600 + 40).hr, 99); assert.equal(a.find(r => r.ts === h1 * 3600 + 10).hr, 51); assert(dado(H, 'hours/' + (H0 - 100))); assert.equal(Buffer.from(dado(H, 'hours/' + (H0 + 1))).toString('base64'), nova); ok('hora que existe nos dois lados é juntada, e o registro mais novo vence');
+    assert.deepEqual(H.kv('press').map(x => x.t).sort(), [1, 9]); assert.equal(H.kv('diary')['2026-01-01'].alcool, 3); const f = H.kv('cfg'); assert(f.max === 201 && f.cor === 'verde' && f.need === 450 && f.agenda.length === 1); ok('pressão soma, resposta e ajuste de agora vencem, e o que estava vazio volta');
+    assert((await chama(M, H, 'copLista')).copias.some(x => x.t > c.t)); ok('antes de restaurar, guarda uma cópia do que estava no app'); }
+  { // cópia estragada ou pela metade
+    const H = cheia(), M = liga(H); await quieta(M, H); H.disco.fora = new Map(); await chama(M, H, 'copPasta'); await chama(M, H, 'copiar'); const c = (await chama(M, H, 'copLista')).copias[0], boa = new Map(H.disco.fora);
+    H.D.delete('hours/' + (H0 - 30)); for (const k of [...H.D.keys()]) if (k.startsWith('days/')) H.D.delete(k); const antes = so(H); estraga(H.disco.fora, /^d-.*\.gdm$/); assert.equal(await erro(chama(M, H, 'copRestaura', 'fora', c.f)), 'estragada'); assert.equal(so(H), antes); assert.equal(H.disco.palco.size, 0); ok('pacote estragado: recusa e não muda nada no app');
+    H.disco.fora = new Map(boa); H.disco.fora.delete([...boa.keys()].find(f => f.startsWith('h-' + Math.floor((H0 - 30) / 24)))); assert(await erro(chama(M, H, 'copRestaura', 'fora', c.f))); assert.equal(so(H), antes); ok('pacote faltando: recusa e não muda nada no app');
+    H.disco.fora = new Map(boa); estraga(H.disco.fora, /gdmcopia$/); const L = await chama(M, H, 'copLista'); assert.equal(L.erros.fora, 1); assert(!L.copias.some(x => x.em.includes('fora'))); ok('índice estragado não aparece como cópia');
+    H.disco.fora = new Map(boa); H.disco.livre = 1e6; assert.equal(await erro(chama(M, H, 'copRestaura', 'fora', c.f)), 'sem-espaco'); assert.equal(so(H), antes); H.disco.livre = 5e10; ok('sem espaço no iPhone: avisa antes de começar');
+    hora(H, H0, 40); H.disco.falha = f => f.endsWith('.gdmcopia'); const e = await chama(M, H, 'copiar'); assert(e.fora.err && e.aqui.err); H.disco.falha = null; for (const [f, t] of boa) assert.equal(H.disco.fora.get(f), t); await chama(M, H, 'copRestaura', 'fora', c.f); assert(dado(H, 'hours/' + (H0 - 30))); ok('cópia interrompida no meio não encosta na cópia boa, que continua restaurando');
+    H.disco.fora = null; H.disco.sumiu = 1; const s = await chama(M, H, 'copiar'); assert(s.fora.err === 'pasta-sumiu' && !s.aqui.err); ok('pasta apagada: a cópia de dentro segue e o erro aparece'); }
+  { // iPhone desligou no meio da restauração
+    const H = cheia(), M = liga(H); await quieta(M, H); await chama(M, H, 'copiar'); const c = (await chama(M, H, 'copLista')).copias[0], fim = so(H), N = casa(), M2 = liga(N); N.disco.aqui = H.disco.aqui; const sv = N.save; N.save = (s, k, v) => { if (s === 'days') { N.cheio = 1; return false; } return sv(s, k, v); };
+    assert(await erro(chama(M2, N, 'copRestaura', 'aqui', c.f))); assert(N.kv('restaurando')); N.save = sv; N.cheio = 0; const M3 = liga(N); for (let i = 0; N.kv('restaurando') && i < 200; i++) await nap(10); await nap(50); assert.equal(so(N), fim); assert(M3); ok('restauração que parou no meio termina sozinha na próxima abertura'); }
+  { // quais ficam
+    const m = GDMCopia.partes.manter, t = Date.now(), l = []; for (let d = 0; d < 30; d++) for (const h of [0, 1]) l.push({ f: `a${d}-${h}`, m: { t: t - d * DIA - h * 60e3, inst: 'eu', nh: d === 20 && !h ? 900 : 100 } }); l.push({ f: 'velha1', m: { t: t - 90 * DIA, inst: 'outra', nh: 5 } }, { f: 'velha2', m: { t: t - 91 * DIA, inst: 'outra', nh: 4 } });
+    const f = [...m(l, 'eu')].sort(); assert.equal(f.length, 9); assert(f.includes('a20-0') && f.includes('velha1') && !f.includes('velha2') && f.includes('a0-0') && !f.includes('a0-1') && f.includes('a6-0') && !f.includes('a7-0')); ok('guarda uma por dia de 7 dias, a maior de todas e a última da instalação antiga'); }
+  { // sozinha, uma vez por dia
+    const H = cheia(), M = liga(H); await quieta(M, H); await M.copia.auto(); const t = H.kv('copia').aqui.t; assert(t); await nap(5); assert.equal(await M.copia.auto(), null); M.copia.est.aqui.t = t - 1.5 * DIA; await M.copia.auto(); assert(H.kv('copia').aqui.t > t); M.copia.est.fora = { nome: 'x', t: t - 4 * DIA, desde: 0 }; await M.copia.auto(); assert(H.kv('copia').fora.err && H.avisos.copia); delete H.avisos.copia; M.copia.est.fora.tent = 0; await M.copia.auto(); assert(!H.avisos.copia); ok('copia sozinha uma vez por dia e avisa uma vez só quando a pasta para de funcionar'); }
+  return n;
+}
+if (process.argv[1].endsWith('testa-copia.mjs')) { await import('./web/motor.js'); await import('./disco-simulado.js'); const m = await import('./testa-motor.mjs'); console.log(await testa(m) + ' testes da cópia ok'); process.exit(0); }
