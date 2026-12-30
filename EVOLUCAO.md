@@ -18,7 +18,6 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - O despertador da manhã volta sozinho para a pulseira. Se não voltou, Hoje e a tela do cochilo dizem.
   - Conserto junto: conferir o alarme no último minuto antes do despertar podia trocar o de hoje pelo de amanhã. Não troca mais, com ou sem cochilo.
   - Se a pulseira tocar antes de confirmar o alarme, o app espera a vibração acabar antes de mandar o da manhã. Se o da manhã vier logo depois do cochilo, os dois tocam.
-  - Conserto junto: com o Duo em pé e a pulseira conectada, as letras dos dias em Hoje ficavam cortadas.
 - **0.13.0** (30/12/2026): estilo Fotográfico e ícone novo, atividades reconhecidas sozinhas e nota do sono com a noite inteira. Leva junto o modo corrida (0.12.0), a pedido dele.
   - Estilo escolhido por ele entre seis versões, com páginas reorganizadas.
   - Cada aba tem uma cena com luz de verdade, desenhada pelo próprio iPhone (`src/cena.js`): Hoje é céu e mar, Sono é noite com montanhas, Treino é eclipse, Saúde é água, Pulseira é a mesa onde ela fica. A imagem é desenhada uma vez por tela e fica parada, para não gastar bateria. Sem WebGL entra um degradê parecido.
