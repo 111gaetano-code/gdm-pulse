@@ -129,6 +129,13 @@ function findSleep(mins, fix) { // fix: horário corrigido à mão, em segundos
   best.flags = w.map((e, i) => ({ t: e.t, on: solto[i], hr: e.hr })).filter(e => e.t >= best.start && e.t < best.end); best.asleep = best.flags.filter(e => e.on).length;
   let k = w.findIndex(e => e.t >= (best.antes ?? best.start)), t = best.antes ?? best.start; while (--k >= 0 && t - w[k].t <= 120 && best.lat < 30 && quiet(k).mot < .03 && w[k].hr < lim * 1.35) { t = w[k].t; best.lat++; } return best; // deitado e parado antes de dormir
 }
+// Quando a noite acabou. A nota só sai com ela inteira, e precisa ser a mesma não importa a hora em que ele abre o app: por isso a noite é fechada no primeiro momento em que os registros
+// mostram 20 minutos acordado (a partir das 4h, `cedo`) e daí em diante só vale o que veio até ali. Só reabre se ele dormiu de novo na sequência.
+function noite(mins, cedo, antes) { // antes: o fechamento já guardado, em segundos
+  if (!mins.length) return { ab: 1, ate: 0 }; const ate = mins[mins.length - 1].t + 60, ve = T => findSleep(mins.filter(e => e.t < T)), Z = ve(ate + 1), mais = s => { if (!Z || Z.start > s.start + 1800 || Z.end < s.end + 1800) return false; const x = Z.flags.filter(f => f.on && f.t >= s.end); return x.length >= 20 && median(x.map(f => f.hr)) <= median(s.flags.filter(f => f.on).map(f => f.hr)) + 6; }; let voltou = 0;
+  if (antes) { const s = ve(antes); if (s && !mais(s)) return { f: antes, ate, s }; if (s) voltou = 1; } if (!Z) return { ab: 1, ate };
+  let T = Math.max(cedo, Z.start + 5400, antes ? antes + 300 : 0); while (T <= ate) { const s = ve(T); if (!s) T += 1800; else if (T - s.end < 1200) T = Math.max(T + 300, s.end + 1200); else if (mais(s)) T += 1200; else return { f: T, ate, s, voltou }; } return { ab: 1, ate, s: Z, voltou };
+}
 // Fases estimadas: quem decide é o balanço do batimento em volta do próprio ritmo da noite, mais a hora da noite. Não foi validado com exame.
 function stages(flags, recs) {
   const n = flags.length, half = new Map(), rr = new Map(); for (const r of recs) { const k = Math.floor(r.ts / 30), m = Math.floor(r.ts / 60); if (r.hr > 25) { const e = half.get(k) || [0, 0]; e[0] += r.hr; e[1]++; half.set(k, e); } if (r.rr.length) (rr.get(m) || rr.set(m, []).get(m)).push(...r.rr); }
@@ -414,5 +421,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);

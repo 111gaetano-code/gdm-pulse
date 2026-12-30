@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [telas, ativ, igual]
+        parte: [telas, ativ, luz]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, persist-credentials: false }
@@ -34,7 +34,7 @@ jobs:
         env: { PARTE: '${{ matrix.parte }}' }
         run: |
           F=/tmp/telas; mkdir -p $F
-          if [ $PARTE = igual ]; then mkdir -p /tmp/velho $F/igual && git archive d7e25d9 index.html fontes | tar x -C /tmp/velho; set -- testes_igual.py /tmp/velho . $F/igual
+          if [ $PARTE = luz ]; then set -- testes_luz.py $F
           elif [ $PARTE = ativ ]; then set -- testes_ativ.py $F; else set -- testes_tela.py $F; fi
           python3 "$@" 2>&1 | tee $F/$PARTE.txt; exit ${PIPESTATUS[0]}
       - name: Escrever o resultado de verdade

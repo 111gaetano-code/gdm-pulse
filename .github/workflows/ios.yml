@@ -50,8 +50,6 @@ jobs:
         run: |
           P=prova; ios/fotos.sh comum ios/sim/Build/Products/Debug-iphonesimulator/GDMPulse.app $P; . $P/.id
           foto() { ios/abre.sh $P "$2" "$3"; xcrun simctl io $ID screenshot $P/$1.png >/dev/null 2>&1; }
-          # A primeira abertura só esquenta o simulador, que numa máquina fria leva minutos. Daqui para a frente toda tela tem que desenhar.
-          ios/abre.sh $P "-simular -aba puls" 5; rm -f $P/sem-tela.txt
           foto 1-pulseira "-simular -aba puls" 25
           for a in hoje sono agenda vivo corpo temp press check copia; do foto 2-$a "-simular -aba $a" 6; done
           for a in corrida sessao vivo; do foto 5-$a "-simular -corrida -aba $a" 20; done

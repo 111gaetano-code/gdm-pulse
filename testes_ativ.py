@@ -58,9 +58,19 @@ async def duo(b):
     c,g=await nova(b,'dark',466,678,POS['fechado'][2]); await g.evaluate("gdmNative({k:'abre',v:'ativ'})"); await g.wait_for_selector('#at-g path', state='attached'); await g.click('#at-cor'); await g.fill('#ac-a','05:00')
     for p in ('aberto','em-pe','mesa','fechado'): await poe(g,p); ok(await g.input_value('#ac-a')=='05:00' and await g.is_visible('#v-ativ'),f'correção no meio continua ao abrir e fechar: {p}')
     ok(not g.er,'nenhum erro ao abrir e fechar '+str(g.er)); await c.close()
+# A nota do sono só com a noite inteira: enquanto falta, a tela diz até onde chegou.
+async def noite(b,modo,w=393,h=852,med=None,nome=''):
+    c,g=await nova(b,modo,w,h,med,cheia=False); T=lambda s: g.inner_text(s); E=lambda s: g.evaluate(s); await E('S.volta()'); await g.wait_for_function("()=>M.step.hist&&M.step.hist.s==='ok'&&[...D.keys()].some(k=>k.startsWith('days/'))",timeout=60000); await g.wait_for_timeout(700); z=f'noite-{nome}{modo}'
+    pos="""(x)=>{const k=[...D.keys()].filter(k=>k.startsWith('days/')).sort().pop(),d=JSON.parse(D.get(k)),o={...d};if(x.ab){for(const i of ['start','end','lat','bed','asleep','awake','rhr','hrv','resp','temp','curve','st','f','vista'])delete o[i];const m=new Date();m.setHours(5,40,0,0);x.ab.ate=m/1000}Object.assign(o,x);window.DV=window.DV||D.get(k);window.DK=k;D.set(k,JSON.stringify(o));gdmNative({k:'dias'})}"""
+    await g.click('nav [data-v=hoje]'); ok('Nota do sono' in await T('#m-main'),f'{z}: noite fechada tem nota'); fim=await T('#m-main')
+    await g.evaluate(pos,{'ab':{'dorme':322,'on':0}}); await g.wait_for_timeout(500); X=await T('#v-hoje .c1'); ok('Noite incompleta' in X and '05:40' in X and 'noite inteira' in X and 'Nota do sono' not in X and 'Não quer esperar?' in await T('#recado'),f'{z}: chegando, até que horas e sem nota'); await foto(g,f'{z}-1-hoje',False); await g.click('nav [data-v=sono]'); X=await T('#v-sono'); ok('Noite incompleta' in X and '05:40' in X and not await g.is_visible('#p-nota') and not await g.is_visible('#s-num'),f'{z}: Sono também não dá nota'); await foto(g,f'{z}-2-sono',False)
+    await g.evaluate(pos,{'ab':{'dorme':322,'on':1}}); await g.click('nav [data-v=hoje]'); await g.wait_for_timeout(500); X=await T('#v-hoje .c1'); ok('ainda não acabou' in X and '20 minutos' in X and 'Já acordou?' in await T('#recado'),f'{z}: ainda dormindo'); await foto(g,f'{z}-3-aberta',False)
+    await g.click('[data-nota]'); await g.wait_for_function("()=>document.getElementById('m-main').innerText.includes('Nota do sono')"); ok(await T('#m-main')==fim,f'{z}: pedir a nota agora funciona')
+    await E("(D.set(DK,JSON.stringify({...JSON.parse(DV),vista:1,mud:'voltou'})),gdmNative({k:'dias'}))"); await g.wait_for_timeout(400); ok('voltou a dormir' in await T('#porque'),f'{z}: diz por que a nota mudou'); await foto(g,f'{z}-4-mudou',False); await g.click('nav [data-v=sono]'); ok('voltou a dormir' in await T('#s-txt'),f'{z}: Sono também diz'); await g.click('nav [data-v=hoje]'); await g.click('#a-main'); await g.wait_for_timeout(400); ok('vale o dia todo' in await T('#fo'),f'{z}: tocar na nota diz de onde ela vem'); ok(not g.er,f'{z}: sem erro {g.er}'); await c.close()
+# PARTE=ativ ou PARTE=noite roda só aquele pedaço.
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(); r=await asyncio.gather(comum(b,'dark'),comum(b,'light'),duo(b),return_exceptions=True); await b.close()
+        b=await p.chromium.launch(); q=os.environ.get('PARTE'); r=await asyncio.gather(*([] if q=='noite' else [comum(b,'dark'),comum(b,'light'),duo(b)]),*([] if q=='ativ' else [noite(b,'dark'),noite(b,'light'),noite(b,'light',466,678,POS['fechado'][2],'duo-fechado-'),noite(b,'dark',951,669,POS['aberto'][2],'duo-aberto-')]),return_exceptions=True); await b.close()
         for x in r:
             if isinstance(x,BaseException): print('PAROU:',repr(x)[:1500],flush=True)
         if any(isinstance(x,BaseException) for x in r): sys.exit(1)
