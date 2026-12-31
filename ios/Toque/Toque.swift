@@ -38,6 +38,7 @@ final class Toque: XCTestCase {
         }
         XCTAssert(som.waitForExistence(timeout: 30), "não ligou"); foto("3-ligado"); arvore(app, "3-app")
         // tela bloqueada, app aberto e tela de início: o som é do iPhone nos três; aqui se vê o que aparece
+        continueAfterFailure = true // um falhar não esconde os outros
         for (i, onde) in ["bloqueado", "aberto", "inicio"].enumerated() {
             app.activate(); toca(app.webViews.buttons["Som"].firstMatch, "Testar, Som"); XCTAssert(acha(app, "Trave a tela").waitForExistence(timeout: 10))
             if onde == "bloqueado" { XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")) } else if onde == "inicio" { XCUIDevice.shared.press(.home) }
