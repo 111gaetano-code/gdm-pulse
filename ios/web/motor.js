@@ -54,7 +54,7 @@ let tvez = 0; const tempCiclo = v => { if (v !== tvez || !M.vis) return; root.se
 /* ---------- avisos no celular ---------- */
 const lista = () => [...todos().values()], avisa = (id, t, x, s, cat) => H.notify(id, t, x, s, cat || '');
 // Deixa marcados os avisos das próximas noites: a pergunta do dia, a hora de deitar e o despertar.
-function agenda() { avisosNoite(); acertaD(); }
+function agenda() { avisosNoite(); avisoSemana(); acertaD(); }
 function avisosNoite() { agendaMc(); const n = Date.now() / 1000, on = cfg.avisos !== false, L = lista(), D = get('kv', 'diary') || {}; let base = n; for (let i = 0; i < 7; i++) { for (const k of ['check', 'deitar', 'acordar']) H.unnotify(k + i); if (!on) continue; const p = P.plan(cfg, L, base), hj = P.daysAgo(P.isoDe(new Date(n * 1000)), -i);
     const q = cfg.checkH != null || !p ? P.naHora(p ? P.diaDaNoite(p.bed) : hj, cfg.checkH ?? 1320) : p.bed - 45 * 60; if (cfg.check !== false && q > n + 30 && !(D[P.diaDaNoite(q)] || {}).feito) avisa('check' + i, 'Como foi o seu dia?', 'Bebida, treino, café. Leva 20 segundos, e o app cruza com a sua noite.', q - n, 'pergunta');
     if (p) { if (cfg.lembrar !== false && p.src !== 'costume' && p.bed - 1200 > n + 30) avisa('deitar' + i, `Deite até ${hm(p.bed)}`, `Para acordar às ${hm(p.wake)} com ${dur(p.alvo)} de sono.`, p.bed - 1200 - n); if (cfg.despertar && p.src !== 'costume' && p.wake > n + 30 && !tq.marc.includes(p.wake)) avisa('acordar' + i, 'Hora de acordar', `São ${hm(p.wake)}.`, p.wake - n); base = p.wake + 60; } } }
@@ -101,6 +101,14 @@ function sinais(o) {
   if (t > n + 30) { if (!dia1) return H.unnotify('sinais'); avisa('sinais', j.t, x, t - n); pul.sinais = o.date; pul.sinT = t; gravaPul(); } else if (pul.sinais !== o.date && dia1 && !M.vis && n - o.end >= 1200) { avisa('sinais', j.t, x, 0); pul.sinais = o.date; pul.sinT = 0; gravaPul(); }
 }
 const sinaisHoje = () => sinais(todos().get(iso(new Date())));
+/* Resumo da semana (P.resumo), domingo às 19h: depois das corridas e antes da pergunta da noite. Fica marcado assim que a semana tem 4 noites, para sair mesmo com o app fechado, e por isso só leva a lição quando
+   a conta é do próprio domingo. Se a pulseira só chegou perto domingo à noite, sai na hora, até 21h30. pul.semana é a semana já avisada ou marcada, pul.semT a hora do aviso. Desliga em cfg.semana. */
+function avisoSemana() {
+  const n = Date.now() / 1000, d = new Date(n * 1000), hj = iso(d), seg = P.segunda(hj), dom = P.daysAgo(seg, -6), t = P.naHora(dom, 1140), h = d.getHours() + d.getMinutes() / 60, solta = () => { H.unnotify('semana'); if (pul.semana === seg && pul.semT > n) { pul.semana = null; gravaPul(); } }; if (cfg.avisos === false || cfg.semana === false) return solta();
+  const AC = get('kv', 'acordou') || {}, esconde = o => cfg.acordou !== false && o.date === hj && !o.vista && !AC[hj] && o.end && o.end + 28800 > t, L = lista().map(o => esconde(o) ? { ...o, asleep: null } : o), x = { hoje: hj, h: hj === dom ? Math.max(18, h) : h, fora: new Set(leAt().l.filter(a => a.r && a.r.src === 'relogio').map(a => iso(new Date(a.t0 * 1000)))) }; // a noite de hoje não pode aparecer antes de "Como você acordou?"
+  const D = get('kv', 'diary') || {}, r = P.resumo(L, D, cfg, seg, x); if (r.falta) return solta(); const l = hj === dom ? P.licao(L, D, cfg, r, x) : null, sai = s => { avisa('semana', 'Seu resumo da semana', l ? P.falaLicao(l, r, cfg).t + '. Toque para ver a semana inteira.' : 'Veja o que mudou contra a anterior, e uma lição para a próxima.', s); pul.semana = seg; pul.semT = s ? t : 0; gravaPul(); };
+  if (t > n + 30) return sai(t - n); if (hj === dom && pul.semana !== seg && !M.vis && h < 21.5) sai(0);
+}
 function bateria(b) { if (b == null) return; pul.bat = Math.round(b); const n = Math.round(Date.now() / 1000), l = pul.log[pul.log.length - 1]; if (!l || l[1] !== pul.bat || n - l[0] > 3600) pul.log = pul.log.concat([[n, pul.bat]]).slice(-400); if (pul.bat > 30) pul.av = 0; if (pul.bat <= 15 && !pul.av && !pul.chg && cfg.avisos !== false) { pul.av = 1; avisa('bateria', `Pulseira com ${pul.bat}% de bateria`, 'Carregue antes de dormir para não perder a noite.', 0); } gravaPul(); }
 
 /* ---------- conexão ---------- */

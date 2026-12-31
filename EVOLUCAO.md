@@ -4,6 +4,16 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.18.0** (31/12/2026): resumo da semana. Ideia dele.
+  - Domingo às 19h o iPhone avisa, já com a lição da semana. Um toque abre a página.
+  - A página mostra a semana de segunda a domingo contra a anterior: uma lição só, o gráfico dia a dia com as duas semanas e as médias de sono, nota, HRV, repouso, horário, carga e treinos. As setas voltam às semanas de antes.
+  - Entradas: Saúde > Tendências (no Duo aberto, Saúde também mostra) e um recado em Hoje, de domingo às 19h até o fim da segunda, enquanto ele não abrir.
+  - Só compara com 4 noites inteiras em cada semana. Com menos, diz quantas tem e não tira lição. Noite cortada não entra, e noite trazida da WHOOP não se mistura com as da pulseira.
+  - "Melhorou" e "piorou" só quando a mudança passa do que as noites dele já variam. Em semanas inventadas sem nada de diferente, HRV ou repouso deram mudança clara em 5% delas. O preço é não falar de mudança pequena.
+  - Nunca diz o motivo. A lição diz o número e uma coisa para fazer na semana seguinte. Se seria a mesma da semana anterior e há outra, vai a outra.
+  - Liga e desliga o aviso em Sono > Agenda > Perguntas e avisos.
+  - O formato do que já estava guardado não mudou. Entraram `cfg.semana` (aviso ligado), `kv/semana` (a última que ele abriu) e dois campos em `kv/pul`.
+  - Junto: em Saúde, "Sua semana" virou "Últimos 7 dias" e usa a mesma régua; antes, 2% de diferença já saía como "melhorou" ou "piorou". Com os três sinais juntos hoje, o recado deles vem antes de "sessão montada".
 - **0.17.0** (31/12/2026): aviso quando HRV, batimento de repouso e temperatura da pele saem juntos do normal dele, na mesma noite. Ideia dele.
   - Em Hoje, o recado diz os sinais e pede para aliviar o treino. Um toque abre cada sinal contra o costume dele, há quantas noites está assim, o que ele marcou na véspera e o que costuma mexer nisso. Nunca diz o motivo.
   - Vale para o lado do cansaço: HRV baixa, repouso alto e pele mais quente, cada um a 1,5 desvio ou mais. Ao contrário, não avisa.
@@ -108,11 +118,10 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar na evolução interna do app.
 
 1. I. Widget e tela bloqueada (espera o ok dele: pede registro novo na conta da Apple).
-2. Resumo da semana.
-3. K. Limite do café pela hora de deitar.
-4. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-5. Modo viagem, para troca de fuso.
-6. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
+2. K. Limite do café pela hora de deitar.
+3. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
+4. Modo viagem, para troca de fuso.
+5. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
 Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
 
@@ -169,6 +178,12 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Quantas noites por mês dão aviso de verdade, e se ele concorda com elas. Se forem demais ou de menos, mexer no 1,5 de `signals()` ou no `JUNTAS`, no `core.js`.
 - Quanto a pele dele sobe em noite de quarto quente. A pergunta "O quarto estava quente?" espera a resposta dele.
 - A HRV e a respiração com falhas de leitura ainda entram na conta (outra ideia que espera resposta).
+
+## Esperando teste na pulseira: resumo da semana
+
+- O primeiro aviso de domingo às 19h, com o app fechado, e se a lição faz sentido para ele.
+- Quanto as noites dele variam de verdade. Se nunca aparecer mudança clara, ou se aparecer demais, mexer no `CLARO` do `core.js`.
+- Em viagem com troca de fuso a hora de dormir ainda é lida no fuso de agora (ideia R). Com "Viagem" marcada na pergunta da noite, a lição do horário não sai.
 
 ## Esperando teste na pulseira: atividades
 
@@ -250,6 +265,17 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - `P.juntos(dia, dias, cfg)` no `core.js` decide tudo: `out` são os sinais fora do normal, `tres` diz se são os três da ideia, `seq` conta as noites seguidas e `falta` quantas noites faltam. Tela e motor usam a mesma conta.
 - Tela: `recado()` e `folhaSinais()` no `src/app.js`. Aviso: `manha()`, `tresDe()` e `sinais()` no `ios/web/motor.js`. `pul.sinais` é o dia já avisado ou marcado, e `viuNota` tira o marcado.
 - Testes: `ios/testa-sinais.mjs` (roda no `testa-motor.mjs`), `testes_sinais.py` (`PARTE=comum|duo`) e, no simulador, `-simular -sinais -aba sinais`. As 20 noites de antes são inventadas a partir da noite simulada e somem quando o app abre sem `-sinais`.
+
+## Como o resumo da semana funciona aqui
+
+- `P.resumo()` no `core.js` junta as duas semanas, `P.licao()` escolhe uma lição e `P.falaLicao()` escreve. A página (`telaSemana` em `src/app.js`) e o aviso (`avisoSemana` no `motor.js`) usam as mesmas.
+- Ordem das lições: HRV ou repouso piores de forma clara, carga 50% maior, sono que faltou, horário que variou, dormiu mais, HRV ou repouso melhores, semana parecida.
+- `difere()` diz se a mudança é clara: diferença das médias contra o desvio das últimas 6 semanas, com corte `CLARO` e um mínimo em `PISO`. `P.week()` (os últimos 7 dias) usa a mesma.
+- A carga de hoje só entra a partir das 18h. Ficam fora dias com pouca pulseira e dias com treino gravado só no Apple Watch.
+- O aviso fica marcado assim que a semana tem 4 noites, com texto geral, e no domingo ganha a lição. Pulseira que só chega perto domingo à noite: sai na hora, até 21h30. `pul.semana` e `pul.semT` não deixam repetir.
+- Com "Como você acordou?" esperando resposta, a noite de hoje não entra na página nem no aviso.
+- Testes: `ios/testa-semana.mjs` (roda no `testa-motor.mjs`), `testes_semana.py` e, no simulador, `-simular -semana -aba semana`. As noites são inventadas.
+- `ios/erros.sh` agora derruba o fluxo quando a página diz um erro. Antes o `! grep` não derrubava. "Script error." sozinho só aparece no resultado: é o iPhone escondendo o motivo, e a causa do que apareceu uma vez na 0.17.0 não foi achada.
 
 ## Como o cochilo funciona aqui
 

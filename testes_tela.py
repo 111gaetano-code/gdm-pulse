@@ -145,7 +145,7 @@ async def poe(g,nome):
     w,h,m,_,_=POS[nome]; await g.set_viewport_size({'width':w,'height':h}); await g.evaluate('m=>{ window.MEDIDAS=m; if (m) gdmNative(m); }',m); await g.wait_for_timeout(120)
 async def posicoes(b):
     problemas=[]; motor='window.GDM_TETO=200;window.GDM_SNAP=6;window.GDM_RESP=.12;window.GDM_TEMP=400;'+MOTOR
-    telas=[('hoje','hoje'),('sono','sono'),('sono-agenda','agenda'),('sono-historico',"sono:historico"),('treino','vivo'),('treino-carga','vivo:carga'),('treino-sessoes','vivo:sessoes'),('saude','corpo'),('saude-tendencia','corpo:tendencia'),('saude-habitos','corpo:habitos'),('temp','temp'),('press','press'),('check','check'),('resp','resp'),('snap','snap'),('ecg','ecg'),('puls','puls'),('copia','copia'),('corrida','corrida'),('atividade','ativ'),('cochilo','cochilo')]
+    telas=[('hoje','hoje'),('sono','sono'),('sono-agenda','agenda'),('sono-historico',"sono:historico"),('treino','vivo'),('treino-carga','vivo:carga'),('treino-sessoes','vivo:sessoes'),('saude','corpo'),('saude-tendencia','corpo:tendencia'),('saude-habitos','corpo:habitos'),('temp','temp'),('press','press'),('check','check'),('resp','resp'),('snap','snap'),('ecg','ecg'),('puls','puls'),('copia','copia'),('corrida','corrida'),('atividade','ativ'),('cochilo','cochilo'),('semana','semana')]
     fila=asyncio.Semaphore(4)
     async def uma(modo,nome):
       nonlocal problemas

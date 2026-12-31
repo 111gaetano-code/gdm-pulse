@@ -69,7 +69,7 @@
 </div><div class="c2">
 <div class="seg" data-seg="corpo"><button data-s="medir"><span class="so1">Medir</span><span class="so2">Tensão</span></button><button data-s="tendencia">Tendências</button><button data-s="habitos">Hábitos</button></div>
 <div data-p="medir"><div class="st"><h2>Tensão por hora</h2></div><section class="pn"><p class="mute" id="t-txt"></p><svg class="g" id="t-svg" style="height:170px" role="img" aria-label="Tensão por hora do dia"></svg></section></div>
-<div data-p="tendencia" hidden><section class="pn"><div class="chips rola" id="tr-m"></div><p id="tr-txt" style="font-weight:660" aria-live="polite"></p><svg class="g" id="tr-svg" style="height:220px" role="img" aria-label="Tendência"></svg><div class="chips" id="tr-p"></div></section><div id="g-sem"><div class="st"><h2>Sua semana</h2><span>contra a anterior</span></div><section class="pn lista" id="sem"></section></div></div>
+<div data-p="tendencia" hidden><section class="pn"><div class="chips rola" id="tr-m"></div><p id="tr-txt" style="font-weight:660" aria-live="polite"></p><svg class="g" id="tr-svg" style="height:220px" role="img" aria-label="Tendência"></svg><div class="chips" id="tr-p"></div></section><div id="g-sem"><div class="st"><h2>Últimos 7 dias</h2><span>contra os 7 de antes</span></div><section class="pn lista" id="sem"></section><section class="pn lista" id="sm-ent"></section></div></div>
 <div data-p="habitos" hidden><div class="bl" id="hab"></div></div>
 </div>
 </div>
@@ -81,6 +81,7 @@
 <div id="v-corrida" class="tela fer" hidden></div>
 <div id="v-ativ" class="tela fer" hidden></div>
 <div id="v-cochilo" class="tela fer" hidden></div>
+<div id="v-semana" class="tela fer" hidden></div>
 
 <div id="v-resp" class="tela fer" hidden><section class="cheia"><button class="volta" data-v="corpo"></button><h1 id="r-tit">Respirar</h1><p class="mute" id="r-txt" aria-live="polite"></p><div class="anel"><svg id="r-anel" viewBox="0 0 306 306" aria-hidden="true"></svg><i id="r-bola"></i><div><span class="n" id="r-num"></span><span id="r-fase"></span></div></div></section>
 <div id="r-op" class="pn lista"><div class="op"><label for="r-rit">Ritmo</label><select id="r-rit"><option value="acalmar">Acalmar, 4 e 6</option><option value="igual">Constante, 5 e 5</option><option value="foco">Foco, quadrado de 4</option></select></div><div class="op"><label for="r-dur">Duração</label><select id="r-dur"><option value="2">2 minutos</option><option value="3" selected>3 minutos</option><option value="5">5 minutos</option></select></div><div class="op"><label for="r-vib">Vibrar na pulseira</label><input type="checkbox" class="sw" id="r-vib" checked></div></div><button class="bt forte cheio" id="r-ini">Começar</button></div>

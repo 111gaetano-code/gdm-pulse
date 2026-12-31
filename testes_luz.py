@@ -27,7 +27,7 @@ async def main():
             ac=nota=='?'; await g.add_init_script(('window.ACORDOU=true;window.GDM_ABA="hoje";' if ac else '')+f'window.GDM_LUZ=1;localStorage.setItem("gdm-tema",JSON.stringify(["{cor}","auto"]));window.GDM_HORA={h};window.MEDIDAS={json.dumps(md)};'+MOTOR); await g.goto(U); await g.wait_for_timeout(500); semluz+=await g.evaluate("+('semluz' in document.documentElement.dataset)")
             if ac: nota=None; await g.evaluate('S.volta()'); await g.wait_for_selector('#ac-hoje button',timeout=60000) # a pergunta da manhã, em Hoje e em Sono
             if nota is not None and pos=='comum': notas.add(await g.inner_text('#m-main'))
-            for t in ['hoje','sono'] if ac else ['hoje'] if nota is not None else ['sono','vivo','corpo','puls','temp','press','check','resp','snap','ecg','copia','corrida','agenda','cochilo','ativ']:
+            for t in ['hoje','sono'] if ac else ['hoje'] if nota is not None else ['sono','vivo','corpo','puls','temp','press','check','resp','snap','ecg','copia','corrida','agenda','cochilo','semana','ativ']:
                 if t=='ativ': await g.evaluate('GDMSimulaAtiv(SIMH,Pulse,M,S.o)'); await g.evaluate('S.volta()'); await g.wait_for_function("()=>kv('ativ')&&kv('ativ').l.some(x=>Date.now()/1000-x.t1<7200)&&M.step.hist.s==='ok'",timeout=90000); await g.wait_for_timeout(700); await g.evaluate("gdmNative({k:'abre',v:'hoje'})"); await g.click('#recado [data-at]'); await g.wait_for_selector('#at-g path',state='attached',timeout=60000)
                 else: await g.evaluate("v=>gdmNative({k:'abre',v})",t)
                 if nota is not None: await g.evaluate("n=>GDM_NOTA(n)",nota)
