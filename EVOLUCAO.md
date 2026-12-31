@@ -177,6 +177,8 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Os e-mails do GitHub Actions foram desligados na conta dele em 30/12/2026. Os fluxos voltaram a falhar de verdade em qualquer ramo: vermelho é falha, verde é aprovado.
 - Rode antes, no computador, tudo o que der: `node ios/testa-motor.mjs`, `node ios/testa-apple.mjs`, `node build.mjs` e os testes de tela com `roda_aqui.py` (o começo do arquivo diz como preparar). Junte as mudanças e envie poucas vezes.
 - O motivo de uma falha sai no resumo da execução (o `telas` tem três partes) e no `resultado.txt`: ramo `telas`, ou `duo/` no ramo `prova`.
+- De 0h às 5h (São Paulo) os testes de tela andam o relógio da página até as 14h: antes, falhavam porque o treino simulado caía no dia anterior.
+- Visto uma vez, de madrugada: em Sono, no Duo aberto e claro, a frase "Faltaram 1h39..." ficou com contraste 3,81 sobre a cena (o limite do teste é 4,5). Rever quando mexer nessa cena.
 - Faltou máquina `xcode-27`: espere pelo menos meia hora entre uma tentativa e outra.
 
 ## Como o Duo funciona aqui

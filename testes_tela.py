@@ -6,7 +6,9 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=R)); threading.Thread(target=srv.serve_forever,daemon=True).start(); U=f'http://127.0.0.1:{srv.server_port}/index.html'
 # A cena não é desenhada aqui (GDM_LUZ=0): quem confere a luz e a leitura do texto sobre ela é o testes_luz.py.
+# De madrugada (0h às 5h em São Paulo) o treino simulado de uma hora e meia atrás cairia no dia anterior e as contas de "hoje" falhariam: aí o relógio da página anda até as 14h.
 PONTE='''
+(() => { const D0 = Date, h = new D0(); if (window.ANDA || h.getHours() >= 5) return; h.setHours(14, 0, 0, 0); const off = h.getTime() - D0.now(); window.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(D0.now() + off); } static now() { return D0.now() + off; } }; })();
 window.GDM_LUZ = window.GDM_LUZ ?? 0;
 (() => { const D = new Map(JSON.parse(sessionStorage.getItem('D') || '[]')), resp = {}; let M = null, S = null, ci = 0; window.partes = []; window.feitos = []; window.avisos = {}; window.D = D; let DISCO = null;
  const H = { load: (s, k) => D.get(s + '/' + k), save: (s, k, v) => { D.set(s + '/' + k, v); return true; }, del: (s, k) => { D.delete(s + '/' + k); }, keys: s => JSON.stringify([...D.keys()].filter(x => x.startsWith(s + '/') && D.get(x) !== '').map(x => x.slice(s.length + 1))), loadB64: (s, k) => D.get(s + '/' + k) || null, saveB64: (s, k, v) => { D.set(s + '/' + k, v); return true; }, append: (s, k, v) => { D.set(s + '/' + k, btoa(atob(D.get(s + '/' + k) || '') + atob(v))); return true; }, emit: x => setTimeout(() => window.gdmNative && gdmNative(JSON.parse(x)), 0), log() { }, notify: (i, ...a) => { avisos[i] = a; }, unnotify: i => { delete avisos[i]; }, busy() { }, reply: (id, r, e) => { const p = resp[id]; if (!p) return; delete resp[id]; e ? p[1](new Error(e)) : p[0](r); } };
