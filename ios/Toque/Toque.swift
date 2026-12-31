@@ -20,12 +20,12 @@ final class Toque: XCTestCase {
         let sim = mola.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Permitir"])).firstMatch, som = app.webViews.buttons["Som"].firstMatch
         func liga(_ n: String) { // a área da chave inclui o texto; a bolinha fica na ponta direita
             let c = app.webViews.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Tocar no iPhone")).firstMatch
-            XCTAssert(c.waitForExistence(timeout: 60), "não achei a chave"); c.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); _ = sim.waitForExistence(timeout: 12); foto(n)
+            XCTAssert(c.waitForExistence(timeout: 60), "não achei a chave"); c.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); for _ in 0..<60 { if sim.exists || som.exists || app.webViews.buttons["Abrir os Ajustes do iPhone"].exists { break }; sleep(2) }; foto(n) // numa máquina fria a resposta já levou mais de 30 segundos
         }
         liga("2-pedido"); diz("pergunta do iPhone: \(sim.exists)")
         if sim.exists { sim.tap(); sleep(4) } else {
             // O simulador do iOS 27 nega sem perguntar (visto em 30/12/2026, e relatado por outros). No aparelho a pergunta aparece. Aqui vai pelo caminho de quem negou: o botão dos Ajustes.
-            toca(app.webViews.buttons["Abrir os Ajustes do iPhone"].firstMatch, "o botão dos Ajustes", 20); let aj = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); XCTAssert(aj.wait(for: .runningForeground, timeout: 30), "os Ajustes não abriram"); _ = aj.staticTexts.firstMatch.waitForExistence(timeout: 120); sleep(6); foto("2-ajustes-a"); arvore(aj, "2-ajustes-a")
+            toca(app.webViews.buttons["Abrir os Ajustes do iPhone"].firstMatch, "o botão dos Ajustes", 60); let aj = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); XCTAssert(aj.wait(for: .runningForeground, timeout: 90), "os Ajustes não abriram"); _ = aj.staticTexts.firstMatch.waitForExistence(timeout: 120); sleep(6); foto("2-ajustes-a"); arvore(aj, "2-ajustes-a")
             // Os Ajustes abrem devagar e às vezes param no começo da lista: aí o caminho é Apps, GDM Pulse.
             func chave() -> XCUIElement { aj.switches.matching(NSPredicate(format: "label CONTAINS[c] %@", "alarm")).firstMatch }
             func desce(_ t: String, _ exato: Bool) -> Bool { let e = aj.descendants(matching: .any).matching(NSPredicate(format: exato ? "label == %@" : "label CONTAINS %@", t)).firstMatch; for _ in 0..<8 { if e.exists && e.isHittable { e.tap(); sleep(5); return true }; aj.swipeUp(); sleep(1) }; return false }

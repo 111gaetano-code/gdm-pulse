@@ -2,6 +2,8 @@
 # Prova o despertador com o AlarmKit de verdade no simulador: primeiro o dedo (ligar, permitir, travar, tocar, parar), depois as contas do motor. Uso: ios/toque.sh pasta-das-fotos
 set -euo pipefail
 P=$1; . "$P/.id"; rm -rf /tmp/toque; mkdir -p /tmp/toque; ( cd ios/Toque && xcodegen generate -q )
+# A primeira abertura de cada app numa máquina fria leva minutos: esquenta antes.
+ios/abre.sh "$P" "-simular -aba puls" 10; xcrun simctl launch "$ID" com.apple.Preferences >/dev/null; sleep 40; xcrun simctl terminate "$ID" com.apple.Preferences || true
 R=0; xcodebuild test -project ios/Toque/Toque.xcodeproj -scheme Toque -destination "id=$ID" -derivedDataPath ios/toque-dd CODE_SIGNING_ALLOWED=NO > /tmp/toque/xcodebuild.log 2>&1 || R=$?
 grep -E 'TOQUE |error:|Test Case|\*\* TEST' /tmp/toque/xcodebuild.log | cut -c1-300 | tail -40; mkdir -p "$P/toque"; cp /tmp/toque/* "$P/toque/"; [ $R = 0 ]
 ios/abre.sh "$P" "-simular -provar-despertador -aba despertador" 5
