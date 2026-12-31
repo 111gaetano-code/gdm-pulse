@@ -12,6 +12,7 @@ final class Motor {
     let cofre = Cofre()
     private(set) lazy var copia = Copia(cofre, motor: q)
     private(set) lazy var saude = Saude(motor: self)
+    private(set) lazy var despertador = Despertador(motor: self)
     weak var tela: Ponte?
     var aAbrir: String? // tela pedida por um aviso antes de a página carregar
     private var js: JSContext!
@@ -89,6 +90,17 @@ final class Motor {
                 self.q.async { self.chama("sauR", [id, (x as Any?) ?? NSNull(), (y as Any?) ?? NSNull()]) }
             }
         }
+        let desp: @convention(block) (Int, String, String) -> Void = { [weak self] id, op, t in
+            guard let self else { return }
+            let d = self.despertador, a = (try? JSONSerialization.jsonObject(with: Data(t.utf8))) as? [String: Any] ?? [:]
+            Task {
+                var r: String?, e: String?
+                do { r = Motor.json(try await d.faz(op, a)) } catch { e = "\(error)" }
+                let x = r, y = e
+                self.q.async { self.chama("despR", [id, (x as Any?) ?? NSNull(), (y as Any?) ?? NSNull()]) }
+            }
+        }
+        h.setObject(desp, forKeyedSubscript: "desp" as NSString)
         h.setObject(sau, forKeyedSubscript: "saude" as NSString)
         h.setObject(cop, forKeyedSubscript: "cop" as NSString)
         h.setObject(send, forKeyedSubscript: "send" as NSString)
@@ -116,7 +128,7 @@ final class Motor {
         js.setObject(h, forKeyedSubscript: "host" as NSString)
         for f in ["core", "copia", "motor"] + (simulado ? ["simula"] : []) { roda(f) }
         m = js.evaluateScript("var M = GDMMotor(host, Pulse); M")
-        if simulado { js.evaluateScript("var S = GDMSimula(host, Pulse, M, {})"); if ProcessInfo.processInfo.arguments.contains("-corrida") { js.evaluateScript("GDMSimulaCorrida(Pulse, M, S.o)") }; if ProcessInfo.processInfo.arguments.contains("-ativ") { js.evaluateScript("GDMSimulaAtiv(host, Pulse, M, S.o)") }; js.evaluateScript("host.connect()"); if ProcessInfo.processInfo.arguments.contains("-provar-saude") { Task { await self.saude.prova() } }; if ProcessInfo.processInfo.arguments.contains("-provar-copia") { js.evaluateScript("GDMProvaCopia(host, Pulse, M)") } } else { radioBT.inicio() }
+        if simulado { js.evaluateScript("var S = GDMSimula(host, Pulse, M, {})"); if ProcessInfo.processInfo.arguments.contains("-corrida") { js.evaluateScript("GDMSimulaCorrida(Pulse, M, S.o)") }; if ProcessInfo.processInfo.arguments.contains("-ativ") { js.evaluateScript("GDMSimulaAtiv(host, Pulse, M, S.o)") }; js.evaluateScript("host.connect()"); if ProcessInfo.processInfo.arguments.contains("-provar-saude") { Task { await self.saude.prova() } }; if ProcessInfo.processInfo.arguments.contains("-provar-copia") { js.evaluateScript("GDMProvaCopia(host, Pulse, M)") }; if ProcessInfo.processInfo.arguments.contains("-provar-despertador") { js.evaluateScript("GDMProvaDesp(host, Pulse, M)") } } else { radioBT.inicio() }
     }
 
     private func roda(_ nome: String) {
@@ -137,6 +149,7 @@ final class Motor {
     func dados(_ canal: String, _ d: Data) { chama("data", [canal, d.hex]) }
     func batimento(_ d: Data) { chama("hr", [d.hex]) }
     func saudeVeio() { chama("saude", []) }
+    func despMudou() { q.async { self.chama("despMuda", []) } }
     func anota(_ t: String) { NSLog("GDM %@", t) }
 
     // MARK: vindo da tela

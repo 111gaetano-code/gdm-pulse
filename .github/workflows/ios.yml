@@ -8,6 +8,10 @@ on:
       telas:
         description: 'Só estas telas no Duo, com as fotos no registro e sem mexer no ramo "prova". Vazio: todas.'
         default: ''
+      so_despertador:
+        description: 'Só compilar e provar o despertador no iPhone comum'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -43,32 +47,36 @@ jobs:
           mkdir -p Payload && cp -R apa.xcarchive/Products/Applications/GDMPulse.app Payload/ && zip -qry GDM-Pulse.ipa Payload && ls -la GDM-Pulse.ipa
           test -f Payload/GDMPulse.app/PrivacyInfo.xcprivacy && plutil -p apa.xcarchive/Info.plist
           cp -R Payload/GDMPulse.app assinado.app && ./assina.sh poe assinado.app && rm -rf assinado.app
-          plutil -p Payload/GDMPulse.app/Info.plist | grep -E 'Bluetooth|Health|Background|Version|Identifier|bluetooth|fetch|MinimumOS|DTSDK'
+          plutil -p Payload/GDMPulse.app/Info.plist | grep -E 'Bluetooth|AlarmKit|Health|Background|Version|Identifier|bluetooth|fetch|MinimumOS|DTSDK'
       - uses: actions/upload-artifact@v4
         with: { name: ipa, path: ios/GDM-Pulse.ipa }
       # O iPhone de sempre: tem que continuar igual.
       - name: Abrir no iPhone comum com a pulseira simulada
+        env: { SO: '${{ inputs.so_despertador }}' }
         run: |
-          P=prova; ios/fotos.sh comum ios/sim/Build/Products/Debug-iphonesimulator/GDMPulse.app $P; . $P/.id
+          P=prova; ios/fotos.sh comum ios/sim/Build/Products/Debug-iphonesimulator/GDMPulse.app $P; . $P/.id; [ "$SO" = true ] && exit 0
           foto() { ios/abre.sh $P "$2" "$3"; xcrun simctl io $ID screenshot $P/$1.png >/dev/null 2>&1; }
           foto 1-pulseira "-simular -aba puls" 25
-          for a in hoje sono agenda vivo corpo temp press check copia; do foto 2-$a "-simular -aba $a" 6; done
+          for a in hoje sono agenda despertador vivo corpo temp press check copia; do foto 2-$a "-simular -aba $a" 6; done
           for a in corrida sessao vivo; do foto 5-$a "-simular -corrida -aba $a" 20; done
           for a in hoje atividades ativ trajeto; do foto 6-$a "-simular -ativ -aba $a" 15; done
           D=$(xcrun simctl get_app_container $ID br.gdm.pulse data); (cd "$D/Library/Application Support/dados" && find . -type f | xargs ls -la) > $P/arquivos.txt || true
           foto 3-sem-simular "" 5
           grep 'GDM tela' $P/log.txt; test ! -f $P/sem-tela.txt; ! grep 'GDM tela erro' $P/log.txt
           tail -30 $P/arquivos.txt
+      # O alarme do iPhone de verdade (AlarmKit): alguém precisa tocar em Permitir, então aqui entra um teste de toque.
+      - name: Provar o despertador
+        run: ios/toque.sh prova
       # Este app do simulador vai sem a permissão do Saúde de propósito: cada pedido tem que recusar com um motivo, sem derrubar o app.
       - name: Provar que o app aguenta ficar sem o Saúde
-        if: always()
+        if: ${{ always() && !inputs.so_despertador }}
         run: |
           P=prova; . $P/.id; ios/abre.sh $P "-simular -provar-saude -aba puls" 5
           for _ in $(seq 1 60); do grep -q 'prova saude: FIM' $P/log.txt && break; sleep 1; done
           grep 'prova saude' $P/log.txt | cut -c1-200; grep -q 'prova saude: FIM' $P/log.txt; grep -q 'prova saude: lista recusou com' $P/log.txt
       # A cópia de segurança com os arquivos do iPhone de verdade: copia, esvazia o app, restaura, estraga um pacote e confere que ele é recusado.
       - name: Provar a cópia de segurança
-        if: always()
+        if: ${{ always() && !inputs.so_despertador }}
         run: |
           P=prova; . $P/.id; ios/abre.sh $P "-simular -provar-copia -aba copia" 5
           for _ in $(seq 1 240); do grep -qE 'prova copia: (PASSOU|FALHOU)' $P/log.txt && break; sleep 1; done
@@ -82,6 +90,7 @@ jobs:
   # e ela roda só aqui, sem chaves, sem segredos e só com permissão de leitura.
   duo:
     needs: app
+    if: ${{ !inputs.so_despertador }}
     runs-on: xcode-27
     timeout-minutes: 90
     permissions:
@@ -98,7 +107,7 @@ jobs:
           echo "623d9ddc8e0668de344cc243455277e89ef20ae526dd55e8eefa677f6ed10fb3  skills/hinge/scripts/hinge_helper.m" | shasum -a 256 -c -
       - name: Abrir no Duo e passar por todas as posições
         id: duo
-        env: { TEMAS: escuro claro, CLARAS: "${{ github.event_name == 'push' && 'hoje vivo corpo trajeto' || '' }}", TELAS: "${{ inputs.telas || 'hoje sono agenda vivo corpo temp press check resp snap ecg puls copia corrida sessao atividades ativ trajeto' }}" }
+        env: { TEMAS: escuro claro, CLARAS: "${{ github.event_name == 'push' && 'hoje vivo corpo trajeto' || '' }}", TELAS: "${{ inputs.telas || 'hoje sono agenda despertador vivo corpo temp press check resp snap ecg puls copia corrida sessao atividades ativ trajeto' }}" }
         run: |
           ios/xcode.sh; tar -C app -xzf app/app-simulador.tgz; P=prova; H=/tmp/hinge/skills/hinge/scripts/hinge; $H build-helper; ios/fotos.sh duo app/GDMPulse.app $P; . $P/.id; export HINGE_DEVICE=$ID
           # Tela de fora é a 1, a de dentro é a 3.
@@ -132,7 +141,7 @@ jobs:
 
   guardar:
     needs: [app, duo]
-    if: ${{ !cancelled() && needs.app.result == 'success' }}
+    if: ${{ !cancelled() && needs.app.result == 'success' && !inputs.so_despertador }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

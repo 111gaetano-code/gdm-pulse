@@ -6,7 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.14.1"
+    MARKETING_VERSION: "0.15.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
@@ -26,6 +26,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: br.gdm.pulse
         PRODUCT_NAME: GDMPulse
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        OTHER_LDFLAGS: [$(inherited), -weak_framework, AlarmKit] # só existe do iOS 26 em diante
     # O arquivo compila sem assinatura. Quem põe estas permissões no app é o ios/assina.sh, antes de a Apple assinar.
     entitlements:
       path: GDMPulse.entitlements
@@ -42,6 +43,7 @@ targets:
         CFBundleLocalizations: [pt-BR]
         LSRequiresIPhoneOS: true
         NSBluetoothAlwaysUsageDescription: O app conversa com a sua pulseira para ler batimento, sono e bateria.
+        NSAlarmKitUsageDescription: Para o seu despertador tocar neste iPhone na hora que você marcou, também no silencioso e com Foco ligado.
         NSHealthShareUsageDescription: Para mostrar o trajeto, a distância e o batimento dos treinos do Apple Watch junto do batimento da sua pulseira. Fica tudo neste iPhone.
         NSHealthUpdateUsageDescription: O GDM Pulse só lê os seus treinos. Ele não grava nada no app Saúde.
         UIBackgroundModes: [bluetooth-central, fetch]

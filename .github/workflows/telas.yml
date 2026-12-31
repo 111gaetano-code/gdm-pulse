@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [telas, ativ, relogio, cochilo, luz]
+        parte: [telas, ativ, relogio, cochilo, despertador, luz]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, persist-credentials: false }
@@ -36,7 +36,7 @@ jobs:
           F=/tmp/telas; mkdir -p $F
           if [ $PARTE = luz ]; then set -- testes_luz.py $F
           elif [ $PARTE = relogio ]; then set -- testes_relogio.py $F
-          elif [ $PARTE = ativ ]; then set -- testes_ativ.py $F; elif [ $PARTE = cochilo ]; then set -- testes_cochilo.py $F; else set -- testes_tela.py $F; fi
+          elif [ $PARTE = ativ ]; then set -- testes_ativ.py $F; elif [ $PARTE = cochilo ]; then set -- testes_cochilo.py $F; elif [ $PARTE = despertador ]; then set -- testes_despertador.py $F; else set -- testes_tela.py $F; fi
           python3 "$@" 2>&1 | tee $F/$PARTE.txt; exit ${PIPESTATUS[0]}
       - name: Escrever o resultado de verdade
         if: always()

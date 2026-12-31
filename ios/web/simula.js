@@ -33,6 +33,14 @@ root.GDMSimulaRelogio = function (H, P, lista, x = {}) { // lista: [[tipo, come�
   const S = { W, estado: x.estado || 'feito', erro: null, pedidos: [], vigia: false }; const ops = { estado: () => S.estado, pede: () => { S.estado = 'feito'; return true; }, lista: ({ de, ate }) => [...W.values()].map(q => q.w).filter(w => w.t1 > de && w.t0 < ate), treino: ({ id }) => W.get(id).d, vigia: () => S.vigia = true, solta: () => { S.vigia = false; return true; }, pronto: () => true };
   H.saude = (id, op, j) => root.setTimeout(() => { S.pedidos.push(op); let r = null, e = null; try { if (S.erro && op !== 'pronto') throw new Error(S.erro); r = JSON.stringify({ r: ops[op](JSON.parse(j)) }); } catch (y) { e = y.message; } S.M && S.M.sauR(id, r, e); }, x.demora || 3); return S;
 };
+// Despertador do iPhone de mentira, para os testes sem iPhone: guarda, toca na hora e responde como o Despertador.swift.
+root.GDMSimulaDesp = function (H, x = {}) {
+  const S = { pode: x.pode || 'sim', L: new Map(), tocou: [], pos: 0, tirou: 0, pediu: 0, abriu: 0, erro: null, responde: 'sim', mudo: false }, muda = () => root.setTimeout(() => S.M && S.M.despMuda(), 1), estado = () => S.pode !== 'sim' ? { pode: S.pode, marc: [], toca: [] } : { pode: 'sim', marc: [...S.L].filter(([k, v]) => k > 0 && !v).map(y => y[0]).sort((a, b) => a - b), toca: [...S.L].filter(y => y[1]).map(y => Math.abs(y[0])) }; // teste entra com sinal de menos
+  const ops = { estado, ajustes: () => { S.abriu++; return {}; }, pede: () => { S.pediu++; if (S.pode === 'falta') { S.pode = S.responde; muda(); } return estado(); }, testa: ({ seg }) => { if (S.pode === 'sim') { for (const k of [...S.L.keys()]) if (k < 0) S.L.delete(k); S.L.set(-(Math.floor(Date.now() / 1000) + seg), 0); muda(); } return estado(); }, para: () => { let n = 0; for (const [k, v] of [...S.L]) if (v) { S.L.delete(k); n++; } if (n) muda(); return estado(); },
+    acerta: ({ ts }) => { let e = '', n = 0; if (S.pode === 'sim') { for (const [k, v] of [...S.L]) if (k > 0 && !v && !ts.includes(k)) { S.L.delete(k); S.tirou++; n++; } for (const t of ts) if (!S.L.has(t) && t > Date.now() / 1000 + 1) { if (S.erro) { e = S.erro; break; } S.L.set(t, 0); S.pos++; n++; } if (n) muda(); } return { ...estado(), erro: e }; } };
+  H.desp = (id, op, j) => { if (S.mudo) return; root.setTimeout(() => { let r = null, e = null; try { r = JSON.stringify(ops[op](JSON.parse(j))); } catch (y) { e = y.message; } S.M && S.M.despR(id, r, e); }, x.demora || 2); };
+  S.anda = () => { let n = 0; for (const [k, v] of S.L) if (!v && Math.abs(k) <= Date.now() / 1000) { S.L.set(k, 1); S.tocou.push(Math.abs(k)); n++; } if (n) muda(); }; S.marc = () => estado().marc; S.para = () => ops.para(); S.permissao = p => { S.pode = p; if (p !== 'sim') S.L.clear(); muda(); }; return S;
+};
 // Três semanas de treinos de mentira, para a tela de atividades (abrir com -simular -ativ). As antigas vão direto para o iPhone e as de hoje saem da memória da pulseira.
 root.GDMSimulaAtiv = async function (H, P, M, o) {
   const n = Math.floor(Date.now() / 6e4) * 60, d0 = new Date(), dia = (d, h) => new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - d).getTime() / 1000 + Math.round(h * 60) * 60; o.partes = [['parado', n - 190 * 60, n - 164 * 60], ['corrida', n - 92 * 60, n - 48 * 60]];
@@ -61,4 +69,16 @@ root.GDMProvaCopia = async function (H, P, M) {
     await M.copia.cop('teste', { x: 'estraga' }); await M.copia.cop('teste', { x: 'esvazia' }); let ruim = ''; try { await op('copRestaura', 'fora', c.f); } catch (x) { ruim = x.message; } certo(ruim === 'estragada' && (await op('copLista')).vazio, 'recusou a cópia estragada sem mexer no app');
     await op('copRestaura', 'aqui', c.f); igual(antes, 'a cópia de dentro continuou boa'); H.log('prova copia: PASSOU');
   } catch (e) { H.log('prova copia: FALHOU ' + (e && e.message || e)); } };
+// Prova do despertador com o AlarmKit de verdade (abrir com -simular -provar-despertador). A permissão já foi dada pelo dedo de mentira, em ios/Toque.
+root.GDMProvaDesp = async function (H, P, M) {
+  const T = t => new Promise(r => root.setTimeout(r, t)), op = (n, ...a) => M.ops[n](...a), L = t => H.log('prova despertador: ' + t), certo = (c, m) => { if (!c) throw new Error(m); L(m); }, ate = async (f, m, s) => { for (let i = 0; i < s * 4; i++) { if (await f()) return L(m); await T(250); } throw new Error('passou do tempo: ' + m); };
+  const antes = H.load('kv', 'cfg'), poe = async o => { H.save('kv', 'cfg', JSON.stringify({ ...JSON.parse(antes || '{}'), ...o })); M.ops.cfg(); await T(2500); return op('despEstado'); };
+  try { const d = new Date(Date.now() + 3 * 3600e3), h = d.getHours() * 60 + d.getMinutes(), rot = { agenda: [{ id: 1, dias: [0, 1, 2, 3, 4, 5, 6], h, on: true }] };
+    let e = await op('despEstado'); L('permissão no começo: ' + e.pode); certo(e.pode !== 'velho', 'este iOS tem o alarme'); e = await op('despPede'); certo(e.pode === 'sim', 'permitido');
+    e = await poe({ ...rot, toca: { on: true } }); certo(e.marc.length === 7 && !e.erro, 'o iPhone confirmou 7 manhãs'); const w = P.nextWake({ ...rot }, Date.now() / 1000).ts; certo(e.marc[0] === w, 'a primeira é na hora certa');
+    e = await poe({ ...rot, toca: { on: true } }); certo(e.marc.length === 7, 'acertar de novo não repete nenhum'); e = await poe({ ...rot, despertar: true, toca: { on: true, mais: 5 } }); certo(e.marc.length === 7 && e.marc[0] === w + 300, 'com 5 minutos de espera, todos mudam');
+    e = await poe({ ...rot, toca: { on: true }, umavez: { date: P.isoDe(new Date(w * 1000)), h: null } }); certo(e.marc[0] > w + 80000, 'noite sem despertador tira só a dela'); e = await poe({ ...rot, toca: { on: false } }); certo(!e.marc.length, 'desligar tira todos');
+    certo(await op('despTesta') === 'sim', 'teste marcado'); await ate(async () => M.ops.despVe().toca.length, 'TOCANDO', 40); await T(4000); await op('despPara'); await T(1500); certo(!(await op('despEstado')).toca.length, 'o app para o som');
+    L('PASSOU');
+  } catch (e) { L('FALHOU ' + (e && e.message || e)); } H.save('kv', 'cfg', antes || ''); M.ops.cfg(); };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -10,3 +10,5 @@ ios/GDMPulse.entitlements
 *.p12
 *.mobileprovision
 __pycache__
+ios/Toque/Toque.xcodeproj
+ios/toque-dd

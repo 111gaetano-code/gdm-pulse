@@ -1,0 +1,18 @@
+# Um dedo de mentira para o simulador: abre o app pelo identificador, responde aos pedidos do iPhone e olha a tela bloqueada. Não vai no app.
+name: Toque
+options:
+  bundleIdPrefix: br.gdm.toque
+  deploymentTarget: { iOS: "26.1" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  Toque:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Toque.swift]
+schemes:
+  Toque:
+    build: { targets: { Toque: [test] } }
+    test: { targets: [Toque] }
