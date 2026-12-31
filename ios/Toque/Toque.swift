@@ -18,14 +18,19 @@ final class Toque: XCTestCase {
         // A primeira abertura numa máquina fria leva mais de um minuto, e a tela ainda se arruma quando a pulseira simulada termina de entregar.
         XCTAssert(app.webViews.buttons["Vibração"].firstMatch.waitForExistence(timeout: 300), "a tela não abriu"); sleep(12); foto("1-abriu"); arvore(app, "1-app")
         let sim = mola.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Permitir"])).firstMatch, som = app.webViews.buttons["Som"].firstMatch
-        for n in 1...3 where !sim.exists && !som.exists {
+        func liga(_ n: String) { // a área da chave inclui o texto; a bolinha fica na ponta direita
             let c = app.webViews.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Tocar no iPhone")).firstMatch
-            diz("tentativa \(n), chave de verdade: \(c.exists)")
-            XCTAssert(c.waitForExistence(timeout: 60), "não achei a chave") // a área dela inclui o texto; a bolinha fica na ponta direita
-            if n == 2 { app.webViews.staticTexts["Tocar no iPhone"].firstMatch.tap() } else { c.coordinate(withNormalizedOffset: CGVector(dx: n == 1 ? 0.93 : 0.3, dy: 0.5)).tap() }
-            _ = sim.waitForExistence(timeout: 8); foto("2-pedido-\(n)"); arvore(mola, "2-mola-\(n)")
+            XCTAssert(c.waitForExistence(timeout: 60), "não achei a chave"); c.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); _ = sim.waitForExistence(timeout: 12); foto(n)
         }
-        XCTAssert(sim.exists, "o iPhone não perguntou"); sim.tap(); sleep(4); foto("3-ligado"); arvore(app, "3-app")
+        liga("2-pedido"); diz("pergunta do iPhone: \(sim.exists)")
+        if sim.exists { sim.tap(); sleep(4) } else {
+            // O simulador do iOS 27 nega sem perguntar (visto em 30/12/2026, e relatado por outros). No aparelho a pergunta aparece. Aqui vai pelo caminho de quem negou: o botão dos Ajustes.
+            toca(app.webViews.buttons["Abrir os Ajustes do iPhone"].firstMatch, "o botão dos Ajustes", 20); let aj = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); XCTAssert(aj.wait(for: .runningForeground, timeout: 30), "os Ajustes não abriram"); sleep(4); foto("2-ajustes"); arvore(aj, "2-ajustes")
+            let a = aj.switches.matching(NSPredicate(format: "label CONTAINS[c] %@", "alarm")).firstMatch; if !a.waitForExistence(timeout: 10) { aj.swipeUp(); sleep(2) }
+            XCTAssert(a.waitForExistence(timeout: 10), "não achei Alarmes nos Ajustes"); a.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); sleep(3); foto("2-ajustes-ligado")
+            app.activate(); XCTAssert(app.webViews.buttons["Vibração"].firstMatch.waitForExistence(timeout: 120)); sleep(6); foto("2-voltou"); diz("a tela percebeu a permissão: \(!app.webViews.buttons["Abrir os Ajustes do iPhone"].exists)"); liga("2-agora-sim")
+        }
+        XCTAssert(som.waitForExistence(timeout: 30), "não ligou"); foto("3-ligado"); arvore(app, "3-app")
         // tela bloqueada, app aberto e tela de início: o som é do iPhone nos três; aqui se vê o que aparece
         for (i, onde) in ["bloqueado", "aberto", "inicio"].enumerated() {
             app.activate(); toca(app.webViews.buttons["Som"].firstMatch, "Testar, Som"); XCTAssert(acha(app, "Trave a tela").waitForExistence(timeout: 10))
