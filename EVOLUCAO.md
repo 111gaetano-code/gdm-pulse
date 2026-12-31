@@ -4,6 +4,17 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.16.0** (31/12/2026): "Como você acordou?" antes da nota do sono. Era parte da ideia E.
+  - De manhã, a pergunta fica no lugar do número, em Hoje e em Sono. São cinco respostas, de "Muito mal" a "Muito bem", com o sol em cinco alturas. Um toque responde e a nota aparece.
+  - Até ele responder, nada entrega a noite: nem HRV, repouso, horas de sono, gráficos, Histórico ou a luz do céu. O aviso da manhã no iPhone também pergunta em vez de dar o número.
+  - "Ver a nota sem responder" pula, e naquele dia não pergunta mais. Também não pergunta 8 horas depois de acordar, nem se a nota já apareceu.
+  - Depois, Hoje diz como ele acordou, e avisa quando isso não combina com a nota. A resposta não muda a nota nem a prontidão.
+  - Em Sono dá para ver, mudar ou apagar. Resposta mudada depois de ver a nota sai da comparação, porque o número já influenciou.
+  - Em Sono > Histórico, manhãs ruins, normais e boas contra a nota. Com 5 boas e 5 ruins, diz se a nota combina com o que ele sente, ou o que separa mais: horas, HRV ou repouso.
+  - Liga e desliga em Sono > Agenda > Perguntas e avisos. É separada da pergunta da noite, que é sobre o dia.
+  - Entra na cópia de segurança. O formato do que já estava guardado não mudou.
+  - Por que antes da nota: num teste com 63 pessoas com insônia, quem recebeu nota falsa ruim do relógio de manhã terminou o dia com mais sono e cansaço do que quem recebeu nota falsa boa (Gavriloff e outros, 2018, doi.org/10.1111/jsr.12726, resumo no PubMed). E em atletas o que a pessoa relata acompanhou melhor a carga de treino do que as medidas do corpo (Saw e outros, 2016, 56 estudos, doi.org/10.1136/bjsports-2015-094758, resumo no PubMed).
+  - Consertos junto: gráfico que ficava com letras pequenas logo ao virar o Duo agora se refaz sozinho; em Sono, "Noite de hoje" não fica mais em cima da lua quando a noite não tem curva; o teste "queda de sinal" não falha mais por um batimento atrasado; o `testes_luz.py` espera a troca de cena acabar antes da foto, que era a causa do contraste baixo visto uma vez em Sono.
 - **0.15.0** (30/12/2026): despertador do iPhone que toca no silencioso e com Foco ligado. Era a ideia D.
   - Fica em Sono > Agenda, numa parte nova chamada Despertador, junto da vibração da pulseira. Começa desligado: ele liga e o iPhone pede a permissão de alarmes uma vez.
   - Usa o alarme do próprio iPhone (AlarmKit): toca com o app fechado, com a pulseira longe ou sem bateria. Antes era um aviso comum, que o silencioso calava.
@@ -86,14 +97,13 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar na evolução interna do app.
 
-1. "Como você acordou?" antes de mostrar a nota (parte da E).
-2. I. Widget e tela bloqueada.
-3. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
-4. Resumo da semana.
-5. K. Limite do café pela hora de deitar.
-6. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-7. Modo viagem, para troca de fuso.
-8. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
+1. I. Widget e tela bloqueada.
+2. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
+3. Resumo da semana.
+4. K. Limite do café pela hora de deitar.
+5. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
+6. Modo viagem, para troca de fuso.
+7. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
 Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
 
@@ -139,6 +149,12 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 
 - Em quanto tempo a nota sai depois de levantar, com o iPhone na mesa de cabeceira.
 
+## Esperando teste na pulseira: pergunta da manhã
+
+- Se a pergunta aparece na primeira abertura da manhã, junto do aviso, e se a nota sai logo depois do toque.
+- Se ele abrir antes de a noite fechar (uns 20 minutos depois de levantar), a tela diz que a noite ainda não acabou, como antes. A pergunta vem quando a nota ficar pronta, ou quando ele pedir a nota.
+- A comparação com a nota só vale com semanas de resposta.
+
 ## Esperando teste na pulseira: atividades
 
 - O significado do campo de movimento (0 parado, 1 andando, 2 correndo) vem de outros apps abertos, não da WHOOP. Conferir com uma corrida e uma caminhada de verdade.
@@ -178,7 +194,6 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Rode antes, no computador, tudo o que der: `node ios/testa-motor.mjs`, `node ios/testa-apple.mjs`, `node build.mjs` e os testes de tela com `roda_aqui.py` (o começo do arquivo diz como preparar). Junte as mudanças e envie poucas vezes.
 - O motivo de uma falha sai no resumo da execução (o `telas` tem três partes) e no `resultado.txt`: ramo `telas`, ou `duo/` no ramo `prova`.
 - De 0h às 5h (São Paulo) os testes de tela andam o relógio da página até as 14h: antes, falhavam porque o treino simulado caía no dia anterior.
-- Visto uma vez, de madrugada: em Sono, no Duo aberto e claro, a frase "Faltaram 1h39..." ficou com contraste 3,81 sobre a cena (o limite do teste é 4,5). Rever quando mexer nessa cena.
 - Faltou máquina `xcode-27`: espere pelo menos meia hora entre uma tentativa e outra.
 
 ## Como o Duo funciona aqui
@@ -207,6 +222,13 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - O simulador do iOS 27 nega a permissão de alarmes sem perguntar. No aparelho a pergunta aparece. Por isso o `ios/Toque` permite pelos Ajustes.
 - Testes: `ios/testa-despertador.mjs` (roda no `testa-motor.mjs`), `testes_despertador.py` e, no simulador, `ios/toque.sh`: um dedo de mentira (`ios/Toque`) liga, permite, trava a tela, espera tocar e para; depois `-simular -provar-despertador` confere a lista no iPhone. No `ios.yml`, `so_despertador` roda só isso.
 - `node ios/testa-motor.mjs cochilo` (ou outra parte) roda só ela, para fazer várias lado a lado.
+
+## Como a pergunta da manhã funciona aqui
+
+- `tapa()` no `src/app.js` tira da tela os dados da noite de hoje enquanto `pedeAc()` for verdade, e deixa o dia inteiro em `vez`. O que está guardado não muda. Tela nova que leia `days` já fica protegida; quem ler os dias direto do banco precisa passar por `tapa()`.
+- Respostas em `kv/acordou`: `{ dia em que acordou: { v: 1 a 5, t, dv } }`; `dv` é resposta mudada depois de ver a nota. Só a página grava. `P.acordar()` faz a comparação.
+- O aviso da manhã sai de `manha()` no `motor.js`.
+- Testes: `testes_acordou.py` (`PARTE=comum|duo|copia`), `testes_luz.py` e, no simulador, `-simular -acordou`. Sem `-acordou` a pergunta fica desligada nos testes e nas fotos, para as outras telas mostrarem a nota.
 
 ## Como o cochilo funciona aqui
 

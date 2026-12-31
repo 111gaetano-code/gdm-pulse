@@ -1,4 +1,5 @@
 # O texto se lê sobre a cena? Desenha as telas com luz de verdade (WebGL), tira a foto com e sem o texto e mede o contraste de cada texto no pior ponto do fundo.
+# A foto só sai depois que uma cena termina de dar lugar à outra: com a máquina cheia ela pegava as duas misturadas.
 # Também confere que a hora muda só a luz, nunca a nota. Uso: python3 testes_luz.py pasta. METADE=0 ou METADE=1 roda só metade, para dividir o tempo.
 import asyncio,sys,os,json,io
 from testes_tela import MOTOR,POS,U
@@ -23,20 +24,21 @@ async def main():
           nonlocal semluz
           async with fila:
             w,hh,md,_,_=P[pos]; c=await b.new_context(color_scheme=modo,viewport={'width':w,'height':hh},locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); g.on('pageerror',lambda e:erros.append(str(e)))
-            await g.add_init_script(f'window.GDM_LUZ=1;localStorage.setItem("gdm-tema",JSON.stringify(["{cor}","auto"]));window.GDM_HORA={h};window.MEDIDAS={json.dumps(md)};'+MOTOR); await g.goto(U); await g.wait_for_timeout(500); semluz+=await g.evaluate("+('semluz' in document.documentElement.dataset)")
+            ac=nota=='?'; await g.add_init_script(('window.ACORDOU=true;window.GDM_ABA="hoje";' if ac else '')+f'window.GDM_LUZ=1;localStorage.setItem("gdm-tema",JSON.stringify(["{cor}","auto"]));window.GDM_HORA={h};window.MEDIDAS={json.dumps(md)};'+MOTOR); await g.goto(U); await g.wait_for_timeout(500); semluz+=await g.evaluate("+('semluz' in document.documentElement.dataset)")
+            if ac: nota=None; await g.evaluate('S.volta()'); await g.wait_for_selector('#ac-hoje button',timeout=60000) # a pergunta da manhã, em Hoje e em Sono
             if nota is not None and pos=='comum': notas.add(await g.inner_text('#m-main'))
-            for t in ['hoje'] if nota is not None else ['sono','vivo','corpo','puls','temp','press','check','resp','snap','ecg','copia','corrida','agenda','cochilo','ativ']:
+            for t in ['hoje','sono'] if ac else ['hoje'] if nota is not None else ['sono','vivo','corpo','puls','temp','press','check','resp','snap','ecg','copia','corrida','agenda','cochilo','ativ']:
                 if t=='ativ': await g.evaluate('GDMSimulaAtiv(SIMH,Pulse,M,S.o)'); await g.evaluate('S.volta()'); await g.wait_for_function("()=>kv('ativ')&&kv('ativ').l.some(x=>Date.now()/1000-x.t1<7200)&&M.step.hist.s==='ok'",timeout=90000); await g.wait_for_timeout(700); await g.evaluate("gdmNative({k:'abre',v:'hoje'})"); await g.click('#recado [data-at]'); await g.wait_for_selector('#at-g path',state='attached',timeout=60000)
                 else: await g.evaluate("v=>gdmNative({k:'abre',v})",t)
                 if nota is not None: await g.evaluate("n=>GDM_NOTA(n)",nota)
-                await g.wait_for_timeout(1300); T=await g.evaluate(JS); await g.add_style_tag(content=LIMPA); await g.wait_for_timeout(120)
+                await g.wait_for_timeout(1300); await g.wait_for_function("()=>{const c=[...document.querySelectorAll('#cena canvas')];return c.some(e=>e.className==='on')&&c.every(e=>getComputedStyle(e).opacity===(e.className==='on'?'1':'0'))}",timeout=30000); T=await g.evaluate(JS); await g.add_style_tag(content=LIMPA); await g.wait_for_timeout(120)
                 I=Image.open(io.BytesIO(await g.screenshot())).convert('RGB'); await g.evaluate("document.head.lastElementChild.remove()")
                 for s,x0,y0,x1,y1,cr,fl,fs in T:
                     q=(y1-y0)*(.24 if fs>60 else .16); y0+=q; y1-=q; v=[float(z) for z in (fl or cr).split('(')[1][:-1].split(',')]; a=v[3] if len(v)>3 else 1.
                     r=I.crop((max(0,int(x0)),int(y0),min(w,int(x1)+1),int(y1)+1)).resize((max(1,int((x1-x0)/4)),max(1,int((y1-y0)/4))),Image.BOX).tobytes(); px=set(zip(r[::3],r[1::3],r[2::3]))
                     itens.append((round(min(C([z*a+q*(1-a) for z,q in zip(v,x)],x) for x in px),2),fs,pos,h,modo,t,nota,cor,s))
             await c.close()
-        J=[(q,h,'dark',v,'ameixa') for q in('comum','aberto','em-pe') for h in(7,13,17) for v in(20,60,95)]+[('fechado',13,'light',v,cor) for v in(20,95) for cor in('papaia','gelo','carbono')]+[(q,13,'light',None,'ameixa') for q in('comum','fechado','aberto')]
+        J=[(q,h,'dark',v,'ameixa') for q in('comum','aberto','em-pe') for h in(7,13,17) for v in(20,60,95)]+[('fechado',13,'light',v,cor) for v in(20,95) for cor in('papaia','gelo','carbono')]+[(q,13,'light',None,'ameixa') for q in('comum','fechado','aberto')]+[(q,h,m,'?','ameixa') for q in('comum','fechado','aberto','em-pe') for h,m in((7,'dark'),(12,'light'))]
         if os.environ.get('METADE'): J=J[int(os.environ['METADE'])::2]
         await asyncio.gather(*[uma(*j) for j in J]); await b.close()
     ok(not erros,f'nenhum erro {erros[:3]}'); ok(not semluz,'a cena é desenhada com luz de verdade'); ok(len(notas)==1,'a mesma nota de manhã, à tarde e à noite')

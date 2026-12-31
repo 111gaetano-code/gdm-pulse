@@ -12,7 +12,7 @@
 <div id="v-hoje" class="tela">
 <div class="c1">
 <header class="topo"><h1 id="dia"></h1><button class="chip" id="est" data-v="puls"></button></header>
-<section class="painel"><button class="mostr" id="a-main" data-deonde="1"><span class="mc" id="m-main"></span></button><div class="diz"><h2 class="fala" id="fala"></h2><p id="porque"></p></div></section>
+<section class="painel"><button class="mostr" id="a-main" data-deonde="1"><span class="mc" id="m-main"></span></button><div class="diz"><h2 class="fala" id="fala"></h2><p id="porque"></p></div><div class="aco" id="ac-hoje" hidden></div></section>
 <div id="sem7" role="group" aria-label="Escolher o dia"></div>
 </div><div class="c2">
 <div class="bl" id="recado"></div>
@@ -27,7 +27,7 @@
 <div class="c1">
 <header class="topo"><h1>Sono</h1><button class="chip" id="s-dia" data-v="hoje"></button></header>
 <div data-p="noite" data-fixo>
-<section class="painel"><div class="mostr" id="a-sono"><div class="mc" id="m-sono"></div></div><div class="diz"><h2 class="fala" id="s-fala"></h2><p id="s-txt"></p></div></section>
+<section class="painel"><div class="mostr" id="a-sono"><div class="mc" id="m-sono"></div></div><div class="diz"><h2 class="fala" id="s-fala"></h2><p id="s-txt"></p></div><div class="aco" id="ac-sono" hidden></div></section>
 <svg class="g" id="s-rid" role="img" aria-label="Batimento da noite, desenhado como a serra"></svg>
 <div class="nums" id="s-num"></div>
 <div id="f-fita"></div>
@@ -36,14 +36,15 @@
 <div class="seg" data-seg="sono"><button data-s="noite">Noite</button><button data-s="agenda">Agenda</button><button data-s="historico">Histórico</button></div>
 <div data-p="noite">
 <section class="pn lista cc-ent" hidden></section>
+<section class="pn lista" id="ac-lin" hidden></section>
 <div class="bl" id="estudo"></div>
 <div class="bl" id="p-nota"><div class="st"><h2>De onde vem a nota</h2></div><section class="pn lista"><div id="nota"></div><details><summary>Como a nota é feita</summary><p class="mute" style="padding-bottom:16px"><span id="nota-c"></span> A nota junta horas dormidas, consistência, eficiência, calma e inquietação, com pesos 45, 15, 15, 15 e 10. Ela nunca passa mais de 3 pontos do percentual de horas, então dormir pouco não vira nota alta. Os pesos são nossos: nem a WHOOP nem a Oura publicam os delas. Fechada a noite, a nota vale o dia todo: a hora em que você abre o app não muda nada nela.</p></details></section></div>
 <div class="bl" id="p-bat"><div class="st"><h2>Batimento da noite</h2></div><section class="pn"><svg class="g" id="s-svg" style="height:210px" role="img" aria-label="Batimento e momentos acordado na noite"></svg></section></div>
 <div class="bl" id="p-fases"><div class="st"><h2>Fases</h2></div><section class="pn"><svg class="g" id="f-svg" style="height:150px" role="img" aria-label="Fases estimadas ao longo da noite"></svg><div class="nums" id="f-num" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div><p class="mute" id="f-txt"></p><button class="bt fino" id="f-bt"></button></section></div>
 <section class="pn lista" id="s-extra"><details><summary><i class="bd p" style="--c:var(--c-son)" id="fx-ic"></i>O horário está errado?</summary><div style="padding-bottom:16px;display:grid;gap:10px"><div class="op"><label for="fx-a">Dormi às</label><input id="fx-a" type="time"></div><div class="op"><label for="fx-b">Acordei às</label><input id="fx-b" type="time"></div><div class="fila"><button class="bt forte" id="fx-ok" style="flex:1">Corrigir</button><button class="bt" id="fx-no">Voltar ao automático</button></div><p class="mute" id="fx-txt" aria-live="polite"></p></div></details></section>
 </div>
-<div data-p="agenda" hidden><div id="ag-plano" class="ceu"></div><div class="st"><h2>Meta da noite</h2></div><div class="opc" id="ag-meta"></div><div class="st"><h2>Rotina</h2><button id="ag-novo"></button></div><section class="pn lista" id="ag-rot"></section><div class="st"><h2>Despertador</h2></div><section class="pn lista" id="ag-desp"></section><p class="mute" id="ag-txt" aria-live="polite"></p><div class="st"><h2>Avisos da noite</h2></div><section class="pn lista" id="ag-av"></section></div>
-<div data-p="historico" hidden><div class="nums ceu" id="co-num"></div><div class="st"><h2>Últimas 14 noites</h2></div><section class="pn"><svg class="g" id="s-list" style="height:230px" role="img" aria-label="Horário de dormir e acordar nas últimas noites"></svg><p class="mute" id="co-txt"></p></section><div class="st"><h2>Arquivo das noites</h2></div><section class="pn lista" id="arq"></section></div>
+<div data-p="agenda" hidden><div id="ag-plano" class="ceu"></div><div class="st"><h2>Meta da noite</h2></div><div class="opc" id="ag-meta"></div><div class="st"><h2>Rotina</h2><button id="ag-novo"></button></div><section class="pn lista" id="ag-rot"></section><div class="st"><h2>Despertador</h2></div><section class="pn lista" id="ag-desp"></section><p class="mute" id="ag-txt" aria-live="polite"></p><div class="st"><h2>Perguntas e avisos</h2></div><section class="pn lista" id="ag-av"></section></div>
+<div data-p="historico" hidden><div class="nums ceu" id="co-num"></div><div class="st"><h2>Últimas 14 noites</h2></div><section class="pn"><svg class="g" id="s-list" style="height:230px" role="img" aria-label="Horário de dormir e acordar nas últimas noites"></svg><p class="mute" id="co-txt"></p></section><div class="bl" id="ac-hist" hidden></div><div class="st"><h2>Arquivo das noites</h2></div><section class="pn lista" id="arq"></section></div>
 </div>
 </div>
 
