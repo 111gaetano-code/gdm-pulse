@@ -196,11 +196,12 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 
 ## Como o despertador do iPhone funciona aqui
 
-- `ios/Fontes/Despertador.swift` só faz o que o motor manda. `acerta` recebe a lista de horários, tira o que sobrou, põe o que falta e devolve o que o iPhone diz que tem. O horário faz parte do identificador de cada alarme, então não há anotação para ficar velha.
+- `ios/Fontes/Despertador.swift` só faz o que o motor manda. `acerta` recebe a lista de horários, põe o que falta, só depois tira o que sobrou, e devolve o que o iPhone diz que tem. O horário faz parte do identificador de cada alarme, então não há anotação para ficar velha.
 - No `ios/web/motor.js`: `querD` diz as próximas 7 manhãs, `acertaD` manda, `tq` guarda a resposta. Só o que está em `tq.marc` tira o aviso comum "Hora de acordar". Ajuste em `cfg.toca` `{ on, mais }`.
 - É separado do alarme da pulseira (`querAl` e `arma`). Dois toques passam por `toqueD`.
 - Precisa do iOS 26.1. Não usa contagem regressiva nem soneca, porque isso exige uma extensão de widget; se entrar o widget (ideia I), dá para pensar em soneca.
 - Só pede a chave `NSAlarmKitUsageDescription` e a permissão no aparelho. Nada na conta da Apple.
+- O simulador do iOS 27 nega a permissão de alarmes sem perguntar. No aparelho a pergunta aparece. Por isso o `ios/Toque` permite pelos Ajustes.
 - Testes: `ios/testa-despertador.mjs` (roda no `testa-motor.mjs`), `testes_despertador.py` e, no simulador, `ios/toque.sh`: um dedo de mentira (`ios/Toque`) liga, permite, trava a tela, espera tocar e para; depois `-simular -provar-despertador` confere a lista no iPhone. No `ios.yml`, `so_despertador` roda só isso.
 - `node ios/testa-motor.mjs cochilo` (ou outra parte) roda só ela, para fazer várias lado a lado.
 

@@ -25,9 +25,15 @@ final class Toque: XCTestCase {
         liga("2-pedido"); diz("pergunta do iPhone: \(sim.exists)")
         if sim.exists { sim.tap(); sleep(4) } else {
             // O simulador do iOS 27 nega sem perguntar (visto em 30/12/2026, e relatado por outros). No aparelho a pergunta aparece. Aqui vai pelo caminho de quem negou: o botão dos Ajustes.
-            toca(app.webViews.buttons["Abrir os Ajustes do iPhone"].firstMatch, "o botão dos Ajustes", 20); let aj = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); XCTAssert(aj.wait(for: .runningForeground, timeout: 30), "os Ajustes não abriram"); sleep(4); foto("2-ajustes"); arvore(aj, "2-ajustes")
-            let a = aj.switches.matching(NSPredicate(format: "label CONTAINS[c] %@", "alarm")).firstMatch; if !a.waitForExistence(timeout: 10) { aj.swipeUp(); sleep(2) }
-            XCTAssert(a.waitForExistence(timeout: 10), "não achei Alarmes nos Ajustes"); a.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); sleep(3); foto("2-ajustes-ligado")
+            toca(app.webViews.buttons["Abrir os Ajustes do iPhone"].firstMatch, "o botão dos Ajustes", 20); let aj = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); XCTAssert(aj.wait(for: .runningForeground, timeout: 30), "os Ajustes não abriram"); _ = aj.staticTexts.firstMatch.waitForExistence(timeout: 120); sleep(6); foto("2-ajustes-a"); arvore(aj, "2-ajustes-a")
+            // Os Ajustes abrem devagar e às vezes param no começo da lista: aí o caminho é Apps, GDM Pulse.
+            func chave() -> XCUIElement { aj.switches.matching(NSPredicate(format: "label CONTAINS[c] %@", "alarm")).firstMatch }
+            func desce(_ t: String, _ exato: Bool) -> Bool { let e = aj.descendants(matching: .any).matching(NSPredicate(format: exato ? "label == %@" : "label CONTAINS %@", t)).firstMatch; for _ in 0..<8 { if e.exists && e.isHittable { e.tap(); sleep(5); return true }; aj.swipeUp(); sleep(1) }; return false }
+            if !chave().waitForExistence(timeout: 20) {
+                if !acha(aj, "GDM Pulse").exists { diz("Apps: \(desce("Apps", true))"); foto("2-ajustes-b"); arvore(aj, "2-ajustes-b") }
+                diz("GDM Pulse: \(desce("GDM Pulse", false))"); foto("2-ajustes-c"); arvore(aj, "2-ajustes-c")
+            }
+            let a = chave(); XCTAssert(a.waitForExistence(timeout: 30), "não achei Alarmes nos Ajustes"); a.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); sleep(3); foto("2-ajustes-ligado")
             app.activate(); XCTAssert(app.webViews.buttons["Vibração"].firstMatch.waitForExistence(timeout: 120)); sleep(6); foto("2-voltou"); diz("a tela percebeu a permissão: \(!app.webViews.buttons["Abrir os Ajustes do iPhone"].exists)"); liga("2-agora-sim")
         }
         XCTAssert(som.waitForExistence(timeout: 30), "não ligou"); foto("3-ligado"); arvore(app, "3-app")

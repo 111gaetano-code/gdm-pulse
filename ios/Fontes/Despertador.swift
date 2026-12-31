@@ -47,16 +47,15 @@ final class Despertador {
                 "toca": l.filter { $0.state == .alerting }.compactMap { Self.hora($0.id, Self.manha) ?? Self.hora($0.id, Self.teste) }]
     }
 
-    /// Tira o que sobrou, põe o que falta e devolve o que o iPhone diz que ficou. O que está tocando não é mexido.
+    /// Põe o que falta, tira o que sobrou e devolve o que o iPhone diz que ficou. O que está tocando, ou já passou da hora, não é mexido.
     /// Sem permissão não marca nada: marcar faria o iPhone abrir o pedido sozinho, fora de hora.
     @available(iOS 26.1, *) private func acerta(_ quer: Set<Int>) async -> [String: Any] {
         let m = AlarmManager.shared; var erro = ""
         if m.authorizationState == .authorized {
-            do {
-                let l = try m.alarms, tem = Set(l.compactMap { Self.hora($0.id, Self.manha) })
-                for x in l where x.state != .alerting { if let t = Self.hora(x.id, Self.manha), !quer.contains(t) { try? m.cancel(id: x.id) } }
-                for t in quer.subtracting(tem).sorted() where Double(t) > Date().timeIntervalSince1970 + 1 { try await marca(Self.manha, t, "Hora de acordar") }
-            } catch { erro = "\(error)"; motor?.anota("despertador: \(error)") }
+            // Primeiro põe, depois tira: se o app for fechado no meio, sobra alarme, nunca falta.
+            let l = (try? m.alarms) ?? [], tem = Set(l.compactMap { Self.hora($0.id, Self.manha) }), agora = Date().timeIntervalSince1970
+            do { for t in quer.subtracting(tem).sorted() where Double(t) > agora + 1 { try await marca(Self.manha, t, "Hora de acordar") } } catch { erro = "\(error)"; motor?.anota("despertador: \(error)") }
+            for x in l where x.state != .alerting { if let t = Self.hora(x.id, Self.manha), !quer.contains(t), Double(t) > agora { try? m.cancel(id: x.id) } }
         }
         var o = estado(); o["erro"] = erro; return o
     }
