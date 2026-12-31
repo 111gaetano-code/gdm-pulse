@@ -13,6 +13,7 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
   - Botão para testar o som em 10 segundos, com a tela travada.
   - Mudou de fuso: despertadores e avisos se refazem quando o app percebe. Antes, só na próxima conferida.
   - Conserto junto: a Agenda agora mostra na hora quando a pulseira arma ou desarma.
+  - Provado no simulador com o alarme de verdade da Apple: tocou e parou com a tela travada, com o app aberto e na tela de início, e o iPhone confirmou as 7 manhãs.
   - Dois testes antigos falhavam conforme a hora do dia (`testa-corrida` perto da meia-noite, `testa-relogio` por arredondamento). Consertados.
 - **0.14.1** (30/12/2026): só consertos.
   - Duo aberto em pé: o eclipse do Treino volta a ficar em volta do número depois de virar. O iPhone avisa a largura nova com a página ainda na velha, e a cena ficava medida nela. Agora a cena olha o lugar de verdade do número e se mede de novo quando ele muda, sem depender da ordem dos avisos. Vinha da 0.13.0. `testes_tela.py` agora vira o aparelho em três ordens e mede o disco e o número, e as fotos do simulador falham sozinhas se o eclipse sair do lugar.
