@@ -78,8 +78,8 @@ function acertaD() { if (!H.desp) return Promise.resolve(); if (aD) { dD = true;
 function jaD() { const w = vezD(Date.now() / 1000); if (!w) return false; pul.jaAc = w; gravaPul(); log('já acordou: o iPhone não toca'); acertaD(); return true; }
 function toqueD() { if (!H.desp || !(ligaD() || Date.now() - provaD < 3e5) || jaD()) return; desp('para').then(poeD).catch(e => log('despertador do iPhone: ' + msg(e))); }
 const opsD = {
-  despVe: estadoD,   despEstado: async () => { try { poeD(await desp('estado')); } catch { } return estadoD(); },
-  despPede: async () => { poeD(await desp('pede', {}, 6e5)); await acertaD(); return estadoD(); },
+  despVe: estadoD, despEstado: async () => { try { poeD(await desp('estado')); } catch { } return estadoD(); },
+  despPede: async () => { log('pedindo a permissão de alarmes'); try { poeD(await desp('pede', {}, 6e5)); } catch (e) { log('despertador do iPhone: ' + msg(e)); } log('permissão de alarmes: ' + tq.pode); await acertaD(); return estadoD(); },
   despTesta: async () => { provaD = Date.now(); const e = await desp('testa', { seg: 10 }); poeD(e); return e.pode; },
   despPara: async () => { poeD(await desp('para')); return estadoD(); }, despJa: async () => { jaD(); await acertaD(); return estadoD(); }, despAjustes: async () => { await desp('ajustes'); return true; } };
 let armando = null, denovo = false, soltou = false, tentAl = 0;

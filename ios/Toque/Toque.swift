@@ -21,7 +21,9 @@ final class Toque: XCTestCase {
         for n in 1...3 where !sim.exists && !som.exists {
             let c = app.webViews.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Tocar no iPhone")).firstMatch
             diz("tentativa \(n), chave de verdade: \(c.exists)")
-            toca(c.exists ? c : acha(app.webViews.firstMatch, "Tocar no iPhone"), "a chave"); _ = sim.waitForExistence(timeout: 8); foto("2-pedido-\(n)"); arvore(mola, "2-mola-\(n)")
+            XCTAssert(c.waitForExistence(timeout: 60), "não achei a chave") // a área dela inclui o texto; a bolinha fica na ponta direita
+            if n == 2 { app.webViews.staticTexts["Tocar no iPhone"].firstMatch.tap() } else { c.coordinate(withNormalizedOffset: CGVector(dx: n == 1 ? 0.93 : 0.3, dy: 0.5)).tap() }
+            _ = sim.waitForExistence(timeout: 8); foto("2-pedido-\(n)"); arvore(mola, "2-mola-\(n)")
         }
         XCTAssert(sim.exists, "o iPhone não perguntou"); sim.tap(); sleep(4); foto("3-ligado"); arvore(app, "3-app")
         // tela bloqueada, app aberto e tela de início: o som é do iPhone nos três; aqui se vê o que aparece
