@@ -3,8 +3,8 @@ export function casa(D = new Map()) { const H = { D, emits: [], avisos: {}, logs
 { const f = GDMMotor; globalThis.GDMMotor = (H, P) => { H.M = {}; const l = []; H.M.copR = (...a) => l.push(a); const M = f(H, P); H.M = M; l.forEach(a => M.copR(...a)); return M; }; }
 let ci = 0; export const chama = (M, H, op, ...a) => new Promise(r => { const id = ++ci; H.resp[id] = r; M.call(id, op, JSON.stringify(a)); });
 globalThis.GDM_PAUSA = 20; globalThis.GDM_TETO = 200;
-// Sem nada: tudo, um depois do outro. Com o nome de uma parte (base, copia, corrida, ativ, noite, relogio, cochilo, despertador), só ela: dá para rodar várias lado a lado.
-const MODULOS = ['copia', 'corrida', 'ativ', 'noite', 'relogio', 'cochilo', 'despertador'], SO = process.argv[2];
+// Sem nada: tudo, um depois do outro. Com o nome de uma parte (base, copia, corrida, ativ, noite, relogio, cochilo, despertador, sinais), só ela: dá para rodar várias lado a lado.
+const MODULOS = ['copia', 'corrida', 'ativ', 'noite', 'relogio', 'cochilo', 'despertador', 'sinais'], SO = process.argv[2];
 if (process.argv[1].endsWith('testa-motor.mjs') && MODULOS.includes(SO)) { console.log(await (await import(`./testa-${SO}.mjs`)).testa({ casa, chama }) + ` testes de ${SO} ok`); process.exit(0); }
 if (process.argv[1].endsWith('testa-motor.mjs')) {
   const H = casa(), M = GDMMotor(H, P), S = GDMSimula(H, P, M, { primeira: 1, passo: 40 }); 

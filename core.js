@@ -165,6 +165,17 @@ function training(days, date, tag) { // carga dos últimos 7 dias contra a médi
 function signals(r) { // quantos sinais da noite saíram do seu normal para o lado ruim
   const bad = { hrv: z => z <= -1.5, rhr: z => z >= 1.5, resp: z => z >= 1.5, temp: z => z >= 1.5 }, k = Object.keys(bad).filter(x => r.z[x] != null); return { n: k.length, out: k.filter(x => bad[x](r.z[x])) };
 }
+/* Sinais que saem juntos. Um sinal sozinho muda por acaso; HRV baixa, repouso alto e pele mais quente na mesma noite quase nunca.
+   Só fala com duas semanas de noites da própria pulseira nos últimos 45 dias (as noites trazidas da WHOOP usam outra conta) e com a noite inteira: noite cortada sobe o repouso e baixa a HRV sozinha.
+   tres: os três da ideia dele. seq: quantas noites seguidas, contando esta. n: noites que já servem de base. */
+const JUNTAS = 14, TRES = ['hrv', 'rhr', 'temp'], baseDe = (days, date, k) => days.filter(d => d.date < date && d.date >= daysAgo(date, 45) && d.src !== 'whoop' && d[k] != null).length, noitesBase = (days, date) => Math.min(...TRES.map(k => baseDe(days, date, k)));
+function juntos(day, days, cfg, seguidas = 1) {
+  const n = noitesBase(days, day.date), o = { n, falta: Math.max(0, JUNTAS - n), out: [], tres: false, seq: 0 }; if (day.asleep == null || day.asleep < 180 || day.parc || day.mao || day.ab) return o;
+  o.out = signals(readiness(day, days, cfg)).out.filter(k => baseDe(days, day.date, k) >= JUNTAS); o.tres = TRES.every(k => o.out.includes(k)); if (!o.tres) return o; o.seq = 1; if (!seguidas) return o;
+  for (let i = 1; i < 14; i++) { const v = days.find(d => d.date === daysAgo(day.date, i)); if (!v || !juntos(v, days, cfg, 0).tres) break; o.seq++; } return o;
+}
+const NSINAL = { hrv: 'HRV baixa', rhr: 'batimento de repouso alto', resp: 'respiração acelerada', temp: 'pele mais quente' };
+const falaSinais = out => { const L = out.map(k => NSINAL[k]); return { t: ['', '', 'Dois', 'Três', 'Quatro'][L.length] + ' sinais fora do seu normal', s: (L.slice(0, -1).join(', ') + ' e ' + L.at(-1)).replace(/^./, c => c.toUpperCase()) }; };
 function tension(day, days) { // 0 a 3 por hora: batimento parado contra o seu batimento parado de costume
   if (!day.quiet || !day.quiet.length) return null; const past = days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 28) && d.quiet && d.quiet.length).map(d => median(d.quiet.map(x => x[1]))), own = past.length >= 5, ref = own ? median(past) : (day.rhr || 55) + 14;
   return { own, ref: Math.round(ref), h: day.quiet.map(([t, h, n]) => [t, Math.round(clamp((h - ref + 7) / 10, 0, 3) * 10) / 10, n]) };
@@ -498,5 +509,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, acordar, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, acordar, week, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);

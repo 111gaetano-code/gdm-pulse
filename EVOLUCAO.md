@@ -4,6 +4,16 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.17.0** (31/12/2026): aviso quando HRV, batimento de repouso e temperatura da pele saem juntos do normal dele, na mesma noite. Ideia dele.
+  - Em Hoje, o recado diz os sinais e pede para aliviar o treino. Um toque abre cada sinal contra o costume dele, há quantas noites está assim, o que ele marcou na véspera e o que costuma mexer nisso. Nunca diz o motivo.
+  - Vale para o lado do cansaço: HRV baixa, repouso alto e pele mais quente, cada um a 1,5 desvio ou mais. Ao contrário, não avisa.
+  - No iPhone sai um aviso só, no lugar do aviso da manhã. Com "Como você acordou?" esperando resposta, o aviso da manhã continua sem entregar nada, e o dos sinais fica para 8 horas depois de acordar, quando a pergunta já não vale. Se ele abrir a nota antes, não sai.
+  - Liga e desliga o aviso do iPhone em Sono > Agenda > Perguntas e avisos. O recado em Hoje continua.
+  - Só fala com 14 noites da própria pulseira nos últimos 45 dias, e com a noite inteira. Noite cortada sobe o repouso e baixa a HRV sem motivo, e noite trazida da WHOOP usa outra conta. O ajuste diz quantas noites já tem.
+  - O recado que já existia, para dois sinais ou mais, virou o mesmo: segue a mesma regra de noites, ficou mais curto e abre a mesma página.
+  - O formato do que já estava guardado não mudou. Entrou só `cfg.sinais`.
+  - Por que os três juntos: em noites inventadas sem nada de diferente, exigir os três deu perto de 2 avisos por ano, e dois sinais quaisquer, uns 15. O preço é deixar passar casos leves: noite com os três a 2,2 desvios foi pega em metade das vezes.
+  - Fontes (PubMed, resumos): com pulseira em 1.163 pessoas, na covid com sintoma subiram pele, respiração e batimento, e a HRV caiu (Grossmann e outros, 2024, doi.org/10.1371/journal.pone.0292203). Num estudo com 3.318 pessoas, o alerta pelo batimento também tocou por estresse, álcool e viagem (Alavi e outros, 2022, doi.org/10.1038/s41591-021-01593-2). Por isso o app não fala em doença. Revisão de 2026 com 5 ensaios diz que a prova ainda é pouca (Kukreti e outros, doi.org/10.1177/20552076261493246).
 - **0.16.0** (31/12/2026): "Como você acordou?" antes da nota do sono. Era parte da ideia E.
   - De manhã, a pergunta fica no lugar do número, em Hoje e em Sono. São cinco respostas, de "Muito mal" a "Muito bem", com o sol em cinco alturas. Um toque responde e a nota aparece.
   - Até ele responder, nada entrega a noite: nem HRV, repouso, horas de sono, gráficos, Histórico ou a luz do céu. O aviso da manhã no iPhone também pergunta em vez de dar o número.
@@ -97,13 +107,12 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar na evolução interna do app.
 
-1. I. Widget e tela bloqueada.
-2. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
-3. Resumo da semana.
-4. K. Limite do café pela hora de deitar.
-5. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-6. Modo viagem, para troca de fuso.
-7. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
+1. I. Widget e tela bloqueada (espera o ok dele: pede registro novo na conta da Apple).
+2. Resumo da semana.
+3. K. Limite do café pela hora de deitar.
+4. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
+5. Modo viagem, para troca de fuso.
+6. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
 Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
 
@@ -120,7 +129,7 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 
 ## Próximo
 
-- A primeira da lista de ideias.
+- A primeira da lista de ideias que não espera o ok dele.
 
 ## Esperando teste na pulseira
 
@@ -154,6 +163,12 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Se a pergunta aparece na primeira abertura da manhã, junto do aviso, e se a nota sai logo depois do toque.
 - Se ele abrir antes de a noite fechar (uns 20 minutos depois de levantar), a tela diz que a noite ainda não acabou, como antes. A pergunta vem quando a nota ficar pronta, ou quando ele pedir a nota.
 - A comparação com a nota só vale com semanas de resposta.
+
+## Esperando teste na pulseira: três sinais juntos
+
+- Quantas noites por mês dão aviso de verdade, e se ele concorda com elas. Se forem demais ou de menos, mexer no 1,5 de `signals()` ou no `JUNTAS`, no `core.js`.
+- Quanto a pele dele sobe em noite de quarto quente. A pergunta "O quarto estava quente?" espera a resposta dele.
+- A HRV e a respiração com falhas de leitura ainda entram na conta (outra ideia que espera resposta).
 
 ## Esperando teste na pulseira: atividades
 
@@ -229,6 +244,12 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Respostas em `kv/acordou`: `{ dia em que acordou: { v: 1 a 5, t, dv } }`; `dv` é resposta mudada depois de ver a nota. Só a página grava. `P.acordar()` faz a comparação.
 - O aviso da manhã sai de `manha()` no `motor.js`.
 - Testes: `testes_acordou.py` (`PARTE=comum|duo|copia`), `testes_luz.py` e, no simulador, `-simular -acordou`. Sem `-acordou` a pergunta fica desligada nos testes e nas fotos, para as outras telas mostrarem a nota.
+
+## Como o aviso dos três sinais funciona aqui
+
+- `P.juntos(dia, dias, cfg)` no `core.js` decide tudo: `out` são os sinais fora do normal, `tres` diz se são os três da ideia, `seq` conta as noites seguidas e `falta` quantas noites faltam. Tela e motor usam a mesma conta.
+- Tela: `recado()` e `folhaSinais()` no `src/app.js`. Aviso: `manha()`, `tresDe()` e `sinais()` no `ios/web/motor.js`. `pul.sinais` é o dia já avisado ou marcado, e `viuNota` tira o marcado.
+- Testes: `ios/testa-sinais.mjs` (roda no `testa-motor.mjs`), `testes_sinais.py` (`PARTE=comum|duo`) e, no simulador, `-simular -sinais -aba sinais`. As 20 noites de antes são inventadas a partir da noite simulada e somem quando o app abre sem `-sinais`.
 
 ## Como o cochilo funciona aqui
 
