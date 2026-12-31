@@ -4,6 +4,16 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.15.0** (30/12/2026): despertador do iPhone que toca no silencioso e com Foco ligado. Era a ideia D.
+  - Fica em Sono > Agenda, numa parte nova chamada Despertador, junto da vibração da pulseira. Começa desligado: ele liga e o iPhone pede a permissão de alarmes uma vez.
+  - Usa o alarme do próprio iPhone (AlarmKit): toca com o app fechado, com a pulseira longe ou sem bateria. Antes era um aviso comum, que o silencioso calava.
+  - Pode tocar junto com a pulseira, ou 5 ou 10 minutos depois dela. Dois toques na pulseira param o som ou, se ele ainda não tocou, cancelam o de hoje. Quem abre o app nesse intervalo vê "Já levantei".
+  - Segue a rotina, o "só esta noite" e o "dormir sem despertador". As próximas 7 manhãs ficam marcadas no iPhone, e a tela só diz "Marcado" quando ele confirma. Se recusar ou faltar permissão, a tela diz e o aviso comum continua.
+  - O cochilo não encosta nele: mesmo que a pulseira não receba de volta o alarme da manhã, o iPhone toca.
+  - Botão para testar o som em 10 segundos, com a tela travada.
+  - Mudou de fuso: despertadores e avisos se refazem quando o app percebe. Antes, só na próxima conferida.
+  - Conserto junto: a Agenda agora mostra na hora quando a pulseira arma ou desarma.
+  - Dois testes antigos falhavam conforme a hora do dia (`testa-corrida` perto da meia-noite, `testa-relogio` por arredondamento). Consertados.
 - **0.14.1** (30/12/2026): só consertos.
   - Duo aberto em pé: o eclipse do Treino volta a ficar em volta do número depois de virar. O iPhone avisa a largura nova com a página ainda na velha, e a cena ficava medida nela. Agora a cena olha o lugar de verdade do número e se mede de novo quando ele muda, sem depender da ordem dos avisos. Vinha da 0.13.0. `testes_tela.py` agora vira o aparelho em três ordens e mede o disco e o número, e as fotos do simulador falham sozinhas se o eclipse sair do lugar.
   - Em "Foi treino?", os números não ficam mais colados nos botões.
@@ -75,19 +85,18 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar na evolução interna do app.
 
-1. D. Despertador que toca no silencioso e no Foco (AlarmKit, iOS 26 ou mais novo).
-2. "Como você acordou?" antes de mostrar a nota (parte da E).
-3. I. Widget e tela bloqueada.
-4. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
-5. Resumo da semana.
-6. K. Limite do café pela hora de deitar.
-7. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-8. Modo viagem, para troca de fuso.
-9. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
+1. "Como você acordou?" antes de mostrar a nota (parte da E).
+2. I. Widget e tela bloqueada.
+3. Aviso quando temperatura, batimento de repouso e HRV saem juntos do normal.
+4. Resumo da semana.
+5. K. Limite do café pela hora de deitar.
+6. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
+7. Modo viagem, para troca de fuso.
+8. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
 Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
 
-Esperando ele decidir: app do GDM Pulse no próprio Apple Watch, com mapa e batimento ao vivo no pulso (ver "App no relógio", no fim).
+Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" em 30/12; só voltar se ele pedir (ver "App no relógio", no fim).
 
 ## Pausadas por ele (voltar só quando pedir)
 
@@ -105,6 +114,13 @@ Esperando ele decidir: app do GDM Pulse no próprio Apple Watch, com mapa e bati
 ## Esperando teste na pulseira
 
 - Conexão, vibração, alarme, ECG, bateria do carregador e temperatura.
+
+## Esperando teste no iPhone de verdade: despertador
+
+- Se o som sai com a chave no silencioso e com Foco ligado, e se o volume basta para acordar. O volume é o do toque do iPhone, e a Apple não deixa o app mudar. O simulador não tem som.
+- Se toca na hora de manhã, com a tela travada a noite toda. Há relatos no fórum da Apple de atraso de segundos a minutos em apps que marcam muitos alarmes seguidos; aqui é um por dia.
+- Se dois toques na pulseira param o iPhone, e se ela vibra junto.
+- Até ele confirmar, a tela pede outro despertador ligado em dia de corrida.
 
 ## Esperando teste na pulseira: cochilo
 
@@ -177,6 +193,16 @@ Esperando ele decidir: app do GDM Pulse no próprio Apple Watch, com mapa e bati
 - A pulseira entrega do mais antigo para o mais novo. Se o último registro passou do fim da sessão, está completa; se ela respondeu 20 minutos depois do fim e nada chegou, o histórico não veio, e continua tentando por 14 dias.
 - Só existe no app de iPhone: na página web a entrada fica escondida.
 - Testes: `ios/testa-corrida.mjs` (roda no `testa-motor.mjs`), `corrida()` no `testes_tela.py` e, no simulador, `-simular -corrida`.
+
+## Como o despertador do iPhone funciona aqui
+
+- `ios/Fontes/Despertador.swift` só faz o que o motor manda. `acerta` recebe a lista de horários, tira o que sobrou, põe o que falta e devolve o que o iPhone diz que tem. O horário faz parte do identificador de cada alarme, então não há anotação para ficar velha.
+- No `ios/web/motor.js`: `querD` diz as próximas 7 manhãs, `acertaD` manda, `tq` guarda a resposta. Só o que está em `tq.marc` tira o aviso comum "Hora de acordar". Ajuste em `cfg.toca` `{ on, mais }`.
+- É separado do alarme da pulseira (`querAl` e `arma`). Dois toques passam por `toqueD`.
+- Precisa do iOS 26.1. Não usa contagem regressiva nem soneca, porque isso exige uma extensão de widget; se entrar o widget (ideia I), dá para pensar em soneca.
+- Só pede a chave `NSAlarmKitUsageDescription` e a permissão no aparelho. Nada na conta da Apple.
+- Testes: `ios/testa-despertador.mjs` (roda no `testa-motor.mjs`), `testes_despertador.py` e, no simulador, `ios/toque.sh`: um dedo de mentira (`ios/Toque`) liga, permite, trava a tela, espera tocar e para; depois `-simular -provar-despertador` confere a lista no iPhone. No `ios.yml`, `so_despertador` roda só isso.
+- `node ios/testa-motor.mjs cochilo` (ou outra parte) roda só ela, para fazer várias lado a lado.
 
 ## Como o cochilo funciona aqui
 

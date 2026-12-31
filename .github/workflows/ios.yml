@@ -141,7 +141,7 @@ jobs:
 
   guardar:
     needs: [app, duo]
-    if: ${{ !cancelled() && needs.app.result == 'success' && !inputs.so_despertador }}
+    if: ${{ !cancelled() && (needs.app.result == 'success' || inputs.so_despertador) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -150,14 +150,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: tudo }
       - name: Guardar provas e publicar o app
-        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', TELAS: '${{ inputs.telas }}' }
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', TELAS: "${{ inputs.so_despertador && 'despertador' || inputs.telas }}" }
         run: |
-          mkdir -p p; for d in comum duo duo/escuro duo/claro; do [ -d tudo/fotos-$d ] || continue; mkdir -p p/$d; find tudo/fotos-$d -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' \) -exec cp {} p/$d/ \; ; done
+          mkdir -p p; for d in comum comum/toque duo duo/escuro duo/claro; do [ -d tudo/fotos-$d ] || continue; mkdir -p p/$d; find tudo/fotos-$d -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -exec cp {} p/$d/ \; ; done
           sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
           find p -name '*.png' -exec mogrify -resize '1400x1400>' {} \; || true
           cp tudo/ipa/GDM-Pulse.ipa p/ 2>/dev/null || true
           if [ -n "$TELAS" ]; then
-            find p -name '*.png' -exec mogrify -format webp -quality 60 {} \; ; T=$(find p -name '*.webp' -o -name '*.txt' | tar cf - -T - | base64 -w 6000 | sed 's/^/FOTO:/'); echo "$T"; exit 0
+            find p -name '*.png' -exec mogrify -format webp -quality 60 {} \; ; T=$(find p -name '*.webp' -o -name '*.txt' -o -name '*.log' | tar cf - -T - | base64 -w 6000 | sed 's/^/FOTO:/'); echo "$T"; exit 0
           fi
           (cd p && git init -q -b prova && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "prova ${{ github.run_number }}" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO" prova)
           [ "$GITHUB_REF" = refs/heads/main ] && [ -f p/GDM-Pulse.ipa ] || exit 0

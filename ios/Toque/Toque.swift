@@ -7,7 +7,7 @@ final class Toque: XCTestCase {
 
     func foto(_ n: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/toque/\(n).png")) }
     func diz(_ t: String) { NSLog("TOQUE %@", t) }
-    func acha(_ a: XCUIApplication, _ t: String) -> XCUIElement { a.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", t)).firstMatch }
+    func acha(_ a: XCUIElement, _ t: String) -> XCUIElement { a.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", t)).firstMatch }
     func toca(_ e: XCUIElement, _ oque: String, _ s: Double = 60) { XCTAssert(e.waitForExistence(timeout: s), "não achei " + oque); e.tap() }
 
     override func setUp() { continueAfterFailure = false; try? FileManager.default.createDirectory(atPath: "/tmp/toque", withIntermediateDirectories: true) }
