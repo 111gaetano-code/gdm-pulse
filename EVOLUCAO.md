@@ -4,6 +4,17 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.20.0** (1/1/2027): modo viagem, com o fuso guardado em cada noite. Ideia dele, e o conserto R do estudo de 31/12.
+  - Defeito: o app lia toda noite, mesmo antiga, no fuso em que o iPhone estava agora. Depois de um voo, o costume, a nota (parte do horário), a hora de deitar, a semana e os gráficos mudavam sozinhos. Agora cada noite é lida no relógio do lugar em que ele dormiu, e a tela diz quando é de outro fuso.
+  - Entrou também no mesmo conserto: batimento mais baixo, "Como você acordou?", telas à noite, pressão pela hora do dia, limite do café, a data de cada dia e a hora dos pontos no arquivo de noites.
+  - Uma linha em Hoje (e em Sono > Agenda) diz quanto o sono já se ajustou, como "1 h de 3 h". O toque mostra noite a noite. Aparece a partir de 2 horas de diferença, ao chegar e enquanto ajusta, no máximo 15 dias. Na volta também, se ele ficou 3 dias ou mais fora.
+  - A medida é o meio do sono no relógio local (média das 2 últimas noites) contra o costume de casa (5 noites ou mais). É a hora em que ele dorme, não o relógio do corpo, e a página diz isso.
+  - Viagem de até 2 dias: o app não pede ajuste e diz para ficar no horário de casa.
+  - Nota do sono: o horário vale pelo que estiver mais perto, o relógio daqui ou o de antes. Trocar de fuso não tira ponto.
+  - Despertador, avisos e alarme da pulseira continuam na mesma hora do relógio, agora a do lugar. Refazem-se assim que o app percebe a mudança.
+  - Formato: o que já estava guardado não mudou. Entraram `kv/fusos` (a lista de mudanças de fuso) e `fz` na noite (nome do fuso e minutos à frente do UTC no começo e no fim). Noite de antes desta versão não tem `fz` e não foi regravada: é lida no fuso em que o iPhone estava ao atualizar. Se alguma delas foi em viagem, a hora dela continua errada como já era.
+  - Em 1.980 contas com noites inventadas, sem troca de fuso, nota, prontidão, plano, café e semana deram igual à 0.19.0.
+  - Fontes: Willoughby e outros, Sleep 2025 (doi.org/10.1093/sleep/zsaf077; só o resumo; 64.847 viagens de 57.240 pessoas com Oura): a duração volta em uns 2 dias, o horário não tinha voltado todo em 15, pior para o leste. CDC, Yellow Book, jet lag: conta a partir de 2 fusos; viagem curta, de até 2 dias, ficar no horário de casa; uns 1 h por dia para o leste e 1h30 para o oeste. São médias de grupos.
 - **0.19.0** (1/1/2027): até que horas tomar café, e a hora em que o batimento ficou mais baixo na noite. Ideia K.
   - Café: uma linha em Hoje, das 5h até o limite, e em Sono > Agenda o dia todo. O toque explica, com o limite de uma dose forte e o que os estudos dizem. Nenhum aviso novo no iPhone.
   - A conta é a hora de deitar do plano menos 8h48 (café comum, uns 100 mg) ou 13h12 (uns 200 mg de uma vez), arredondada para mais cedo de 15 em 15 minutos. Treino e cochilo do dia não mexem nela, para o limite não andar depois que ele já tomou o café. Sem despertador vale o horário de costume; sem os dois, a linha não aparece.
@@ -139,8 +150,7 @@ Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar 
 
 1. I. Widget e tela bloqueada (espera o ok dele: pede registro novo na conta da Apple).
 2. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-3. Modo viagem, para troca de fuso.
-4. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
+3. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
 Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
 
@@ -205,7 +215,14 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 
 - O primeiro aviso de domingo às 19h, com o app fechado, e se a lição faz sentido para ele.
 - Quanto as noites dele variam de verdade. Se nunca aparecer mudança clara, ou se aparecer demais, mexer no `CLARO` do `core.js`.
-- Em viagem com troca de fuso a hora de dormir ainda é lida no fuso de agora (ideia R). Com "Viagem" marcada na pergunta da noite, a lição do horário não sai.
+- Semana com troca de fuso de 1 hora ou mais, ou com "Viagem" marcada na pergunta da noite, não dá lição de horário.
+
+## Esperando teste numa viagem de verdade
+
+- Se a mudança de fuso é notada com o app fechado. Ele só percebe quando acorda (pulseira por perto ou app aberto); se ficou fechado à força durante o voo, a mudança entra com a hora em que abrir.
+- Noite no avião: o sono conta no fuso em que começou, e a pulseira sozinha pode marcar menos do que ele dormiu.
+- Se o "1 h de 3 h" combina com o que ele sente, e se a linha em Hoje ajuda ou sobra.
+- O alarme da pulseira depois da troca de fuso, na primeira manhã.
 
 ## Esperando teste na pulseira: café e batimento mais baixo
 
@@ -312,6 +329,15 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - `P.fundo(dia)` acha os 10 minutos seguidos mais calmos, os mesmos do batimento de repouso; `P.fundoDe(dia, dias)` compara com as últimas noites inteiras da pulseira. `jeito`: igual, tarde, cedo, largo (noite plana) ou parte (noite que não veio inteira).
 - Tela: `linhaCafe()`, `folhaCafe()`, `perCafe()`, `linhaFundo()` e `folhaFundo()` no `src/app.js`. Nada é guardado além do `cafeA` na resposta.
 - Testes: `ios/testa-cafe.mjs` (roda no `testa-motor.mjs`) e `testes_cafe.py` (`PARTE=comum|duo`).
+
+## Como o fuso e a viagem funcionam aqui
+
+- `core.js` guarda a lista `FUSOS` (segundo em que foi visto, nome, minutos à frente do UTC). O `motor.js` põe uma linha nova quando o iPhone muda (`olhaFuso()`), grava em `kv/fusos` e avisa a tela. `veFuso()` refaz agenda, alarme e os 3 últimos dias.
+- Hora e data de qualquer instante: `P.diaEm(s)`, `P.minDia(s)`, `P.naHora(dia, minutos)`. Hora de uma noite: `P.horaN(d, 'start')` e `P.meioN(d)`. Não use `new Date(x).getHours()` nem `toLocaleDateString` para noite guardada: isso lê no fuso de agora.
+- Na ida para o oeste o relógio repete horas: `naHora` usa a última. Para o leste pula horas: usa o instante da mudança. Assim os dias ficam grudados, sem buraco nem sobra, e um dia pode ter mais ou menos de 24 horas.
+- `P.carimbo(d)` põe o `fz` só em noite que acabou depois da primeira linha da lista. Cópia: `fusos` está na lista `KV`, e a restauração junta as duas listas (`P.juntaFusos`). Cópia antiga, sem ela, continua abrindo.
+- `P.viagem(dias, agora)` faz a conta do ajuste. Casa é o fuso em que ele passou mais tempo nos últimos 60 dias. Parada de menos de um dia não conta como lugar.
+- Simulação: `-simular -viagem` (`GDMSimulaViagem`: ajuste, chegou, pronto, sem, volta). Testes: `ios/testa-viagem.mjs` (no `testa-motor.mjs`) e `testes_viagem.py` (`PARTE=comum|duo`).
 
 ## Como o cochilo funciona aqui
 

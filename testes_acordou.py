@@ -12,8 +12,8 @@ def ok(c,m):
     n+=1; print('ok',m,flush=True)
 # 20 noites inventadas antes de hoje e respostas para algumas: manhã ruim quando a noite foi curta
 PASSADO="""(q)=>{const h=Pulse.isoDe(new Date()),R={};for(const d of example())if(d.date<h){const{nota,nk,...o}=d;D.set('days/'+d.date,JSON.stringify({...o,src:'pulseira',f:o.end+1200,vista:1}));const i=Math.round((new Date(h)-new Date(d.date))/864e5);if(i<=q)R[d.date]={v:o.asleep<400?i%2?1:2:i%4?i%2?4:5:3,t:o.end+1500}}D.set('kv/acordou',JSON.stringify(R));gdmNative({k:'restaurou'})}"""
-async def nova(b,modo='dark',w=393,h=852,med=COMUM,passado=14,pergunta=True,antes=''):
-    c=await b.new_context(color_scheme=modo,viewport={'width':w,'height':h},device_scale_factor=2 if w==393 else 1,locale='pt-BR',timezone_id='America/Sao_Paulo'); g=await c.new_page(); g.er=[]; g.on('pageerror',lambda e:g.er.append(str(e))); g.on('console',lambda m:m.type=='error' and g.er.append(m.text)); g.set_default_timeout(20000)
+async def nova(b,modo='dark',w=393,h=852,med=COMUM,passado=14,pergunta=True,antes='',fuso='America/Sao_Paulo'):
+    c=await b.new_context(color_scheme=modo,viewport={'width':w,'height':h},device_scale_factor=2 if w==393 else 1,locale='pt-BR',timezone_id=fuso); g=await c.new_page(); g.er=[]; g.on('pageerror',lambda e:g.er.append(str(e))); g.on('console',lambda m:m.type=='error' and g.er.append(m.text)); g.set_default_timeout(20000)
     await g.add_init_script(f'window.ACORDOU={json.dumps(pergunta)};{antes};'+RELOGIO+'window.MEDIDAS='+json.dumps(med)+';'+MOTOR); await g.goto(U); await g.wait_for_function('()=>window.S'); await g.wait_for_timeout(250)
     if passado: await g.evaluate(PASSADO,passado); await g.wait_for_timeout(200)
     await g.evaluate('S.volta()'); await g.wait_for_function("()=>M.step.hist&&M.step.hist.s==='ok'&&[...D.keys()].includes('days/'+Pulse.isoDe(new Date()))&&!(kv('tocados')||[]).length",timeout=60000)

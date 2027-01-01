@@ -2,7 +2,7 @@
 // Regras: uma cópia só passa a valer quando todos os pacotes estão gravados e conferidos; restaurar só junta, nunca apaga o que é mais novo.
 (function (root) {
 'use strict';
-const KV = ['cfg', 'diary', 'snaps', 'fixes', 'press', 'calc', 'marcas', 'ativ', 'relogio', 'cochilos', 'acordou'], EXT = '.gdmcopia', DIA = 864e5;
+const KV = ['cfg', 'diary', 'snaps', 'fixes', 'press', 'calc', 'marcas', 'ativ', 'relogio', 'cochilos', 'acordou', 'fusos'], EXT = '.gdmcopia', DIA = 864e5;
 const two = n => String(n).padStart(2, '0'), mes = t => new Date(t * 1000).toISOString().slice(0, 7);
 
 /* o que existe no app, separado em pacotes: horas por dia, o resto por mês */
@@ -92,7 +92,8 @@ root.GDMCopia = function (H, P, X) {
   // Pode parar no meio e recomeçar: cada passo só acrescenta.
   async function aplica(denovo) {
     const m = get('kv', 'restaurando'), tinha = new Set(m.tinha), S = await cop('palco'), J = await cop('junta'), mexeu = new Set(denovo ? m.tinha : []),  n = { horas: J.novos.length, dias: 0, ses: 0, ecg: 0, gps: 0 };
-    const pega = async k => JSON.parse((await cop('pega', { k })).t), datas = h => { const d = new Date(h * 3.6e6); return [iso(d), iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))]; };
+    const pega = async k => JSON.parse((await cop('pega', { k })).t), datas = h => { const d = P.diaEm(h * 3600); return [d, P.daysAgo(d, -1)]; };
+    if (S.kv.includes('fusos')) { const l = P.juntaFusos(get('kv', 'fusos') || [], await pega('kv/fusos')); put('kv', 'fusos', l); P.fusos(l); } // primeiro os fusos: é por eles que cada hora acha o seu dia
     for (const k of J.dif) { const c = P.unpack(un64((await cop('pega', { k: 'hours/' + k, b: 1 })).b)), a = P.unpack(un64(H.loadB64('hours', k))), r = P.merge(c, a); if (r.length > new Set(a.map(x => x.ts)).size) { if (!H.saveB64('hours', k, b64(P.pack(r)))) throw new Error('o iPhone não gravou os registros'); datas(+k).forEach(x => mexeu.add(x)); n.horas++; } await nap(0); }
     for (const k of J.novos) for (const x of datas(+k)) if (tinha.has(x)) mexeu.add(x);
     for (const k of S.days) { const c = await pega('days/' + k), a = get('days', k); if (!a || (a.src === 'whoop' && c.src !== 'whoop')) { put('days', k, c); n.dias++; } }

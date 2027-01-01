@@ -96,6 +96,34 @@ const quant = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, 
 const median = a => quant(a, .5);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
+/* ---------- fuso: que horas eram onde ele estava ----------
+   Os registros são em hora universal. Para dizer "dormiu às 23h" é preciso saber em que fuso ele estava naquele momento, e não em qual o iPhone está agora.
+   FUSOS é a lista de mudanças, da mais antiga para a mais nova: [segundo em que o app viu, nome do fuso, minutos à frente da hora universal]. Quem grava é o motor, em kv/fusos.
+   O último é o de agora, e nele vale a conta do próprio iPhone. O que é de antes do primeiro fica no primeiro: é o fuso do aparelho quando isto passou a existir, que é como essas noites já eram lidas.
+   Cada noite também leva o dela: fz = [nome, minutos no começo, minutos no fim]. Noite antiga fica sem, e nada é reescrito. */
+let FUSOS = []; const FMT = new Map(), FDIA = new Map(), aqui = t => -new Date(t * 1000).getTimezoneOffset(), nomeAqui = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
+function leFuso(nome, t) { let f = FMT.get(nome); if (!f) FMT.set(nome, f = new Intl.DateTimeFormat('en-US', { timeZone: nome, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })); const p = {}; t = Math.floor(t / 60) * 60; for (const x of f.formatToParts(new Date(t * 1000))) p[x.type] = +x.value; return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) / 1000 - t) / 60); }
+function noFuso(f, t) { // minutos à frente da hora universal no fuso f, no momento t, com o horário de verão de lá
+  if (!f) return aqui(t); if (!f[1]) return f[2]; try { const d = Math.floor(t / 86400), k = f[1] + d; let e = FDIA.get(k); if (e === undefined) { const a = leFuso(f[1], d * 86400), b = leFuso(f[1], d * 86400 + 86400); FDIA.set(k, e = a === b ? a : null); } return e ?? leFuso(f[1], t); } catch { return f[2]; }
+}
+const fusoEm = t => { let i = FUSOS.length - 1; while (i > 0 && FUSOS[i][0] > t) i--; return FUSOS[i] || null; }, desvio = t => { const f = fusoEm(t); return !f || f === FUSOS[FUSOS.length - 1] ? aqui(t) : noFuso(f, t); };
+const volta = (x, n) => (x % n + n) % n, curto = m => volta(m + 720, 1440) - 720; // curto: diferença entre dois horários pelo lado mais perto
+const diaEm = t => new Date((Math.floor(t) + desvio(t) * 60) * 1000).toISOString().slice(0, 10), minDia = t => volta(Math.floor(t / 60) + desvio(t), 1440); // o dia e o minuto do dia, no relógio de onde ele estava
+// O momento em que o relógio dele marcou aquela hora daquele dia. Para trás, o relógio passa duas vezes pela mesma hora: vale a última. Para a frente, ele pula horas: vale o instante do pulo. Assim os dias ficam um depois do outro, sem buraco.
+function naHora(date, min) {
+  const [y, m, d] = date.split('-').map(Number), ja = Math.round(new Date(y, m - 1, d, Math.floor(min / 60), min % 60).getTime() / 1000); let i = FUSOS.length - 1; if (i < 1 || ja >= FUSOS[i][0]) return ja;
+  const u = Date.UTC(y, m - 1, d) / 1000 + min * 60; for (let z = FUSOS[i][0]; i-- > 0; z = FUSOS[i][0]) { const f = FUSOS[i], a = noFuso(f, u - 129600), b = noFuso(f, u + 129600), ta = u - a * 60, tb = u - b * 60, t = a === b || noFuso(f, ta) === a || noFuso(f, tb) !== b ? ta : tb; if (!i || t >= f[0]) return Math.min(t, z); }
+}
+const fusos = l => { if (l) FUSOS = l.filter(x => Array.isArray(x) && isFinite(x[0]) && isFinite(x[2])).sort((a, b) => a[0] - b[0]); return FUSOS.map(x => [...x]); };
+// Anota o fuso do iPhone se ele for outro. Devolve se mudou. Nome que não combina com o relógio não serve: fica só o número.
+function fusoVe(t, nome = nomeAqui(), d = aqui(t)) {
+  t = Math.floor(t); if (nome) { let n = null; try { n = leFuso(nome, t); } catch { } if (n !== d) nome = ''; } const u = FUSOS[FUSOS.length - 1]; if (u && (nome ? u[1] === nome : noFuso(u, t) === d)) return false;
+  if (u && t <= u[0]) FUSOS = juntaFusos(FUSOS.slice(0, -1), [[u[0], nome, d]]); else FUSOS = FUSOS.concat([[t, nome, d]]); return true;
+}
+const juntaFusos = (a, b) => a.concat(b).filter(x => Array.isArray(x)).sort((x, y) => x[0] - y[0]).filter((x, i, l) => !i || x[1] !== l[i - 1][1] || x[2] !== l[i - 1][2]);
+const carimbo = o => { if (o && o.start && FUSOS.length && o.end >= FUSOS[0][0]) o.fz = [(fusoEm(o.start) || [])[1] || '', desvio(o.start), desvio(o.end)]; return o; };
+const fusoN = (d, k = 'start') => d.fz ? d.fz[k === 'end' ? 2 : 1] : desvio(d[k]), horaN = (d, k) => volta(Math.floor(d[k] / 60) + fusoN(d, k), 1440), meioN = d => volta(Math.floor((d.start + d.end) / 120) + fusoN(d, 'end'), 1440); // o relógio local daquela noite: dormiu, acordou e o meio do sono
+
 function rmssd(rr, minPairs = 20) {
   let s = 0, n = 0; for (let i = 1; i < rr.length; i++) { const a = rr[i - 1], b = rr[i]; if (a < 300 || a > 2000 || b < 300 || b > 2000 || Math.abs(b - a) > .2 * a) continue; s += (b - a) ** 2; n++; }
   return n >= minPairs ? Math.sqrt(s / n) : null;
@@ -213,7 +241,7 @@ function acordar(days, resp) { // como ele disse que acordou contra a noite. Res
 const CLARO = 2.7, PISO = { asleep: 15, nota: 4, hrv: 2, rhr: 1.5, load: 6, hor: 15 };
 function difere(a, b, varia) { if (!a.length || !b.length) return { d: null }; const d = mean(a) - mean(b), s = varia.length >= 10 ? sd(varia) : 0; return { d, claro: s > 0 && Math.abs(d) / (s * Math.sqrt(1 / a.length + 1 / b.length)) >= CLARO }; }
 function week(days, date) { const v = (a, z, k) => days.filter(d => d.date >= daysAgo(date, a) && d.date <= daysAgo(date, z) && d[k] != null).map(d => d[k]), m = l => l.length >= 3 ? mean(l) : null; return ['hrv', 'rhr', 'asleep', 'load'].map(k => { const a = v(6, 0, k), b = v(13, 7, k), x = m(a), y = m(b), d = x != null && y != null ? x - y : null; return { k, now: x, before: y, igual: d != null && Math.abs(d) < PISO[k], claro: d != null && k !== 'load' && Math.abs(d) >= PISO[k] && !!difere(a, b, v(41, 0, k)).claro }; }); }
-const minDia = t => { const d = new Date(t * 1000); return d.getHours() * 60 + d.getMinutes(); }, segunda = date => { const [y, m, d] = date.split('-').map(Number); return daysAgo(date, (new Date(y, m - 1, d).getDay() + 6) % 7); };
+const segunda = date => { const [y, m, d] = date.split('-').map(Number); return daysAgo(date, (new Date(y, m - 1, d).getDay() + 6) % 7); };
 const volta24 = a => { const c = Math.atan2(mean(a.map(x => Math.sin(x / 720 * Math.PI))), mean(a.map(x => Math.cos(x / 720 * Math.PI)))) * 720 / Math.PI, mid = (c + 1440) % 1440, dif = a.map(x => ((x - c + 2160) % 1440 + 1440) % 1440 - 720); return { mid, dif, sd: Math.sqrt(mean(dif.map(d => d * d))) }; }; // média e variação de horários, sem se perder na meia-noite
 /* Resumo da semana, de segunda a domingo, contra a anterior, e uma lição só.
    Entram noites inteiras: cortada (parc) ou com a nota pedida antes da hora (mao) fica fora, e as trazidas da WHOOP não se misturam com as da pulseira, porque usam outra conta.
@@ -222,7 +250,7 @@ const MINSEM = 4, KSEM = ['asleep', 'nota', 'hrv', 'rhr', 'hor', 'load'];
 function semanas(days, cfg, seg, x) {
   const by = new Map(days.map(d => [d.date, d])), S = i => [...Array(7)].map((_, j) => by.get(daysAgo(seg, 7 * i - j)) || null), noite = d => d && d.asleep != null && !d.parc && !d.mao && !d.ab && d.date <= x.hoje, A = S(0), propria = A.some(d => noite(d) && d.src !== 'whoop'), vale = d => noite(d) && (d.src !== 'whoop') === propria;
   const carga = d => d && d.load != null && d.date <= x.hoje && (d.date < x.hoje || x.h >= 18) && !(d.cover != null && d.cover < 60) && !(x.fora && x.fora.has(d.date));
-  const val = (d, k) => k === 'load' ? carga(d) ? d.load : null : !vale(d) ? null : k === 'nota' ? d.nota ?? (sleepScore(d, days, cfg) || {}).score ?? null : k === 'hor' ? d.start ? minDia(d.start) : null : d[k] ?? null;
+  const val = (d, k) => k === 'load' ? carga(d) ? d.load : null : !vale(d) ? null : k === 'nota' ? d.nota ?? (sleepScore(d, days, cfg) || {}).score ?? null : k === 'hor' ? d.start ? horaN(d, 'start') : null : d[k] ?? null;
   return { A, B: S(1), val, vale, by };
 }
 function resumo(days, diary, cfg, seg, x) { // x.leve: sem a nota do sono, que custa caro e a escolha da lição não usa
@@ -230,7 +258,7 @@ function resumo(days, diary, cfg, seg, x) { // x.leve: sem a nota do sono, que c
   const { A, B, val, vale } = semanas(days, cfg, seg, x), fim = daysAgo(seg, -6), n = A.filter(vale).length, m = B.filter(vale).length, r = { seg, fim, aberta: x.hoje < fim || (x.hoje === fim && x.h < 18), n, m, falta: Math.max(0, MINSEM - n), L: {}, dia: {}, era: {} }, ult = days.filter(d => d.date <= fim && d.date > daysAgo(fim, 42));
   for (const k of KSEM) { if (x.leve && k === 'nota') continue; const a = r.dia[k] = A.map(d => val(d, k)), b = r.era[k] = B.map(d => val(d, k)), p = a.filter(v => v != null), q = b.filter(v => v != null), ok = p.length >= MINSEM, ok2 = q.length >= MINSEM, media = l => k === 'hor' ? volta24(l).sd : mean(l), now = ok ? media(p) : null, before = ok2 ? media(q) : null, d = now != null && before != null ? now - before : null;
     r.L[k] = { k, now, before, d, n: [p.length, q.length], igual: d != null && Math.abs(d) < PISO[k], claro: d != null && k !== 'load' && k !== 'hor' && Math.abs(d) >= PISO[k] && !!difere(p, q, ult.map(o => val(o, k)).filter(v => v != null)).claro }; }
-  const viaja = (d, i) => (diary[daysAgo(seg, 1 - i)] || {}).viagem, dorm = A.filter(d => vale(d) && d.start); r.viagem = A.some(viaja); if (dorm.length >= MINSEM) { const t = dorm.map(d => minDia(d.start)), v = volta24(t), i = v.dif.indexOf(Math.min(...v.dif)), j = v.dif.indexOf(Math.max(...v.dif)); r.deitou = [dorm[i].start, dorm[j].start, Math.round(v.dif[j] - v.dif[i])]; }
+  const viaja = (d, i) => (diary[daysAgo(seg, 1 - i)] || {}).viagem, dorm = A.filter(d => vale(d) && d.start); r.fuso = dorm.some(d => Math.abs(curto(fusoN(d) - fusoN(dorm[0]))) >= 60); r.viagem = r.fuso || A.some(viaja); if (dorm.length >= MINSEM) { const t = dorm.map(d => horaN(d, 'start')), v = volta24(t), i = v.dif.indexOf(Math.min(...v.dif)), j = v.dif.indexOf(Math.max(...v.dif)); r.deitou = [dorm[i].start, dorm[j].start, Math.round(v.dif[j] - v.dif[i])]; }
   r.melhor = x.leve ? null : A.filter(vale).map(d => [d, val(d, 'nota')]).filter(o => o[1] != null).sort((a, b) => b[1] - a[1])[0] || null; return r;
 }
 // O que esta semana permite dizer, do mais importante para o menos. Nada aqui diz o motivo: a pulseira não sabe.
@@ -266,8 +294,8 @@ function coach(days, cfg, today) { // sono da semana, regularidade e hora de dei
   const from = new Date(today + 'T12:00'); from.setDate(from.getDate() - 6); const lim = from.getFullYear() + '-' + String(from.getMonth() + 1).padStart(2, '0') + '-' + String(from.getDate()).padStart(2, '0');
   const w = days.filter(d => d.date >= lim && d.date <= today && d.asleep != null), need = cfg.need || 480; if (w.length < 3) return null;
   const debt = Math.max(0, w.reduce((s, d) => s + need - d.asleep, 0)), t = w.filter(d => d.start);
-  const wake = cfg.wake ?? (t.length >= 3 ? volta24(t.map(d => minDia(d.end))).mid : null), nx = sleepNeed(daysAgo(today, -1), days, cfg), extra = nx.total - need, awake = t.length ? mean(t.map(d => d.awake)) : 15;
-  return { nx, n: w.length, debt: Math.round(debt), want: Math.round(need + extra), wake, bed: wake == null ? null : Math.round((wake - need - extra - awake + 2880) % 1440), sd: t.length >= 3 ? Math.round(volta24(t.map(d => minDia((d.start + d.end) / 2))).sd) : null };
+  const wake = cfg.wake ?? (t.length >= 3 ? volta24(t.map(d => horaN(d, 'end'))).mid : null), nx = sleepNeed(daysAgo(today, -1), days, cfg), extra = nx.total - need, awake = t.length ? mean(t.map(d => d.awake)) : 15;
+  return { nx, n: w.length, debt: Math.round(debt), want: Math.round(need + extra), wake, bed: wake == null ? null : Math.round((wake - need - extra - awake + 2880) % 1440), sd: t.length >= 3 ? Math.round(Math.min(volta24(t.map(meioN)).sd, volta24(t.map(d => (d.start + d.end) / 120 % 1440)).sd)) : null };
 }
 function load(mins, rhr, max) { let T = 0; for (const e of mins) { if (!e.hr) continue; const x = clamp((e.hr - rhr) / (max - rhr), 0, 1); if (x >= .3) T += x * .64 * Math.exp(1.92 * x); } return Math.round(100 * (1 - Math.exp(-T / 140))); }
 function stepCount(recs) { let s = 0, p = null; for (const r of recs) { if (p != null) { const d = (r.steps - p) & 0xFFFF; if (d > 0 && d < 500) s += d; } p = r.steps; } return s; }
@@ -302,7 +330,8 @@ function sleepNeed(date, days, cfg) {
 function sleepScore(day, days, cfg) {
   if (!day || day.asleep == null) return null; const need = sleepNeed(day.date, days, cfg), h = day.asleep / need.total, parts = [{ k: 'horas', w: 45, v: clamp(h, 0, 1) ** 1.35, x: h }];
   const past = days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 4) && d.start), cama = day.bed ? day.bed + (day.lat || 0) : day.awake != null ? day.asleep + day.awake : null; let falta = 0;
-  if (day.start) { if (past.length >= 2) { const m = x => { const d = new Date(x * 1000); return d.getHours() * 60 + d.getMinutes(); }, dif = f => { const c = Math.atan2(mean(past.map(d => Math.sin(m(d[f]) / 720 * Math.PI))), mean(past.map(d => Math.cos(m(d[f]) / 720 * Math.PI)))) * 720 / Math.PI; return Math.abs(((m(day[f]) - c + 2160) % 1440 + 1440) % 1440 - 720); }, off = (dif('start') + dif('end')) / 2, v = clamp(1 - (off - 5) / 125, 0, 1); parts.push({ k: 'consistencia', w: 15, v, x: v, off: Math.round(off) }); } else falta = 2 - past.length; }
+  if (day.start) { if (past.length >= 2) { const dif = (f, m) => Math.abs(curto(m(day, f) - volta24(past.map(d => m(d, f))).mid)), fora = m => (dif('start', m) + dif('end', m)) / 2, la = fora(horaN), ca = fora((d, f) => volta(Math.floor(d[f] / 60), 1440)), /* trocou de fuso: vale o horário daqui (la) ou o de onde ele veio (ca), o que estiver mais perto. Nenhum dos dois é desleixo */
+    off = Math.min(la, ca), v = clamp(1 - (off - 5) / 125, 0, 1); parts.push({ k: 'consistencia', w: 15, v, x: v, off: Math.round(off), ...(Math.abs(la - ca) >= 30 ? { fuso: ca < la ? 'casa' : 'aqui' } : {}) }); } else falta = 2 - past.length; }
   if (cama) { const e = day.asleep / cama; parts.push({ k: 'eficiencia', w: 15, v: clamp((e - .65) / .33, 0, 1), x: e, cama }); }
   const on = (day.curve || []).filter(c => c[2]); if (on.length > 60 && day.rhr) { const ref = median(days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 14) && d.rhr).map(d => d.rhr).concat(day.rhr)), p = on.filter(c => c[1] >= ref + 12).length / on.length; parts.push({ k: 'estresse', w: 15, v: clamp(1 - (p - .01) / .35, 0, 1), x: p }); }
   if (on.length > 60) { let n = 0; day.curve.forEach((c, i, a) => { if (!c[2] && i && a[i - 1][2] && a.slice(i + 1).some(q => q[2])) n++; }); parts.push({ k: 'inquietacao', w: 10, v: clamp(1 - (n / (on.length / 60) - .4) / 3, 0, 1), x: n }); }
@@ -311,7 +340,6 @@ function sleepScore(day, days, cfg) {
 }
 /* ---------- agenda do sono ---------- */
 const isoDe = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const naHora = (date, min) => { const [y, m, d] = date.split('-').map(Number); return Math.round(new Date(y, m - 1, d, Math.floor(min / 60), min % 60).getTime() / 1000); };
 // Depois da meia-noite e antes das 5h ainda é a noite do dia anterior: é nela que o diário entra.
 const diaDaNoite = now => { const d = new Date(now * 1000); if (d.getHours() < 5) d.setDate(d.getDate() - 1); return isoDe(d); };
 // Próximo despertar: o ajuste de uma noite só vale mais que a rotina da semana.
@@ -326,9 +354,29 @@ const META = { completo: 1, bom: .85, minimo: .7 };
 // Plano da próxima noite: a que horas deitar para acordar no horário marcado, com o sono que o corpo pede.
 function plan(cfg, days, now) {
   let w = nextWake(cfg, now); const t = days.filter(d => d.start && d.end).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 7);
-  if (!w) { if (t.length < 3) return null; const mod = t.map(d => { const x = new Date(d.end * 1000); return x.getHours() * 60 + x.getMinutes(); }), a = Math.atan2(mean(mod.map(x => Math.sin(x / 720 * Math.PI))), mean(mod.map(x => Math.cos(x / 720 * Math.PI)))) * 720 / Math.PI, h = Math.round((a + 1440) % 1440), hj = isoDe(new Date(now * 1000)); w = { h, src: 'costume', date: hj, ts: naHora(hj, h) }; if (w.ts <= now + 60) { w.date = daysAgo(hj, -1); w.ts = naHora(w.date, h); } }
+  if (!w) { if (t.length < 3) return null; const h = Math.round(volta24(t.map(d => horaN(d, 'end'))).mid) % 1440, hj = isoDe(new Date(now * 1000)); w = { h, src: 'costume', date: hj, ts: naHora(hj, h) }; if (w.ts <= now + 60) { w.date = daysAgo(hj, -1); w.ts = naHora(w.date, h); } }
   const nx = sleepNeed(w.date, days, cfg), meta = META[cfg.meta] ? cfg.meta : 'completo', alvo = Math.round(nx.total * META[meta]), awake = Math.round(clamp(t.length ? mean(t.map(d => d.awake || 0)) : 18, 8, 45)), bed = w.ts - (alvo + awake) * 60;
   return { ...w, wake: w.ts, bed, need: nx.total, nx, meta, alvo, awake, passou: now > bed, cabe: Math.max(0, Math.round((w.ts - Math.max(now, bed)) / 60 - awake)) };
+}
+
+/* ---------- viagem: quanto o sono já mudou para o horário daqui ----------
+   Casa é o fuso em que ele passou mais tempo nos últimos 60 dias. Só fala a partir de 2 horas de diferença, que é de onde o CDC conta o jet lag.
+   A medida é o meio do sono, no relógio local, contra o costume de casa: sem ajuste nenhum ele fica deslocado pela diferença toda; ajustado, volta à hora de sempre. Usa a média das 2 últimas noites.
+   Isso é o horário em que ele dorme, não o relógio do corpo, que a pulseira não mede. Na volta vale o mesmo, se ele passou 3 dias ou mais fora.
+   modo: ida ou volta. dif: minutos à frente (+) ou atrás (-) de onde ele veio. foi e falta: minutos. curta: está fora há menos de 2 dias, e viagem assim não pede ajuste. pronto: já chegou ao horário daqui. novo: foi na última noite.
+   ritmo: dias que a média das pessoas leva, pelo CDC: 1 hora por dia para o leste e 1h30 para o oeste. */
+const FUSOMIN = 120, BASEV = 5;
+function viagem(days, now) {
+  const L = FUSOS, n = L.length; if (n < 2) return null; const de = now - 60 * 86400, em = L.map(f => noFuso(f, now)), fim = i => i + 1 < n ? L[i + 1][0] : now, longe = (a, b) => Math.abs(curto(a - b)) >= FUSOMIN, peso = new Map();
+  for (let i = 0; i < n; i++) { const d = fim(i) - Math.max(de, i ? L[i][0] : de); if (d > 0) peso.set(em[i], (peso.get(em[i]) || 0) + d); } const casa = [...peso].sort((a, b) => b[1] - a[1])[0][0];
+  let c = n - 1; while (c > 0 && !longe(em[c - 1], em[n - 1])) c--; const cheg = L[c][0]; let modo = 'ida', ref = casa, corte = cheg; if (!c) return null;
+  if (!longe(em[n - 1], casa)) { let k = c - 1; while (k > 0 && longe(em[k - 1], em[n - 1])) k--; if (!k || cheg - L[k][0] < 3 * 86400) return null; modo = 'volta'; corte = L[k][0]; let f = c - 1; while (f > k && fim(f) - L[f][0] < 86400) f--; ref = em[f]; } // escala de menos de um dia não conta como lugar
+  const qual = v => { for (let i = n - 1; i >= 0; i--) if (em[i] === v) return L[i]; }, lR = qual(ref), lC = qual(casa), boa = d => d.start && d.asleep >= 180 && !d.parc && !d.mao && !d.ab, ord = (a, b) => a.start - b.start, dif = t => curto(noFuso(L[n - 1], t) - noFuso(lR, t)), D = dif(now);
+  const B = days.filter(d => boa(d) && d.start < corte && d.start > corte - 35 * 86400 && Math.abs(curto(fusoN(d) - noFuso(lC, d.start))) < 60).sort(ord).slice(-14), N = days.filter(d => boa(d) && d.start >= cheg).sort(ord), dias = (now - cheg) / 86400;
+  const o = { modo, dif: D, nome: L[n - 1][1], de: lR[1], cheg, dias, n: N.length, curta: modo === 'ida' && dias < 2, ritmo: Math.max(1, Math.round(Math.abs(D) / (D > 0 ? 60 : 90))), noites: [] }; if (B.length < BASEV) return { ...o, sem: BASEV - B.length };
+  const q = volta24(B.map(meioN)), lim = clamp(q.sd, 30, 60), resta = (p, d) => clamp(Math.abs(d) >= 480 ? Math.abs(p) : p * Math.sign(d), 0, Math.abs(d)); // perto de 12 horas de diferença o sono pode andar para qualquer um dos lados
+  o.costume = Math.round(q.mid) % 1440; o.noites = N.map((d, i) => { const g = dif(d.start), p = curto(meioN(d) - q.mid), a = i ? curto(meioN(N[i - 1]) - q.mid) : p, m = i ? p + curto(a - p) / 2 : p; return { date: d.date, meio: meioN(d), dif: g, falta: resta(p, g), med: i ? resta(m, g) : null }; });
+  const u = o.noites[o.noites.length - 1], ok = o.noites.findIndex(x => x.med != null && x.med <= lim); if (!u || u.med == null) return o; o.falta = ok >= 0 ? Math.min(u.med, Math.round(lim)) : u.med; o.falta = Math.round(o.falta); o.foi = Math.abs(u.dif) - o.falta; o.pronto = ok >= 0; o.novo = ok === o.noites.length - 1; return o;
 }
 
 /* ---------- até que horas tomar café ----------
@@ -398,8 +446,8 @@ function passoMin(recs) {
 const ehCorrer = e => { const q = e.run + e.walk; return e.c >= 140 || (e.c >= 115 && q > 0 && e.run / q >= .5); }, mexeu = e => e.mot >= .12 || e.c >= 15, parte = (a, f) => a.length ? a.filter(f).length / a.length : 0;
 // Retrato de um trecho: é com ele que o app compara uma atividade com as que ele já corrigiu.
 function perfil(L, rhr, max) {
-  const x = L.map(e => (e.hr - rhr) / Math.max(40, max - rhr)), mt = L.map(e => e.mot), r = L.reduce((s, e) => s + e.run, 0), w = L.reduce((s, e) => s + e.walk, 0), d = new Date(L[0].t * 1000), c2 = (v, n) => Math.round(v * n) / n;
-  return { c: Math.round(median(L.map(e => e.c))), r: r + w ? c2(r / (r + w), 100) : 0, m: c2(median(mt), 1000), dm: c2(quant(mt, .75) - quant(mt, .25), 1000), x: c2(mean(x), 100), dx: c2(sd(x), 1000), d: L.length, h: c2(d.getHours() + d.getMinutes() / 60, 10) };
+  const x = L.map(e => (e.hr - rhr) / Math.max(40, max - rhr)), mt = L.map(e => e.mot), r = L.reduce((s, e) => s + e.run, 0), w = L.reduce((s, e) => s + e.walk, 0), c2 = (v, n) => Math.round(v * n) / n;
+  return { c: Math.round(median(L.map(e => e.c))), r: r + w ? c2(r / (r + w), 100) : 0, m: c2(median(mt), 1000), dm: c2(quant(mt, .75) - quant(mt, .25), 1000), x: c2(mean(x), 100), dx: c2(sd(x), 1000), d: L.length, h: c2(minDia(L[0].t) / 60, 10) };
 }
 function nomeDe(L) { // só dá nome quando os passos sustentam
   const R = L.filter(ehCorrer), c = R.map(e => e.c), faixa = quant(c, .75) - quant(c, .25), r = L.reduce((s, e) => s + e.run, 0), q = r / (r + L.reduce((s, e) => s + e.walk, 0) || 1);
@@ -529,9 +577,9 @@ function juntaCochilos(naps, meus, noite) {
 // Faixas para medida em casa da Diretriz Brasileira de Hipertensão de 2025: normal abaixo de 12 por 8, limite de casa 13 por 8.
 const treinoDe = d => !d || d.load == null ? null : d.load >= 60 ? 3 : d.load >= 35 ? 2 : d.load >= 12 ? 1 : 0; // sugestão pela carga que a pulseira viu
 function pressClass(s, d) { return s >= 180 || d >= 110 ? 'urgente' : s >= 130 || d >= 80 ? 'acima' : s >= 120 ? 'atencao' : s < 90 || d < 60 ? 'baixa' : 'normal'; }
-function pressMean(list, now, dias) { const l = list.filter(x => x.t > now - dias * 86400 && x.t <= now + 60); return l.length ? { s: Math.round(mean(l.map(x => x.s))), d: Math.round(mean(l.map(x => x.d))), n: l.length, dias: new Set(l.map(x => isoDe(new Date(x.t * 1000)))).size } : null; }
+function pressMean(list, now, dias) { const l = list.filter(x => x.t > now - dias * 86400 && x.t <= now + 60); return l.length ? { s: Math.round(mean(l.map(x => x.s))), d: Math.round(mean(l.map(x => x.d))), n: l.length, dias: new Set(l.map(x => diaEm(x.t))).size } : null; }
 function pressLinks(list, days, diary) { // a pressão de um dia contra a noite que veio antes dele
-  const by = new Map(days.map(d => [d.date, d])), dia = new Map(); for (const x of list) { const k = isoDe(new Date(x.t * 1000)), e = dia.get(k) || []; e.push(x.s); dia.set(k, e); } const L = [...dia].map(([k, v]) => ({ k, s: mean(v), d: by.get(k), q: diary[daysAgo(k, 1)] })), mh = median(L.map(x => x.d && x.d.hrv).filter(x => x != null)), out = [];
+  const by = new Map(days.map(d => [d.date, d])), dia = new Map(); for (const x of list) { const k = diaEm(x.t), e = dia.get(k) || []; e.push(x.s); dia.set(k, e); } const L = [...dia].map(([k, v]) => ({ k, s: mean(v), d: by.get(k), q: diary[daysAgo(k, 1)] })), mh = median(L.map(x => x.d && x.d.hrv).filter(x => x != null)), out = [];
   const T = { sono: x => x.d && x.d.asleep != null ? x.d.asleep < 420 : null, hrv: x => x.d && x.d.hrv != null && mh != null ? x.d.hrv < mh : null, alcool: x => x.q ? !!x.q.alcool : null, tenso: x => x.q && x.q.tenso != null ? !!x.q.tenso : null }; for (const tag in T) { const g = [[], []]; for (const x of L) { const r = T[tag](x); if (r != null) g[r ? 1 : 0].push(x.s); } const e = grupos(g, { tag }); if (e) out.push(e); } return out;
 }
 function baseline(days, key, date) {
@@ -596,5 +644,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, cafe, fundo, fundoDe, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, procuraSono, marcaDe, MARCA, dormindo, stages, naps, drop, training, signals, tension, effects, acordar, week, resumo, licao, falaLicao, segunda, minDia, volta24, MINSEM, KSEM, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { fusos, fusoVe, juntaFusos, carimbo, diaEm, horaN, meioN, fusoN, desvio, curto, viagem, juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, cafe, fundo, fundoDe, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, procuraSono, marcaDe, MARCA, dormindo, stages, naps, drop, training, signals, tension, effects, acordar, week, resumo, licao, falaLicao, segunda, minDia, volta24, MINSEM, KSEM, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);
