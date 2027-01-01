@@ -114,27 +114,43 @@ function minutes(recs) {
   const m = new Map(); for (const r of recs) { const k = Math.floor(r.ts / 60); let e = m.get(k); if (!e) m.set(k, e = { t: k * 60, h: [], m: [], s: 0, c: [], n: 0 }); e.n++; if (r.hr >= 25 && r.hr <= 230) e.h.push(r.hr); if (r.mot != null) e.m.push(r.mot); if (r.state === 2) e.s++; if (r.temp != null) e.c.push(r.temp); }
   return [...m.values()].sort((a, b) => a.t - b.t).map(e => ({ t: e.t, hr: mean(e.h), mot: mean(e.m) ?? 0, slp: e.s / e.n > .5, temp: mean(e.c) }));
 }
-function findSleep(mins, fix) { // fix: horário corrigido à mão, em segundos
-  const w = mins.filter(e => e.hr); if (w.length < (fix ? 20 : 90)) return null;
+/* O que vale como sono. Ficar parado com o batimento calmo não prova nada: quem vê filme, joga sentado ou está deitado acordado fica igual. Por isso cada minuto parado precisa de uma prova:
+   - a pulseira marcou sono nele ou em volta: pelo menos 30% dos minutos na meia hora antes e na meia hora depois. O estado dela demora a entrar e falha em alguns minutos, e isso não corta a noite;
+   - ou ela marcou pouco a noite toda, marcou algo ali (8% ou mais) e o batimento está no nível do sono dele.
+   Se ela nunca marcou sono neste aparelho (o.sabe falso) e também não marcou nesta noite, vale só o batimento, contra o repouso das noites dele (o.rhr). Sem nenhuma prova não há noite: o trecho parado volta em "quieto", para a tela poder explicar. */
+const MARCA = 60, marcado = e => e.slp && e.mot < .09, marcaDe = mins => mins.filter(e => e.hr && marcado(e)).length;
+function prova(w, a, o) {
+  const mk = w.map((e, i) => a[i] && e.slp), nm = mk.filter(Boolean).length, N = w.length, calmo = w.map((_, i) => mean(w.slice(Math.max(0, i - 5), i + 6).map(e => e.hr))), rhr = o.rhr || null; if (nm < MARCA && !o.sabe) return { ok: w.map((_, i) => a[i] && rhr != null && calmo[i] <= rhr + 12), teto: rhr == null ? 0 : rhr + 9 };
+  const nivel = nm >= 20 ? median(w.filter((_, i) => mk[i]).map(e => e.hr)) * 1.12 : rhr != null ? rhr + 9 : 0, ralo = nm < a.filter(Boolean).length / 2, S = [0]; for (const x of mk) S.push(S.at(-1) + x); let p = 0, q = 0;
+  const ok = w.map((e, i) => { while (q < N && w[q].t <= e.t + 1800) q++; while (w[p].t < e.t - 1800) p++; const antes = S[i + 1] - S[p], depois = S[q] - S[i], f = mk[i] ? Math.max(antes, depois) / 31 : (S[q] - S[p]) / 61; return a[i] && (f >= .3 || (ralo && f >= .08 && calmo[i] <= nivel)); }); return { ok, mk }; // minuto marcado na ponta da noite só tem vizinhos de um lado
+}
+function procuraSono(mins, fix, o = {}) { // fix: horário corrigido à mão, em segundos. Devolve { s: a noite ou null, q: trecho parado sem prova de sono }
+  const w = mins.filter(e => e.hr); if (w.length < (fix ? 20 : 90)) return {};
   const lim = quant(w.map(e => e.hr), .1) * 1.25, quiet = (i) => { let s = 0, h = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(w.length - 1, i + 2); k++) { s += w[k].mot; h += w[k].hr; n++; } return { mot: s / n, hr: h / n }; };
   const a = w.map((e, i) => { const q = quiet(i); return (q.mot < .045 && q.hr < lim) || (e.slp && q.mot < .09); });
   const base = median(w.filter((_, i) => a[i]).map(e => e.mot)) || 0, mexe = Math.max(.05, base * 6); // despertar curto: o minuto teve movimento forte, ou o batimento saltou com algum movimento
   const local = i => median(w.slice(Math.max(0, i - 10), i + 11).map(e => e.hr)), solto = w.map((e, i) => a[i] && !(e.mot >= mexe * 1.6 || (e.mot >= mexe * .5 && e.hr >= local(i) + 10)));
-  if (fix) { const f = w.map((e, i) => ({ t: e.t, on: solto[i], hr: e.hr })).filter(e => e.t >= fix[0] && e.t < fix[1]); return f.length < 20 ? null : { start: fix[0], end: fix[1], asleep: f.filter(e => e.on).length, flags: f }; }
-  let best = null, cur = null; const close = () => { if (cur && (!best || cur.asleep > best.asleep)) best = cur; };
-  w.forEach((e, i) => { if (!a[i]) return; if (cur && e.t - cur.end <= 30 * 60) { cur.end = e.t + 60; cur.asleep++; } else { close(); cur = { start: e.t, end: e.t + 60, asleep: 1 }; } }); close();
-  if (!best || best.asleep < 90) return null;
-  // a própria pulseira marca o sono: ela decide o minuto de pegar no sono e de acordar, se discordar pouco
-  { const d = w.filter(e => e.t >= best.start && e.t < best.end), z = d.filter(e => e.slp), n = best.start; best.lat = 0; if (z.length >= d.length * .5) { if (z[0].t - best.start <= 45 * 60) best.start = z[0].t; if (best.end - z.at(-1).t - 60 <= 45 * 60) best.end = z.at(-1).t + 60; best.lat = Math.min(30, Math.round((best.start - n) / 60)); best.antes = n; } }
-  best.flags = w.map((e, i) => ({ t: e.t, on: solto[i], hr: e.hr })).filter(e => e.t >= best.start && e.t < best.end); best.asleep = best.flags.filter(e => e.on).length;
-  let k = w.findIndex(e => e.t >= (best.antes ?? best.start)), t = best.antes ?? best.start; while (--k >= 0 && t - w[k].t <= 120 && best.lat < 30 && quiet(k).mot < .03 && w[k].hr < lim * 1.35) { t = w[k].t; best.lat++; } return best; // deitado e parado antes de dormir
+  if (fix) { const f = w.map((e, i) => ({ t: e.t, on: solto[i], hr: e.hr })).filter(e => e.t >= fix[0] && e.t < fix[1]); return { s: f.length < 20 ? null : { start: fix[0], end: fix[1], asleep: f.filter(e => e.on).length, flags: f } }; }
+  const P1 = prova(w, a, o), blocos = []; let cur = null;
+  w.forEach((e, i) => { if (!a[i]) return; if (cur && e.t - cur.end <= 30 * 60) cur.end = e.t + 60; else blocos.push(cur = { start: e.t, end: e.t + 60, quieto: 0, L: [] }); cur.quieto++; if (P1.ok[i]) { const g = cur.L.at(-1); if (g && e.t - g.z <= 30 * 60) { g.z = e.t + 60; g.n++; } else cur.L.push({ a: e.t, z: e.t + 60, n: 1 }); } });
+  // cada bloco é tempo parado; L são os pedaços dele com prova de sono. Um cochilo curto longe do resto, na ponta, não puxa o começo nem o fim da noite
+  const curto = (g, v) => v - 60 > 30 * 60 && g.n < Math.min(60, v / 60); let best = null, q = null;
+  for (const b of blocos) { const L = b.L; while (L.length > 1 && curto(L[0], L[1].a - L[0].z)) L.shift(); while (L.length > 1 && curto(L.at(-1), L.at(-1).a - L.at(-2).z)) L.pop(); b.asleep = L.reduce((s, g) => s + g.n, 0); if (b.asleep >= 90 && (!best || b.asleep > best.asleep)) best = b; if (b.quieto >= 90 && b.asleep < 90 && (!q || b.quieto > q.min)) q = { de: b.start, ate: b.end, min: b.quieto }; }
+  if (best && P1.teto != null && median(w.filter((e, i) => P1.ok[i] && e.t >= best.start && e.t < best.end).map(e => e.hr)) > P1.teto) { q = { de: best.start, ate: best.end, min: best.quieto }; best = null; } if (!best) return { s: null, q };
+  // pegou no sono no primeiro minuto com prova e acordou no último; antes disso, deitado e parado, conta até 30 minutos como tempo para dormir
+  const n = best.start, mk = P1.mk, dentro = w.map((e, i) => i).filter(i => P1.ok[i] && (!mk || mk[i]) && w[i].t >= best.L[0].a && w[i].t < best.L.at(-1).z); best.start = w[dentro[0]].t; best.end = w[dentro.at(-1)].t + 60; best.lat = Math.min(30, Math.round((best.start - n) / 60)); delete best.L; delete best.quieto;
+  best.flags = w.map((e, i) => ({ t: e.t, on: solto[i] && P1.ok[i], hr: e.hr })).filter(e => e.t >= best.start && e.t < best.end); best.asleep = best.flags.filter(e => e.on).length;
+  let k = w.findIndex(e => e.t >= n), t = n; while (--k >= 0 && t - w[k].t <= 120 && best.lat < 30 && quiet(k).mot < .03 && w[k].hr < lim * 1.35) { t = w[k].t; best.lat++; } return { s: best, q }; // deitado e parado antes de dormir
 }
+const findSleep = (mins, fix, o) => procuraSono(mins, fix, o).s || null;
+const dormindo = (mins, t) => mins.filter(e => e.t >= t - 900 && e.t < t && marcado(e)).length >= 8; // ainda dormia nos 15 minutos antes de t
 // Quando a noite acabou. A nota só sai com ela inteira, e precisa ser a mesma não importa a hora em que ele abre o app: por isso a noite é fechada no primeiro momento em que os registros
-// mostram 20 minutos acordado (a partir das 4h, `cedo`) e daí em diante só vale o que veio até ali. Só reabre se ele dormiu de novo na sequência.
-function noite(mins, cedo, antes) { // antes: o fechamento já guardado, em segundos
-  if (!mins.length) return { ab: 1, ate: 0 }; const ate = mins[mins.length - 1].t + 60, ve = T => findSleep(mins.filter(e => e.t < T)), Z = ve(ate + 1), mais = s => { if (!Z || Z.start > s.start + 1800 || Z.end < s.end + 1800) return false; const x = Z.flags.filter(f => f.on && f.t >= s.end); return x.length >= 20 && median(x.map(f => f.hr)) <= median(s.flags.filter(f => f.on).map(f => f.hr)) + 6; }; let voltou = 0;
-  if (antes) { const s = ve(antes); if (s && !mais(s)) return { f: antes, ate, s }; if (s) voltou = 1; } if (!Z) return { ab: 1, ate };
-  let T = Math.max(cedo, Z.start + 5400, antes ? antes + 300 : 0); while (T <= ate) { const s = ve(T); if (!s) T += 1800; else if (T - s.end < 1200) T = Math.max(T + 300, s.end + 1200); else if (mais(s)) T += 1200; else return { f: T, ate, s, voltou }; } return { ab: 1, ate, s: Z, voltou };
+// mostram 20 minutos acordado (a partir das 4h, `cedo`) e daí em diante só vale o que veio até ali. Só reabre se ele dormiu de novo na sequência, ou se dormiu depois, e mais do que antes.
+// nula: o fechamento guardado não tem mais sono nenhum. quieto: ficou parado muito tempo, sem prova de sono.
+function noite(mins, cedo, antes, o) { // antes: o fechamento já guardado, em segundos
+  if (!mins.length) return { ab: 1, ate: 0 }; const ate = mins[mins.length - 1].t + 60, ve = T => findSleep(mins.filter(e => e.t < T), null, o), tudo = procuraSono(mins, null, o), Z = tudo.s, mais = s => { if (!Z) return false; if (Z.start >= s.end) return Z.asleep >= 180 && Z.asleep > s.asleep * 1.25; if (Z.start > s.start + 1800 || Z.end < s.end + 1800) return false; const x = Z.flags.filter(f => f.on && f.t >= s.end); return x.length >= 20 && median(x.map(f => f.hr)) <= median(s.flags.filter(f => f.on).map(f => f.hr)) + 6; }; let voltou = 0, nula = 0;
+  if (antes) { const s = ve(antes); if (s && !mais(s)) return { f: antes, ate, s }; if (s) voltou = 1; else { nula = 1; antes = 0; } } if (!Z) return { ab: 1, ate, nula, quieto: tudo.q };
+  let T = Math.max(cedo, Z.start + 5400, antes ? antes + 300 : 0); while (T <= ate) { const s = ve(T); if (!s) T += 1800; else if (T - s.end < 1200) T = Math.max(T + 300, s.end + 1200); else if (mais(s)) T += 1200; else return { f: T, ate, s, voltou, nula }; } return { ab: 1, ate, s: Z, voltou, nula };
 }
 // Fases estimadas: quem decide é o balanço do batimento em volta do próprio ritmo da noite, mais a hora da noite. Não foi validado com exame.
 function stages(flags, recs) {
@@ -256,8 +272,9 @@ function coach(days, cfg, today) { // sono da semana, regularidade e hora de dei
 function load(mins, rhr, max) { let T = 0; for (const e of mins) { if (!e.hr) continue; const x = clamp((e.hr - rhr) / (max - rhr), 0, 1); if (x >= .3) T += x * .64 * Math.exp(1.92 * x); } return Math.round(100 * (1 - Math.exp(-T / 140))); }
 function stepCount(recs) { let s = 0, p = null; for (const r of recs) { if (p != null) { const d = (r.steps - p) & 0xFFFF; if (d > 0 && d < 500) s += d; } p = r.steps; } return s; }
 // night: registros de 18h da véspera às 15h; day: registros de 0h a 24h.
-function summarize(date, night, day, cfg, fix) {
-  const sl = findSleep(minutes(night), fix), o = { date, src: 'pulseira' }; 
+// so: o que se sabe do sono dele, { sabe, rhr }, para findSleep.
+function summarize(date, night, day, cfg, fix, so) {
+  const sl = findSleep(minutes(night), fix, so), o = { date, src: 'pulseira' }; 
   if (sl) {
     const inS = night.filter(r => r.ts >= sl.start && r.ts < sl.end), hv = [], br = []; 
     for (let t = sl.start; t < sl.end; t += 300) { const rr = []; for (const r of inS) if (r.ts >= t && r.ts < t + 300) rr.push(...r.rr); const h = rmssd(rr, 100); if (h) hv.push(h); if (((t - sl.start) / 300) % 3 === 0) { const b = breaths(rr); if (b) br.push(b); } }
@@ -556,5 +573,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, stages, naps, drop, training, signals, tension, effects, acordar, week, resumo, licao, falaLicao, segunda, minDia, volta24, MINSEM, KSEM, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, procuraSono, marcaDe, MARCA, dormindo, stages, naps, drop, training, signals, tension, effects, acordar, week, resumo, licao, falaLicao, segunda, minDia, volta24, MINSEM, KSEM, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);

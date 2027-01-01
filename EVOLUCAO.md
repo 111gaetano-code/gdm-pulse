@@ -4,6 +4,15 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.18.1** (1/1/2027): ficar parado e acordado não conta mais como sono. Ele avisou de madrugada que o app marcava a noite sem ele ter dormido.
+  - Antes, pouco movimento e batimento calmo bastavam, mesmo com a pulseira dizendo que ele estava acordado. Agora cada trecho precisa de prova de sono: a marca da própria pulseira ali ou em volta. Se ela marcou pouco a noite toda, vale também o batimento no nível do sono dele.
+  - O app continua achando o sono sozinho. Filme, simulador ou celular na cama antes de dormir ficam fora da noite, e o tempo acordado e parado no meio dela conta como acordado.
+  - Sem sono não há nota, prontidão, aviso da manhã nem "Como você acordou?". Hoje e Sono dizem que ele ficou parado, de que horas a que horas, e que a noite aparece quando ele dormir.
+  - Ao atualizar, as noites da pulseira que ainda têm registros são conferidas de novo. A falsa sai sozinha, com a resposta e o aviso que nasceram dela. Noite em que só o começo ou o fim estava errado muda, e a tela diz "tirei o tempo em que você só estava parado". Horário corrigido por ele e noite trazida da WHOOP não mudam.
+  - Se a própria pulseira marcar sono por engano: o sono maior que vier depois toma o lugar do errado, e em Sono > "O horário está errado?" entrou "Não dormi nesse horário".
+  - Dormir até depois das 15h não corta mais a noite: ela vai até as 18h, quando começa a seguinte.
+  - O formato do que já estava guardado não mudou. Entraram `quieto` no dia (trecho parado sem sono), `pul.mk` (a pulseira já marcou sono neste aparelho) e `kv/calc` passou a 6.
+  - Em 300 noites inventadas e normais, a diferença para a conta antiga foi de no máximo 5 minutos. Em 5 madrugadas inventadas, parado e acordado, a conta antiga dava 4h26 de sono e a nova dá nenhum.
 - **0.18.0** (31/12/2026): resumo da semana. Ideia dele.
   - Domingo às 19h o iPhone avisa, já com a lição da semana. Um toque abre a página.
   - A página mostra a semana de segunda a domingo contra a anterior: uma lição só, o gráfico dia a dia com as duas semanas e as médias de sono, nota, HRV, repouso, horário, carga e treinos. As setas voltam às semanas de antes.
@@ -167,6 +176,9 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 
 - Em quanto tempo a nota sai depois de levantar, com o iPhone na mesa de cabeceira.
 
+- Se uma madrugada acordado, no sofá ou na cama, continua sem virar sono. Se virar, foi a pulseira que marcou: anotar a hora.
+- Se noite de verdade aparece sozinha, com o começo e o fim certos. Se vier "Ficou parado, mas a pulseira não mostrou sono" numa noite dormida, mexer em `prova()` no `core.js`.
+
 ## Esperando teste na pulseira: pergunta da manhã
 
 - Se a pergunta aparece na primeira abertura da manhã, junto do aviso, e se a nota sai logo depois do toque.
@@ -296,6 +308,15 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Só existe no app de iPhone, como o modo corrida.
 - Testes: `ios/testa-ativ.mjs` (roda no `testa-motor.mjs`), `testes_ativ.py` e, no simulador, `-simular -ativ`.
 - No `ios.yml`, o campo `telas` escolhe quais telas fotografar no Duo; aí as fotos saem no registro, nas linhas `FOTO:` (tar de webp em base64), e o ramo `prova` não muda.
+
+## O que conta como sono
+
+- `prova()` no `core.js`: um minuto parado só vale se a pulseira marcou sono em 30% dos minutos em volta (meia hora antes e meia depois). Com menos da metade da noite marcada, bastam 8% em volta e o batimento até 12% acima do dos minutos marcados.
+- O estado vem no byte 81 do registro: 0 acordado, 1 parado, 2 dormindo, 3 levantou. O sentido é o de quem estudou a pulseira 5.0 e a MG, não da WHOOP (github.com/OpenStrap/analytics/pull/80). Eles dizem que ele demora a entrar no sono e não separa fases. Só o 2 conta como marca.
+- Se a pulseira nunca marcou sono neste aparelho (`pul.mk` vazio), vale o batimento contra o repouso das últimas noites. Se ela já marcou e nesta noite não marcou nada, não há noite: o dia leva `quieto` e a tela explica.
+- `desfazNoite()` no `motor.js` tira a resposta da manhã e os avisos de uma noite que deixou de existir. `fixes[dia] = [t, t]` quer dizer "até t eu não dormi".
+- Dormir depois das 18h ainda corta a noite às 18h. Noite com mais de 30 minutos acordado e mexendo no meio fica só com a parte maior, como antes.
+- Testes: `ios/testa-acordado.mjs` (roda no `testa-motor.mjs`) e `testes_acordado.py`.
 
 ## Como a nota do sono fecha
 
