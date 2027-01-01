@@ -17,6 +17,7 @@
 </div><div class="c2">
 <div class="bl" id="recado"></div>
 <div class="tres"><div id="lados"></div><div id="agora"></div></div>
+<div class="pn" id="cafe-l" hidden></div>
 <div class="bl" id="g-dia"><div class="st"><h2>Seu dia</h2><span id="d-pico"></span></div><section class="pn"><svg class="g" id="d-svg" style="height:180px" role="img" aria-label="Batimento ao longo do dia, com sono e esforços marcados"></svg><p class="mute" id="d-frase"></p><div id="acts"></div><div class="cc-ent" hidden></div></section></div>
 <div class="bl" id="g-vit"><div class="st"><h2>Sinais vitais</h2><span id="vt-n"></span></div><div id="vitais"></div></div>
 <div class="bl" id="g-noite"><div class="st"><h2>Hoje à noite</h2></div><div id="h-noite" class="bl"></div></div>
@@ -39,7 +40,7 @@
 <section class="pn lista" id="ac-lin" hidden></section>
 <div class="bl" id="estudo"></div>
 <div class="bl" id="p-nota"><div class="st"><h2>De onde vem a nota</h2></div><section class="pn lista"><div id="nota"></div><details><summary>Como a nota é feita</summary><p class="mute" style="padding-bottom:16px"><span id="nota-c"></span> A nota junta horas dormidas, consistência, eficiência, calma e inquietação, com pesos 45, 15, 15, 15 e 10. Ela nunca passa mais de 3 pontos do percentual de horas, então dormir pouco não vira nota alta. Os pesos são nossos: nem a WHOOP nem a Oura publicam os delas. Fechada a noite, a nota vale o dia todo: a hora em que você abre o app não muda nada nela.</p></details></section></div>
-<div class="bl" id="p-bat"><div class="st"><h2>Batimento da noite</h2></div><section class="pn"><svg class="g" id="s-svg" style="height:210px" role="img" aria-label="Batimento e momentos acordado na noite"></svg></section></div>
+<div class="bl" id="p-bat"><div class="st"><h2>Batimento da noite</h2></div><section class="pn"><svg class="g" id="s-svg" style="height:210px" role="img" aria-label="Batimento e momentos acordado na noite"></svg><div id="fu"></div></section></div>
 <div class="bl" id="p-fases"><div class="st"><h2>Fases</h2></div><section class="pn"><svg class="g" id="f-svg" style="height:150px" role="img" aria-label="Fases estimadas ao longo da noite"></svg><div class="nums" id="f-num" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div><p class="mute" id="f-txt"></p><button class="bt fino" id="f-bt"></button></section></div>
 <section class="pn lista" id="s-extra"><details><summary><i class="bd p" style="--c:var(--c-son)" id="fx-ic"></i><span id="fx-tit">O horário está errado?</span></summary><div style="padding-bottom:16px;display:grid;gap:10px"><div class="op"><label for="fx-a">Dormi às</label><input id="fx-a" type="time"></div><div class="op"><label for="fx-b">Acordei às</label><input id="fx-b" type="time"></div><div class="fila"><button class="bt forte" id="fx-ok" style="flex:1">Corrigir</button><button class="bt" id="fx-no">Voltar ao automático</button></div><button class="bt cheio" id="fx-nao">Não dormi nesse horário</button><p class="mute" id="fx-txt" aria-live="polite"></p></div></details></section>
 </div>

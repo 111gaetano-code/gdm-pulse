@@ -12,6 +12,8 @@ for k,a in d.items():
         n=x['name']
         if (n=='iPhone Duo') if duo else (n in ('iPhone 18 Pro','iPhone 17')): l.append(((int(m[1]),int(m[2])),n,x['udid']))
 l.sort(); print(l[-1][2],l[-1][1],l[-1][0])")"
+# A noite de mentira acaba de manhã, e antes das 4h o app ainda não fecha noite nenhuma. Por isso a máquina finge que são 10h, qualquer que seja a hora em que isto roda.
+H=$(( (10 - 10#$(date -u +%H) + 36) % 24 - 12 )); Z=Etc/GMT$([ $H -le 0 ] && echo "+$((-H))" || echo "-$H"); if [ -n "${CI:-}" ]; then sudo ln -sf "$(readlink /etc/localtime | sed 's|/zoneinfo/.*|/zoneinfo/|')$Z" /etc/localtime || echo "sem acertar o relógio"; fi; echo "Relógio: $(date)"
 echo "Simulador: $NOME $ID"; echo "ID=$ID" > "$P/.id"
 xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b; xcrun simctl ui "$ID" appearance dark; xcrun simctl install "$ID" "$APP"
 (xcrun simctl spawn "$ID" log stream --style compact --predicate 'process == "GDMPulse" AND eventMessage CONTAINS "GDM "' > "$P/log.txt" &) ; sleep 3

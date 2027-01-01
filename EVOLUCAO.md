@@ -4,6 +4,17 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.19.0** (1/1/2027): até que horas tomar café, e a hora em que o batimento ficou mais baixo na noite. Ideia K.
+  - Café: uma linha em Hoje, das 5h até o limite, e em Sono > Agenda o dia todo. O toque explica, com o limite de uma dose forte e o que os estudos dizem. Nenhum aviso novo no iPhone.
+  - A conta é a hora de deitar do plano menos 8h48 (café comum, uns 100 mg) ou 13h12 (uns 200 mg de uma vez), arredondada para mais cedo de 15 em 15 minutos. Treino e cochilo do dia não mexem nela, para o limite não andar depois que ele já tomou o café. Sem despertador vale o horário de costume; sem os dois, a linha não aparece.
+  - A pergunta da noite deixou de ser "depois das 14h" e usa o limite daquele dia. A resposta guarda a hora junto (`cafeA`, campo novo; o que já estava guardado não muda). Resposta antiga continua sendo sobre as 14h, e as duas contam como "café tarde".
+  - Batimento: a hora aparece na montanha de Sono > Noite, com um ponto no gráfico e uma linha embaixo. Só compara com as noites dele, depois de 7, e só chama de mais cedo ou mais tarde o que passa de 1 hora e do dobro da variação comum. Não mexe na nota nem na prontidão.
+  - Por que não há "hora certa": a Oura diz preferir a primeira metade da noite, mas em 20 mil noites de 599 universitários com Oura (Fudolig e outros, 2024, doi.org/10.1159/000539487) 64% tiveram o ponto mais baixo perto de 66% do sono. O mesmo estudo liga ponto tardio a saúde mental pior no grupo; isso não vale para uma pessoa e não aparece no app.
+  - Fontes do café: Gardiner e outros, 2023 (doi.org/10.1016/j.smrv.2023.101764; só o resumo; 24 estudos; 8,8 h e 13,2 h). Contraponto do mesmo grupo, 2025 (doi.org/10.1093/sleep/zsae230; texto completo; 23 homens jovens): 100 mg não mexeu no sono nem 4 h antes, 400 mg mexeu até 12 h antes. Por isso a tela diz que o limite é folgado. Drake 2013 (doi.org/10.5664/jcsm.3170; só o resumo): 400 mg 6 h antes ainda atrapalha.
+  - Fontes de "bebida e treino forte à noite seguram o batimento": Pietilä 2018 (doi.org/10.2196/mental.9519; 4.098 pessoas) e Myllymäki 2011 (doi.org/10.1111/j.1365-2869.2010.00874.x; 11 pessoas), só os resumos.
+  - Defeito antigo: treino que atravessa a meia-noite só entrava 2 horas depois do fim. Agora entra quando acaba (`vesperas` em `motor.js`: registro das 3 primeiras horas do dia faz olhar a véspera de novo).
+  - A frase "tirei o tempo em que você só estava parado" só sai nas noites conferidas na atualização (`kv/confere`).
+  - Testes e simulação não dependem mais da meia-noite: relógio de mentira em `testa-ativ.mjs`, noite simulada que começa mais cedo de madrugada, e a máquina das fotos finge que são 10h (`ios/fotos.sh`).
 - **0.18.1** (1/1/2027): ficar parado e acordado não conta mais como sono. Ele avisou de madrugada que o app marcava a noite sem ele ter dormido.
   - Antes, pouco movimento e batimento calmo bastavam, mesmo com a pulseira dizendo que ele estava acordado. Agora cada trecho precisa de prova de sono: a marca da própria pulseira ali ou em volta. Se ela marcou pouco a noite toda, vale também o batimento no nível do sono dele.
   - O app continua achando o sono sozinho. Filme, simulador ou celular na cama antes de dormir ficam fora da noite, e o tempo acordado e parado no meio dela conta como acordado.
@@ -127,10 +138,9 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar na evolução interna do app.
 
 1. I. Widget e tela bloqueada (espera o ok dele: pede registro novo na conta da Apple).
-2. K. Limite do café pela hora de deitar.
-3. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-4. Modo viagem, para troca de fuso.
-5. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
+2. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
+3. Modo viagem, para troca de fuso.
+4. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
 Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
 
@@ -197,6 +207,12 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Quanto as noites dele variam de verdade. Se nunca aparecer mudança clara, ou se aparecer demais, mexer no `CLARO` do `core.js`.
 - Em viagem com troca de fuso a hora de dormir ainda é lida no fuso de agora (ideia R). Com "Viagem" marcada na pergunta da noite, a lição do horário não sai.
 
+## Esperando teste na pulseira: café e batimento mais baixo
+
+- Se a hora do café faz sentido na rotina dele, e se a linha em Hoje ajuda ou sobra.
+- Quanto a hora do ponto mais baixo varia nas noites de verdade. Se quase toda noite sair "mais tarde" ou "mais cedo", subir o corte em `fundoDe()`. Se sair demais "em vários momentos", rever o `largo`.
+- Um treino de verdade que passe da meia-noite.
+
 ## Esperando teste na pulseira: atividades
 
 - O significado do campo de movimento (0 parado, 1 andando, 2 correndo) vem de outros apps abertos, não da WHOOP. Conferir com uma corrida e uma caminhada de verdade.
@@ -235,6 +251,7 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Os e-mails do GitHub Actions foram desligados na conta dele em 30/12/2026. Os fluxos voltaram a falhar de verdade em qualquer ramo: vermelho é falha, verde é aprovado.
 - Rode antes, no computador, tudo o que der: `node ios/testa-motor.mjs`, `node ios/testa-apple.mjs`, `node build.mjs` e os testes de tela com `roda_aqui.py` (o começo do arquivo diz como preparar). Junte as mudanças e envie poucas vezes.
 - O motivo de uma falha sai no resumo da execução (o `telas` tem três partes) e no `resultado.txt`: ramo `telas`, ou `duo/` no ramo `prova`.
+- A noite simulada só fecha a partir das 4h, como no app de verdade. Nas fotos do GitHub o relógio da máquina é acertado para 10h antes de ligar o simulador.
 - De 0h às 5h (São Paulo) os testes de tela andam o relógio da página até as 14h: antes, falhavam porque o treino simulado caía no dia anterior.
 - Faltou máquina `xcode-27`: espere pelo menos meia hora entre uma tentativa e outra.
 
@@ -288,6 +305,13 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - Com "Como você acordou?" esperando resposta, a noite de hoje não entra na página nem no aviso.
 - Testes: `ios/testa-semana.mjs` (roda no `testa-motor.mjs`), `testes_semana.py` e, no simulador, `-simular -semana -aba semana`. As noites são inventadas.
 - `ios/erros.sh` agora derruba o fluxo quando a página diz um erro. Antes o `! grep` não derrubava. "Script error." sozinho só aparece no resultado: é o iPhone escondendo o motivo, e a causa do que apareceu uma vez na 0.17.0 não foi achada.
+
+## Como o limite do café e o ponto mais baixo funcionam aqui
+
+- `P.cafe(cfg, dias, dia)` no `core.js`: `ate`, `forte` e `prova` (4 horas antes de deitar) em segundos, ou nulo. `dia` é o da tarde do café, mesmo quando ele deita depois da meia-noite (`P.diaDaNoite`).
+- `P.fundo(dia)` acha os 10 minutos seguidos mais calmos, os mesmos do batimento de repouso; `P.fundoDe(dia, dias)` compara com as últimas noites inteiras da pulseira. `jeito`: igual, tarde, cedo, largo (noite plana) ou parte (noite que não veio inteira).
+- Tela: `linhaCafe()`, `folhaCafe()`, `perCafe()`, `linhaFundo()` e `folhaFundo()` no `src/app.js`. Nada é guardado além do `cafeA` na resposta.
+- Testes: `ios/testa-cafe.mjs` (roda no `testa-motor.mjs`) e `testes_cafe.py` (`PARTE=comum|duo`).
 
 ## Como o cochilo funciona aqui
 

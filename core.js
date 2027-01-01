@@ -331,6 +331,29 @@ function plan(cfg, days, now) {
   return { ...w, wake: w.ts, bed, need: nx.total, nx, meta, alvo, awake, passou: now > bed, cabe: Math.max(0, Math.round((w.ts - Math.max(now, bed)) / 60 - awake)) };
 }
 
+/* ---------- até que horas tomar café ----------
+   Horas entre o último café e a hora de deitar, da revisão de 24 estudos de Gardiner e outros (2023): 8,8 para um café comum, de uns 100 mg, e 13,2 para uns 200 mg de uma vez.
+   É conta estatística e folgada: no teste direto do mesmo grupo (2025, 23 homens jovens), 100 mg 4 horas antes de deitar não mexeu no sono, e 400 mg mexeu até 12 horas antes. */
+const CAFE = 8.8, CAFEF = 13.2, CAFEP = 4;
+// dia: o da tarde em que ele toma o café; a noite é a que vem depois. O limite não pode andar durante o dia, senão um café que estava dentro passaria a estar fora: por isso treino e cochilo de hoje não entram.
+// Sem despertador para aquela noite vale o costume, como no plano. Sem os dois, null.
+function cafe(cfg, days, dia) {
+  const L = days.filter(d => d.date <= dia).map(d => d.date === dia ? { ...d, load: null, naps: [] } : d), t = naHora(dia, 900), serve = p => p && p.bed > t - 10800 && p.bed < t + 75600 ? p : null, p = serve(plan(cfg, L, t)) || serve(plan({ ...cfg, agenda: [], umavez: null }, L, t)); if (!p) return null;
+  const q = h => { const x = Math.floor((p.bed - h * 3600) / 60) * 60; return x - new Date(x * 1000).getMinutes() % 15 * 60; }; return { dia, bed: p.bed, src: p.src, ate: q(CAFE), forte: q(CAFEF), prova: q(CAFEP) };
+}
+
+/* ---------- a que horas o batimento chegou ao ponto mais baixo ----------
+   São os mesmos 10 minutos seguidos que dão o batimento de repouso. t é o meio deles, dep são os minutos desde que pegou no sono. largo: ficou a 1 bpm disso em momentos espalhados por mais de metade da noite, e aí a hora exata diz pouco. */
+function fundo(day) {
+  const c = day && day.start && day.asleep != null && day.curve || []; if (c.length < 90) return null; const r = [], S = [0]; for (const x of c) S.push(S.at(-1) + x[1]); for (let i = 0; i + 10 <= c.length; i++) if (c[i + 9][0] - c[i][0] <= 900) r.push([(c[i][0] + c[i + 9][0]) / 2 + 30, (S[i + 10] - S[i]) / 10]); if (!r.length) return null;
+  const m = r.reduce((a, x) => x[1] < a[1] ? x : a), n = r.filter(x => x[1] <= m[1] + 1); return { t: Math.round(m[0] / 60) * 60, hr: day.rhr ?? Math.round(m[1]), dep: Math.round((m[0] - day.start) / 60), largo: n.length >= 30 && n.at(-1)[0] - n[0][0] > (day.end - day.start) / 2 };
+}
+// Contra o costume dele, em tempo de sono: não existe hora certa. Só chama de diferente o que passa de 1 hora e da variação comum das noites dele.
+function fundoDe(day, days) {
+  const f = fundo(day); if (!f) return null; if (day.parc || day.mao) return { ...f, jeito: 'parte' }; const v = days.filter(d => d.date < day.date && d.date >= daysAgo(day.date, 30) && d.src !== 'whoop' && !d.parc && !d.mao).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 21).map(fundo).filter(Boolean).map(x => x.dep); if (v.length < 7) return { ...f, n: v.length };
+  const m = median(v), s = Math.max(60, 2 * 1.48 * median(v.map(x => Math.abs(x - m)))), d = f.dep - m; return { ...f, n: v.length, base: Math.round(m), d: Math.round(d), jeito: f.largo ? 'largo' : d >= s ? 'tarde' : d <= -s ? 'cedo' : 'igual' };
+}
+
 /* ---------- pergunta da noite: o que o dia deixou para a noite ---------- */
 const semAlcool = (x, diary) => { const q = diary[daysAgo(x.date, 1)]; return !(q && q.alcool); };
 function nightStudy(day, days, diary) { // uma noite contra as suas noites limpas
@@ -573,5 +596,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, procuraSono, marcaDe, MARCA, dormindo, stages, naps, drop, training, signals, tension, effects, acordar, week, resumo, licao, falaLicao, segunda, minDia, volta24, MINSEM, KSEM, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, cafe, fundo, fundoDe, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, procuraSono, marcaDe, MARCA, dormindo, stages, naps, drop, training, signals, tension, effects, acordar, week, resumo, licao, falaLicao, segunda, minDia, volta24, MINSEM, KSEM, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);
