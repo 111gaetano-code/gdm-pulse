@@ -607,7 +607,7 @@ function somaPulso(p, t, corta) { const u = p[p.length - 1]; if (u && t < u[1]) 
 const semRegistro = (p, ult, agora) => p.reduce((a, [x, y]) => a + Math.max(0, Math.min(y, agora - PARADO.folga) - Math.max(x, ult)), 0);
 // r: o que a pulseira respondeu { why, recs, last, other, err }. ult: último registro guardado depois disso.
 function histParado(e, r, ult, agora) {
-  e = { ...ZERADO, ...e }; if (ult > e.ult || (r.recs > 0 && r.last > e.fim)) return { ...ZERADO, ult, fim: Math.max(e.fim, r.last || 0), p: e.p.filter(x => x[1] > ult).map(x => [Math.max(x[0], ult), x[1]]) };
+  e = { ...ZERADO, p: [], ...e }; if (ult > e.ult || (r.recs > 0 && r.last > e.fim)) return { ...ZERADO, ult, fim: Math.max(e.fim, r.last || 0), p: e.p.filter(x => x[1] > ult).map(x => [Math.max(x[0], ult), x[1]]) };
   if (!['completo', 'parou', 'recusado', 'erro'].includes(r.why) || /desconect/.test(r.err || '')) return e; // caiu no meio ou parou para o ECG: não é resposta
   const n = e.n + 1, t1 = e.t1 && e.t1 <= agora ? e.t1 : agora, como = r.why === 'erro' && /não gravou/.test(r.err || '') ? 'disco' : r.other > 0 && !r.recs ? 'outro' : r.why === 'parou' || r.why === 'erro' ? 'mudo' : 'vazio';
   return { ...e, n, t1, como, on: e.on || (n >= PARADO.pedidos && agora - t1 >= PARADO.span && semRegistro(e.p, ult, agora) >= PARADO.pulso ? Math.round(agora) : 0) };
