@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+luz: success (4 ok)
+ok nenhum erro []
+ok a cena é desenhada com luz de verdade
+ok a mesma nota de manhã, à tarde e à noite
+ok 1166 textos se leem sobre a cena (0 abaixo do limite)
+4 verificações

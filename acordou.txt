@@ -1,0 +1,111 @@
+ok pular mostra a nota e não guarda resposta
+ok light: a noite de hoje já tem nota, guardada: {'nota': 93, 'pront': 10, 'hrv': 42, 'resp': '14,7', 'dorm': '8h00'}
+ok light: a pergunta está em Hoje
+ok light: sem número, sem frase e sem sinais vitais
+ok light: a linha de números também espera
+ok light: o gráfico do dia não marca o sono
+ok light: o aviso do iPhone também não entrega: ['Como você acordou?', 'Sua noite está pronta. Responda antes de ver a nota.']
+ok dark: a noite de hoje já tem nota, guardada: {'nota': 93, 'pront': 10, 'hrv': 42, 'resp': '14,7', 'dorm': '8h00'}
+ok dark: a pergunta está em Hoje
+ok dark: sem número, sem frase e sem sinais vitais
+ok dark: a linha de números também espera
+ok dark: o gráfico do dia não marca o sono
+ok dark: o aviso do iPhone também não entrega: ['Como você acordou?', 'Sua noite está pronta. Responda antes de ver a nota.']
+ok light-1-hoje: cabe na largura
+ok dark-1-hoje: cabe na largura
+ok quem pulou não é perguntado de novo
+ok Histórico vazio explica
+ok light-1-hoje-inteira: cabe na largura
+ok dark-1-hoje-inteira: cabe na largura
+ok o arquivo leva as respostas e a noite inteira
+ok 0-historico-vazio: cabe na largura
+ok sem erro []
+ok light: Sono também pergunta, e não mostra a noite
+ok dark: Sono também pergunta, e não mostra a noite
+ok light-2-sono: cabe na largura
+ok dark-2-sono: cabe na largura
+ok light: o arquivo das noites ainda não tem a de hoje, e mostra as respostas
+ok dark: o arquivo das noites ainda não tem a de hoje, e mostra as respostas
+ok light: Saúde continua funcionando
+ok dark: Saúde continua funcionando
+ok light: outro dia abre com a nota
+ok dark: outro dia abre com a nota
+ok light: hoje continua perguntando
+ok dark: hoje continua perguntando
+ok light: reabriu sem responder, pergunta de novo
+ok aberto dark []
+ok dark: reabriu sem responder, pergunta de novo
+ok livro dark []
+ok fechado dark []
+ok fechado-deitado dark []
+ok light: resposta guardada junto das outras
+ok light: a nota aparece com o que ele disse: HRV abaixo do normal e batimento de repouso alto. Você acordou bem, mesmo com a nota baixa.
+ok light: a noite guardada não mudou, só ficou marcada como vista
+ok dark: resposta guardada junto das outras
+ok dark: a nota aparece com o que ele disse: HRV abaixo do normal e batimento de repouso alto. Você acordou bem, mesmo com a nota baixa.
+ok dark: a noite guardada não mudou, só ficou marcada como vista
+ok 8 horas depois de acordar não pergunta mais
+ok light-3-nota: cabe na largura
+ok dark-3-nota: cabe na largura
+ok light: não pergunta duas vezes
+ok dark: não pergunta duas vezes
+ok light: Sono mostra a resposta
+ok dark: Sono mostra a resposta
+ok light-4-linha: cabe na largura
+ok dark-4-linha: cabe na largura
+ok light: Histórico compara e diz o que falta: Como você acordou | 14 manhãs | Manhãs ruins | 61 | Nota média de 1 manhã, 5h48 de sono | Manhãs normais | 87 | Nota média de 3 manhãs, 7h33 de sono | Manhãs boas | 88 | Nota média de 10 manhãs, 7h38 de sono |  | Faltam 4 manhãs ruins para eu dizer se a nota combina com o que você sente.
+ok dark: Histórico compara e diz o que falta: Como você acordou | 14 manhãs | Manhãs ruins | 61 | Nota média de 1 manhã, 5h48 de sono | Manhãs normais | 87 | Nota média de 3 manhãs, 7h33 de sono | Manhãs boas | 88 | Nota média de 10 manhãs, 7h38 de sono |  | Faltam 4 manhãs ruins para eu dizer se a nota combina com o que você sente.
+ok light-5-historico: cabe na largura
+ok restaurar traz as respostas, e onde os dois têm fica a do iPhone
+ok a resposta de hoje voltou: não pergunta
+ok sem erro []
+ok dark-5-historico: cabe na largura
+ok light-6-mudar: cabe na largura
+ok dark-6-mudar: cabe na largura
+ok light: mudou, e o dia saiu da comparação
+ok dark: mudou, e o dia saiu da comparação
+ok light: apagou a resposta e a nota continua na tela
+ok light: sem erro []
+ok 0-ajuste: cabe na largura
+ok dark: apagou a resposta e a nota continua na tela
+ok dark: sem erro []
+ok desligar mostra a nota na hora
+ok em-pe dark []
+ok mesa dark []
+ok lado-esquerdo dark []
+ok lado-direito dark []
+ok cópia antiga, sem respostas, abre e não apaga as de agora []
+ok nota já vista: não pergunta depois
+ok fechado light []
+ok a conta separa as manhãs, e só chama de certo o que é
+ok fechado-deitado light []
+ok aberto light []
+ok livro light []
+ok em-pe light []
+ok mesa light []
+ok lado-esquerdo light []
+ok lado-direito light []
+
+ok a pergunta cabe em todas as posições (0 problemas)
+ok a pergunta continua: aberto
+ok a pergunta continua: em-pe
+ok a pergunta continua: mesa
+ok a pergunta continua: fechado
+ok a pergunta continua: livro
+ok gráficos de hoje na largura certa: aberto []
+ok gráficos de hoje na largura certa: em-pe []
+ok gráficos de hoje na largura certa: fechado []
+ok gráficos de hoje na largura certa: em-pe []
+ok gráficos de hoje se refazem quando só a página muda de largura []
+ok gráficos de sono na largura certa: aberto []
+ok gráficos de sono na largura certa: em-pe []
+ok gráficos de sono na largura certa: fechado []
+ok gráficos de sono na largura certa: em-pe []
+ok gráficos de sono se refazem quando só a página muda de largura []
+ok gráficos de corpo na largura certa: aberto []
+ok gráficos de corpo na largura certa: em-pe []
+ok gráficos de corpo na largura certa: fechado []
+ok gráficos de corpo na largura certa: em-pe []
+ok gráficos de corpo se refazem quando só a página muda de largura []
+ok sem erro ao virar []
+109 verificações

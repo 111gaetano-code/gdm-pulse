@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+ativ: success (130 ok)
+ok correção no meio continua ao abrir e fechar: em-pe
+ok correção no meio continua ao abrir e fechar: mesa
+ok correção no meio continua ao abrir e fechar: fechado
+ok nenhum erro ao abrir e fechar []
+130 verificações das atividades

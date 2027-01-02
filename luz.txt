@@ -1,0 +1,5 @@
+ok nenhum erro []
+ok a cena é desenhada com luz de verdade
+ok a mesma nota de manhã, à tarde e à noite
+ok 1166 textos se leem sobre a cena (0 abaixo do limite)
+4 verificações

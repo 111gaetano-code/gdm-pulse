@@ -1,0 +1,122 @@
+ok melhor: 28 de dez a 3 de jan  Sua semana  74ms de HRV, na média das noites Sua HRV subiu e o repouso caiu  HRV média de 74 ms, contra 61, e repouso de 46 bpm, contra 50: mais do que as suas noites costumam variar. Vale manter a rotina desta semana.
+ok tipo-melhor: cabe na largura
+ok carga: 28 de dez a 3 de jan  Sua semana  76 de carga por dia Sua carga subiu 81%  Foram 76 por dia, contra 42 na anterior. Ponha um dia leve antes do próximo treino forte.
+ok sono: 28 de dez a 3 de jan  Sua semana  6h26 de sono por noite Faltaram 1h34 de sono por noite, de novo  Você dormiu 6h26 em média, para 8h00 de necessidade, 1h02 a menos que na anterior. Na próxima semana, comece por deitar 45 min mais cedo.
+ok tipo-carga: cabe na largura
+ok dark: Saúde tem os últimos 7 dias e a entrada do resumo: ta do sono Horas de sono Carga Respiração Temperatura  Média de 58 ms em 30 dias. Toque no gráfico para ver um dia.  seu normal 6/12 hoje 30 dias 90 dias 1 ano Últimos 7 dias contra os 7 de antes HRV 47 ms Caiu 12 ms, piorou. Antes, 59 ms. Repouso 54 bpm Subiu 4 bpm, piorou. Antes, 51 bpm. Horas de sono 6h39 Caiu 40 min. Antes, 7h19. Carga 36 Caiu 6. Antes, 42. Resumo da semana 28 de dez a 3 de jan, contra a anterior
+ok melhor: sem erro []
+ok tipo-sono: cabe na largura
+ok light: Saúde tem os últimos 7 dias e a entrada do resumo: ta do sono Horas de sono Carga Respiração Temperatura  Média de 58 ms em 30 dias. Toque no gráfico para ver um dia.  seu normal 6/12 hoje 30 dias 90 dias 1 ano Últimos 7 dias contra os 7 de antes HRV 47 ms Caiu 12 ms, piorou. Antes, 59 ms. Repouso 54 bpm Subiu 4 bpm, piorou. Antes, 51 bpm. Horas de sono 6h39 Caiu 40 min. Antes, 7h19. Carga 36 Caiu 6. Antes, 42. Resumo da semana 28 de dez a 3 de jan, contra a anterior
+ok dark-0-entrada: cabe na largura
+ok igual: 28 de dez a 3 de jan  Sua semana  7h28 de sono por noite Faltaram 32 min de sono por noite, de novo  Você dormiu 7h28 em média, para 8h00 de necessidade. Na próxima semana, deite 30 min mais cedo.
+ok horario: 28 de dez a 3 de jan  Sua semana  4h08 entre a noite mais cedo e a mais tarde Seu horário de dormir variou 4h08  Você pegou no sono entre 22:06 e 02:14. Escolha uma hora de acordar e repita, também no fim de semana.
+ok poucas: 28 de dez a 3 de jan  Sua semana  2 noites inteiras nesta semana Faltaram noites nesta semana  Com 4 noites inteiras eu comparo com a anterior e tiro uma lição.
+ok carga: sem erro []
+ok light-0-entrada: cabe na largura
+ok sono: sem erro []
+ok domingo às 18h: ainda não
+ok o aviso do iPhone está marcado para as 19h: ['Seu resumo da semana', 'Seu horário de dormir variou 3h58. Toque para ver a semana inteira.', 3289.9140000343323, '']
+ok tipo-igual: cabe na largura
+ok tipo-horario: cabe na largura
+ok tipo-poucas: cabe na largura
+ok igual: sem erro []
+ok poucas: sem erro []
+ok dark: a lição e os números dela: Saúde 28 de dez a 3 de jan  Sua semana  48ms de HRV, na média das noites Sua HRV caiu e o repouso subiu  HRV média de 48 ms, contra 61, e repouso de 55 bpm, contra 50: mais do que as suas noites costumam variar. Eu vejo que mudou, não o motivo. Comece a próxima semana com treino leve e veja se volta
+ok dark: a comparação diz o que piorou
+ok dark: uma lição só
+ok dark: guarda que ele já viu
+ok horario: sem erro []
+ok fechado-deitado dark []
+ok light: a lição e os números dela: Saúde 28 de dez a 3 de jan  Sua semana  48ms de HRV, na média das noites Sua HRV caiu e o repouso subiu  HRV média de 48 ms, contra 61, e repouso de 55 bpm, contra 50: mais do que as suas noites costumam variar. Eu vejo que mudou, não o motivo. Comece a próxima semana com treino leve e veja se volta
+ok light: a comparação diz o que piorou
+ok light: uma lição só
+ok light: guarda que ele já viu
+ok aberto dark []
+ok fechado dark []
+ok dark-1-topo: cabe na largura
+ok domingo às 19h: aparece em Hoje, na frente da pergunta da noite: Seu resumo da semana  Seu horário de dormir variou 3h58. Toque para ver.
+ok light-1-topo: cabe na largura
+ok livro dark []
+ok hoje-recado: cabe na largura
+ok dark-2-inteira: cabe na largura
+ok light-2-inteira: cabe na largura
+ok um toque abre a semana que acabou
+ok aberto, o recado some e volta o de antes: Dois sinais fora do seu normal  HRV baixa e pele mais quente. Toque para ver o que mudou.
+ok dark: o gráfico abre na medida da lição, com as duas semanas
+ok dark: Média de 48 ms. Na anterior, 61 ms. Toque num dia para ver.
+ok dark: asleep: Média de 6h26. Na anterior, 7h28. Toque num dia para ver.
+ok dark: asleep: eixo sem repetir ['6h00', '6h30', '7h00', '7h30', '8h00']
+ok light: o gráfico abre na medida da lição, com as duas semanas
+ok light: Média de 48 ms. Na anterior, 61 ms. Toque num dia para ver.
+ok dark: nota: Média de 69. Na anterior, 84. Toque num dia para ver.
+ok dark: nota: eixo sem repetir ['60', '70', '80', '90']
+ok light: asleep: Média de 6h26. Na anterior, 7h28. Toque num dia para ver.
+ok light: asleep: eixo sem repetir ['6h00', '6h30', '7h00', '7h30', '8h00']
+ok dark: rhr: Média de 55 bpm. Na anterior, 50 bpm. Toque num dia para ver.
+ok dark: rhr: eixo sem repetir ['45', '50', '55', '60']
+ok light: nota: Média de 69. Na anterior, 84. Toque num dia para ver.
+ok light: nota: eixo sem repetir ['60', '70', '80', '90']
+ok dark: hor: Em média, às 23:36. Na anterior, 23:36. Toque num dia para ver.
+ok dark: hor: eixo sem repetir ['23:00', '23:30', '00:00', '00:30']
+ok light: rhr: Média de 55 bpm. Na anterior, 50 bpm. Toque num dia para ver.
+ok light: rhr: eixo sem repetir ['45', '50', '55', '60']
+ok dark: load: Média de 42. Na anterior, 42. Toque num dia para ver.
+ok dark: load: eixo sem repetir ['20', '40', '60', '80']
+ok dark: tocar num dia mostra o dia: Quinta: 34. Na anterior, 34.
+ok light: hor: Em média, às 23:36. Na anterior, 23:36. Toque num dia para ver.
+ok light: hor: eixo sem repetir ['23:00', '23:30', '00:00', '00:30']
+ok light: load: Média de 42. Na anterior, 42. Toque num dia para ver.
+ok light: load: eixo sem repetir ['20', '40', '60', '80']
+ok light: tocar num dia mostra o dia: Quinta: 34. Na anterior, 34.
+ok dark-3-dia: cabe na largura
+ok e não volta ao reabrir
+ok sem erro []
+ok light-3-dia: cabe na largura
+ok dark: a semana de antes tem a lição dela: Faltaram 32 min de sono por noite, de novo
+ok light: a semana de antes tem a lição dela: Faltaram 32 min de sono por noite, de novo
+ok light: a que começou hoje: Saúde 4 a 10 de janeiro  Sua semana até agora  1 noite inteira nesta semana Ainda faltam noites  Com 4 noites inteiras eu comparo com a anterior e tiro uma lição.  Dia a 
+ok dark: a que começou hoje: Saúde 4 a 10 de janeiro  Sua semana até agora  1 noite inteira nesta semana Ainda faltam noites  Com 4 noites inteiras eu comparo com a anterior e tiro uma lição.  Dia a 
+ok dark-4-comecando: cabe na largura
+ok light-4-comecando: cabe na largura
+ok só com a noite de hoje: Saúde 28 de dez a 3 de jan  Sua semana  0 noites inteiras nesta semana Faltaram noites nesta semana  Com 4 noites inteiras eu comparo com a anterior e tiro uma lição. Durma com a pulseira.  Dia a dia Sono Nota do sono HR
+ok tipo-vazio: cabe na largura
+ok light: para na primeira semana com noite: 16 a 22 de novembro  Sua semana  7h28 de sono por noite Faltaram 32 min de sono por noite  Você dormiu 7h28 em média, para 8h00 de necessidade. Na pró
+ok dark: para na primeira semana com noite: 16 a 22 de novembro  Sua semana  7h28 de sono por noite Faltaram 32 min de sono por noite  Você dormiu 7h28 em média, para 8h00 de necessidade. Na pró
+ok light: volta para Saúde
+ok dark: volta para Saúde
+ok dark: nada do que estava guardado mudou
+ok light: nada do que estava guardado mudou
+ok dark: sem erro []
+ok light: sem erro []
+ok sem erro []
+ok no exemplo, sem pulseira: Saúde 21 a 27 de dezembro  Dados de exemplo  7h18 de sono por noite Faltaram 42 min de sono por noite, de novo  Você dormiu 7h18 em média, para 8h00 de necessidade. Na próxima semana, deite 45 min mai
+ok em-pe dark []
+ok mesa dark []
+ok lado-direito dark []
+ok lado-esquerdo dark []
+   segunda: Dois sinais fora do seu normal  HRV baixa e pele mais quente. Toque para ver o que mudou.
+ok segunda: ainda aparece, depois dos sinais da noite
+ok o ajuste fica em Sono, Agenda
+ok ajuste: cabe na largura
+ok desliga o aviso
+ok fechado light []
+ok fechado-deitado light []
+ok livro light []
+ok aberto light []
+ok quarta: já não aparece
+ok em-pe light []
+ok domingo antes de responder: a noite de hoje não entra
+ok mesa light []
+ok lado-esquerdo light []
+ok lado-direito light []
+
+ok o resumo cabe em todas as posições (0 problemas)
+ok depois de responder, entra
+ok sem erro []
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: aberto
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: em-pe
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: mesa
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: fechado
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: livro
+ok sem erro ao virar []
+119 verificações

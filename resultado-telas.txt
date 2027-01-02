@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+telas: success (222 ok)
+ok Começar inteiro em 393x852 (729 de 756)
+ok Começar inteiro em 402x874 (738 de 778)
+ok Começar inteiro em 375x812 (710 de 716)
+ok Começar inteiro em 440x956 (758 de 860)
+222 verificações

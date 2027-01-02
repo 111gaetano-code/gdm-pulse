@@ -1,0 +1,122 @@
+ok light: sem pulseira o botão não engana
+ok dark: sem pulseira o botão não engana
+ok entrada em Hoje durante o dia
+ok e em Sono
+ok entrada em Hoje durante o dia
+ok e em Sono
+ok light-1-escolha: cabe na largura
+ok dark-1-escolha: cabe na largura
+ok Começar aparece inteiro, sem rolar (693 de 756)
+ok diz a hora máxima: Se você não dormir, ela vibra às 14:30.
+ok 30 minutos muda o máximo
+ok Começar aparece inteiro, sem rolar (693 de 756)
+ok escolhe o máximo
+ok diz a hora máxima: Se você não dormir, ela vibra às 14:30.
+ok 30 minutos muda o máximo
+ok cada tempo guarda o seu máximo
+ok escolhe o máximo
+ok começou: a pulseira tem o tempo máximo
+ok mostra que o despertador da manhã volta
+ok cada tempo guarda o seu máximo
+ok começou: a pulseira tem o tempo máximo
+ok mostra que o despertador da manhã volta
+ok light-2-deitado: cabe na largura
+ok dark-2-deitado: cabe na largura
+ok Hoje mostra o cochilo
+ok Hoje mostra o cochilo
+ok light-2b-hoje: cabe na largura
+ok dark-2b-hoje: cabe na largura
+ok a Agenda explica onde está o despertador
+ok a Agenda explica onde está o despertador
+ok Dormindo desde 14:09
+ok adiantou o alarme para 10 minutos depois do sono: Vibra às 14:19.
+ok Dormindo desde 14:09
+ok adiantou o alarme para 10 minutos depois do sono: Vibra às 14:19.
+ok light-3-dormindo: cabe na largura
+ok dark-3-dormindo: cabe na largura
+ok pulseira longe: Vibra às 14:19. A pulseira está longe e vibra sozinha.
+ok pulseira longe: Vibra às 14:19. A pulseira está longe e vibra sozinha.
+ok vibrou
+ok vibrou
+ok light-4-levantar: cabe na largura
+ok dark-4-levantar: cabe na largura
+ok Hoje também diz
+ok Hoje também diz
+ok terminou: o despertador da manhã está de volta e os avisos saíram. Você dormiu 9 min
+ok terminou: o despertador da manhã está de volta e os avisos saíram. Você dormiu 9 min
+ok resumo: Você dormiu 10 min Das 14:09 às 14:19. Já descontei do sono desta noite.
+ok demorou 9 minutos para dormir, e diz quem percebeu
+ok resumo: Você dormiu 10 min Das 14:09 às 14:19. Já descontei do sono desta noite.
+ok demorou 9 minutos para dormir, e diz quem percebeu
+ok light-5-resumo: cabe na largura
+ok dark-5-resumo: cabe na largura
+ok entra na lista
+ok entra na lista
+ok light-6-lista: cabe na largura
+ok dark-6-lista: cabe na largura
+ok aparece no dia: Cochilo às 14:09 10 min
+ok aparece no dia: Cochilo às 14:09 10 min
+ok light-7-hoje: cabe na largura
+ok dark-7-hoje: cabe na largura
+ok cancelar volta para a escolha e devolve o despertador
+ok apagar pede confirmação
+ok cancelar volta para a escolha e devolve o despertador
+ok apagar pede confirmação
+ok apagou
+ok e saiu do dia
+ok apagou
+ok e saiu do dia
+ok avisa que o despertador ainda não voltou
+ok avisa que o despertador ainda não voltou
+ok light-8-nao-voltou: cabe na largura
+ok dark-8-nao-voltou: cabe na largura
+ok e avisa em Hoje
+ok e avisa em Hoje
+ok chegou perto: o despertador voltou e o aviso saiu
+ok chegou perto: o despertador voltou e o aviso saiu
+ok pulseira não confirma: não começa e explica
+ok pulseira não confirma: não começa e explica
+ok light-9-nao-confirmou: cabe na largura
+ok light: nenhum erro de tela []
+ok dark-9-nao-confirmou: cabe na largura
+ok dark: nenhum erro de tela []
+ok aberto dark: a noite fica à esquerda quando cabem duas páginas []
+ok livro dark: a noite fica à esquerda quando cabem duas páginas []
+ok fechado-deitado dark: a noite fica à esquerda quando cabem duas páginas []
+ok fechado dark: a noite fica à esquerda quando cabem duas páginas []
+ok aberto dark: sem erro []
+ok livro dark: sem erro []
+ok fechado dark: sem erro []
+ok fechado-deitado dark: sem erro []
+ok em-pe dark: a noite fica à esquerda quando cabem duas páginas []
+ok mesa dark: a noite fica à esquerda quando cabem duas páginas []
+ok lado-direito dark: a noite fica à esquerda quando cabem duas páginas []
+ok lado-esquerdo dark: a noite fica à esquerda quando cabem duas páginas []
+ok em-pe dark: sem erro []
+ok mesa dark: sem erro []
+ok lado-direito dark: sem erro []
+ok lado-esquerdo dark: sem erro []
+ok fechado light: a noite fica à esquerda quando cabem duas páginas []
+ok fechado-deitado light: a noite fica à esquerda quando cabem duas páginas []
+ok aberto light: a noite fica à esquerda quando cabem duas páginas []
+ok livro light: a noite fica à esquerda quando cabem duas páginas []
+ok fechado light: sem erro []
+ok fechado-deitado light: sem erro []
+ok aberto light: sem erro []
+ok livro light: sem erro []
+ok em-pe light: a noite fica à esquerda quando cabem duas páginas []
+ok mesa light: a noite fica à esquerda quando cabem duas páginas []
+ok lado-direito light: a noite fica à esquerda quando cabem duas páginas []
+ok lado-esquerdo light: a noite fica à esquerda quando cabem duas páginas []
+ok em-pe light: sem erro []
+ok mesa light: sem erro []
+ok lado-direito light: sem erro []
+ok lado-esquerdo light: sem erro []
+
+ok cochilo cabe em todas as posições (0 problemas)
+ok cochilo continua ao abrir e fechar: aberto
+ok cochilo continua ao abrir e fechar: em-pe
+ok cochilo continua ao abrir e fechar: mesa
+ok cochilo continua ao abrir e fechar: fechado
+ok nenhum erro ao abrir e fechar []
+120 verificações

@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+cochilo: success (120 ok)
+ok cochilo continua ao abrir e fechar: em-pe
+ok cochilo continua ao abrir e fechar: mesa
+ok cochilo continua ao abrir e fechar: fechado
+ok nenhum erro ao abrir e fechar []
+120 verificações

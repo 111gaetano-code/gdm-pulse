@@ -1,0 +1,110 @@
+ok fechado-deitado dark: linha do café
+ok fechado dark: linha do café
+ok light: Hoje mostra a linha: Último café | até 14:00 | Pela hora de deitar de hoje, 22:52
+ok light: {'ate': '14:00', 'bed': '22:52', 'forte': '09:30', 'prova': '18:45'}
+ok aberto dark: linha do café
+ok dark: Hoje mostra a linha: Último café | até 14:00 | Pela hora de deitar de hoje, 22:52
+ok dark: {'ate': '14:00', 'bed': '22:52', 'forte': '09:30', 'prova': '18:45'}
+ok livro dark: linha do café
+ok light-1-hoje: cabe na largura
+ok dark-1-hoje: cabe na largura
+ok cedo: Mais baixo às 00:50 | 49 bpm | 2h54 mais cedo que o seu costume
+ok light-1-linha: cabe na largura
+ok dark-1-linha: cabe na largura
+ok caso-cedo: cabe na largura
+ok light: a folha explica
+ok dark: a folha explica
+ok cedo: folha
+ok light-2-folha-cafe: cabe na largura
+ok dark-2-folha-cafe: cabe na largura
+ok igual: Mais baixo às 03:53 | 49 bpm | 3h23 depois de dormir, perto do seu costume
+ok light: em outro dia a linha não aparece
+ok light: voltando para hoje ela volta
+ok dark: em outro dia a linha não aparece
+ok caso-igual: cabe na largura
+ok dark: voltando para hoje ela volta
+ok light: Noite: 'Mais baixo às 06:54 | 49 bpm | 3h10 mais tarde que o seu costume' e na montanha '49 bpm às 06:5400:3008:30'
+ok light: o ponto está no gráfico
+ok igual: folha
+ok dark: Noite: 'Mais baixo às 06:54 | 49 bpm | 3h10 mais tarde que o seu costume' e na montanha '49 bpm às 06:5400:3008:30'
+ok dark: o ponto está no gráfico
+ok light-3-noite: cabe na largura
+ok dark-3-noite: cabe na largura
+ok fechado-deitado dark []
+ok light-4-grafico: cabe na largura
+ok largo: Mais baixo às 01:08 | 49 bpm | Passou perto disso em vários momentos da noite
+ok fechado dark []
+ok aberto dark []
+ok caso-largo: cabe na largura
+ok dark-4-grafico: cabe na largura
+ok livro dark []
+ok light: a folha da hora mais baixa
+ok largo: folha
+ok light-5-folha-baixo: cabe na largura
+ok dark: a folha da hora mais baixa
+ok dark-5-folha-baixo: cabe na largura
+ok aprendendo: Mais baixo às 05:14 | 49 bpm | 4h44 depois de dormir. Com 7 noites eu comparo
+ok caso-aprendendo: cabe na largura
+ok light: cita só o que ele marcou na véspera
+ok aprendendo: folha
+ok dark: cita só o que ele marcou na véspera
+ok light: Agenda mostra o limite
+ok light-6-agenda: cabe na largura
+ok pedaco: Mais baixo às 05:14 | 49 bpm | A noite não veio inteira, pode ter baixado mais depois
+ok dark: Agenda mostra o limite
+ok caso-pedaco: cabe na largura
+ok dark-6-agenda: cabe na largura
+ok light: e abre a mesma folha
+ok pedaco: folha
+ok dark: e abre a mesma folha
+ok em-pe dark: linha do café
+ok light: passou do limite, a linha sai de Hoje
+ok noite sem os batimentos guardados: sem linha e sem erro []
+ok mesa dark: linha do café
+ok light: na Agenda continua, no passado
+ok dark: passou do limite, a linha sai de Hoje
+ok lado-direito dark: linha do café
+ok lado-esquerdo dark: linha do café
+ok dark: na Agenda continua, no passado
+ok em-pe dark []
+ok mesa dark []
+ok lado-direito dark []
+ok lado-esquerdo dark []
+ok sem despertador: vale o costume, e a folha diz
+ok sem nada: a linha não aparece []
+ok sem plano nenhum: a pergunta continua das 14h
+ok fechado light: linha do café
+ok fechado-deitado light: linha do café
+ok aberto light: linha do café
+ok livro light: linha do café
+ok deitar de madrugada: Último café | até 18:00 | Pela hora de deitar de hoje, 02:52
+ok caso-madrugada: cabe na largura
+ok fechado light []
+ok 00:40, antes de deitar: o limite de ontem já passou, sem linha []
+ok fechado-deitado light []
+ok aberto light []
+ok livro light []
+ok em-pe light: linha do café
+ok mesa light: linha do café
+ok lado-direito light: linha do café
+ok lado-esquerdo light: linha do café
+ok em-pe light []
+ok mesa light []
+ok lado-direito light []
+ok lado-esquerdo light []
+
+ok cabe em todas as posições (0 problemas)
+PAROU: TimeoutError('Page.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator("#v-check [data-cko]").first\n')   File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+
+PAROU: TimeoutError('Page.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator("#v-check [data-cko]").first\n')   File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+

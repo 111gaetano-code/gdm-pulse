@@ -1,0 +1,225 @@
+ok abre com exemplo antes de conectar
+ok avisa o iPhone que a tela foi desenhada
+ok conecta e sincroniza
+ok bateria da pulseira e do carregador
+ok sai do exemplo
+ok batimento e pele ao vivo em Hoje: Agora 79bpm pele 32,7 °C
+ok pergunta da noite arquiva tudo: {'alcool': 2, 'alcoolH': 21, 'treino': 3, 'treinoT': 'kart', 'cafe': 1, 'tarde': 0, 'tela': 1, 'humor': 2, 'viagem': 1, 'tenso': 1, 'pesado': 1, 'pista': 1, 'feito': 1798919256}
+ok Hoje mostra o dia arquivado
+ok cria a rotina
+ok pulseira armada sozinha no horário certo
+ok segundo horário para o fim de semana
+ok avisos da noite marcados
+ok ajuste só desta noite
+ok plano usa o ajuste
+ok volta à rotina
+ok meta da noite
+ok desligar desarma a pulseira
+ok vibra acima do limite
+ok queda de sinal aparece
+ok sessão guardada
+ok temperatura ao vivo: 32,7°C Pele, lida agora
+ok pressão não guarda vazia
+ok guarda pressão
+ok recusa invertida
+ok pressão muito alta orienta
+ok apaga com confirmação
+ok HRV de 1 minuto
+ok ECG
+ok tema guardado e avisado ao iPhone
+ok copiou sozinha para dentro do app
+ok escolher a pasta já copia para fora
+ok cópia igual ao app diz que não traz nada
+ok mostra o que a cópia traz: Traz 4 horas que não estão no app.
+ok cópia estragada é recusada e nada muda: Esta cópia está com defeito e não foi usada. Nada mudou no app. Tente outra da lista.
+ok restaura o que faltava: Pronto. Voltaram 4 horas.
+ok vai para os dados
+ok cópia leva pressão, respostas e rotina
+ok parar de copiar para fora
+ok aviso abre a pergunta
+ok reabre com tema e dados
+ok nenhum erro de tela no iPhone comum []
+ok app vazio oferece trazer os dados
+ok acha a cópia sozinho: Traz 2 dias, 20 horas, 1 sessão e 1 ECG que não estão no app.
+ok dados, tema, pressão e agenda voltam
+ok o botão de trazer some
+ok nenhum erro depois de reinstalar []
+ok Treino leva ao modo corrida
+ok corrida 0-treino: cabe na largura
+ok começo sem nada marcado
+ok corrida 1-vazio: cabe na largura
+ok corrida 2-marcar: cabe na largura
+ok o fim acompanha o começo pela duração do tipo
+ok sessão que passa da meia-noite
+ok recusa sessão de quase um dia
+ok próxima sessão no topo, com aviso marcado: Corrida às 18:48  Começa em 1h59. Pulseira no pulso e bem presa. O iPhone pode ficar no box.
+ok corrida 3-marcada: cabe na largura
+ok Hoje lembra da sessão
+ok corrida 4-hoje: cabe na largura
+ok longe da pulseira espera, sem inventar sessão
+ok corrida 5-falta-baixar: cabe na largura
+ok chegou perto, baixou e montou sozinho: Montada com falhas  Classificação: batimento em 47 min de 50 min. O gráfico mostra onde faltou.
+ok corrida 7-montada: cabe na largura
+ok Hoje mostra que ficou pronta
+ok corrida 8-hoje-pronta: cabe na largura
+ok sessão mostra média, pico, falha e zonas
+ok só batimento medido entra: 2840 de 3000 s
+ok corrida 9-sessao: cabe na largura
+ok tocar no gráfico diz o momento: 166 bpm às 15:54
+ok corrida 9-sessao-fim: cabe na largura
+ok CSV da sessão
+ok corrida 10-mudar: cabe na largura
+ok largada atrasada: mudou o horário e montou de novo
+ok aparece em Sessões
+ok corrida 11-sessoes: cabe na largura
+ok apagar pede confirmação
+ok apagou a marca e a sessão
+ok tela apagada não desenha
+ok ao voltar para o app, a tela se atualiza
+ok nenhum erro no modo corrida []
+ok histórico que não veio é dito com todas as letras: O histórico não veio  Corrida, hoje. A pulseira respondeu, mas não entregou registros depois de hoje 12:47. Há relatos de que a versão 50.44 bloqueia o histórico. Se chegar depois, eu monto sozinho.
+ok corrida 12-trava-claro: cabe na largura
+ok avisa antes da sessão que o histórico está parado
+ok corrida 13-antes-parado-claro: cabe na largura
+ok nenhum erro com o histórico parado []
+ok corrida fechado dark: instrumento à esquerda quando cabem duas páginas []
+ok corrida fechado-deitado dark: instrumento à esquerda quando cabem duas páginas []
+ok corrida livro dark: instrumento à esquerda quando cabem duas páginas []
+ok corrida aberto dark: instrumento à esquerda quando cabem duas páginas []
+ok corrida em-pe dark: instrumento à esquerda quando cabem duas páginas []
+ok corrida mesa dark: instrumento à esquerda quando cabem duas páginas []
+ok corrida lado-direito dark: instrumento à esquerda quando cabem duas páginas []
+ok corrida lado-esquerdo dark: instrumento à esquerda quando cabem duas páginas []
+ok corrida fechado light: instrumento à esquerda quando cabem duas páginas []
+ok corrida fechado-deitado light: instrumento à esquerda quando cabem duas páginas []
+ok corrida aberto light: instrumento à esquerda quando cabem duas páginas []
+ok corrida livro light: instrumento à esquerda quando cabem duas páginas []
+ok corrida em-pe light: instrumento à esquerda quando cabem duas páginas []
+ok corrida mesa light: instrumento à esquerda quando cabem duas páginas []
+ok corrida lado-direito light: instrumento à esquerda quando cabem duas páginas []
+ok corrida lado-esquerdo light: instrumento à esquerda quando cabem duas páginas []
+
+ok modo corrida cabe em todas as posições (0 problemas)
+ok formulário continua: aberto
+ok formulário continua: em-pe
+ok formulário continua: mesa
+ok formulário continua: fechado
+ok gráfico da sessão na largura certa: aberto
+ok gráfico da sessão na largura certa: mesa
+ok gráfico da sessão na largura certa: fechado
+ok gráfico se refaz quando só a folha muda de largura
+ok nenhum erro ao abrir e fechar []
+ok fechado dark: ['1', 'dir']
+ok livro dark: ['col', 'dir']
+ok aberto dark: ['col', 'dir']
+ok fechado-deitado dark: ['1', 'dir']
+ok fechado-deitado dark: sem erro []
+ok fechado dark: sem erro []
+ok mesa dark: ['lin', 'baixo']
+ok em-pe dark: ['lin', 'baixo']
+ok aberto dark: sem erro []
+ok livro dark: sem erro []
+ok lado-direito dark: ['1', 'dir']
+ok lado-esquerdo dark: ['1', 'esq']
+ok lado-esquerdo dark: sem erro []
+ok em-pe dark: sem erro []
+ok lado-direito dark: sem erro []
+ok mesa dark: sem erro []
+ok aberto-sem-medidas dark: ['col', 'dir']
+ok em-pe-sem-medidas dark: ['lin', 'baixo']
+ok fechado light: ['1', 'dir']
+ok fechado-deitado light: ['1', 'dir']
+ok fechado light: sem erro []
+ok fechado-deitado light: sem erro []
+ok em-pe-sem-medidas dark: sem erro []
+ok aberto-sem-medidas dark: sem erro []
+ok aberto light: ['col', 'dir']
+ok livro light: ['col', 'dir']
+ok em-pe light: ['lin', 'baixo']
+ok mesa light: ['lin', 'baixo']
+ok aberto light: sem erro []
+ok em-pe light: sem erro []
+ok livro light: sem erro []
+ok lado-direito light: ['1', 'dir']
+ok mesa light: sem erro []
+ok lado-esquerdo light: ['1', 'esq']
+ok aberto-sem-medidas light: ['col', 'dir']
+ok em-pe-sem-medidas light: ['lin', 'baixo']
+ok lado-direito light: sem erro []
+ok lado-esquerdo light: sem erro []
+ok aberto-sem-medidas light: sem erro []
+ok em-pe-sem-medidas light: sem erro []
+
+ok todas as telas cabem em todas as posições (0 problemas)
+ok Começar aparece inteiro com o Duo fechado (658 de 678)
+ok pulseira conectada em pé []
+ok Funcionamento continua com o Duo fechado
+ok sessão continua: aberto
+ok sessão continua: livro
+ok sessão continua: em-pe
+ok sessão continua: mesa
+ok sessão continua: lado-esquerdo
+ok sessão continua: lado-direito
+ok sessão continua: fechado-deitado
+ok sessão continua: fechado
+ok batimento ao vivo fica à esquerda com a Carga à direita
+ok fechado mantém a aba Carga
+ok texto digitado e cursor continuam: aberto
+ok texto digitado e cursor continuam: livro
+ok texto digitado e cursor continuam: em-pe
+ok texto digitado e cursor continuam: mesa
+ok texto digitado e cursor continuam: lado-esquerdo
+ok texto digitado e cursor continuam: lado-direito
+ok texto digitado e cursor continuam: fechado-deitado
+ok texto digitado e cursor continuam: fechado
+ok aberto mostra a lista e a pressão lado a lado
+ok lista da esquerda acompanha a medida nova
+ok respiração continua: aberto
+ok respiração continua: livro
+ok respiração continua: em-pe
+ok respiração continua: mesa
+ok HRV continua: fechado
+ok HRV continua: aberto
+ok HRV continua: mesa
+ok HRV termina depois de abrir e fechar
+ok ECG continua: fechado
+ok ECG continua: aberto
+ok ECG termina depois de abrir e fechar
+ok cópia de segurança: aberto []
+ok cópia de segurança: livro []
+ok cópia de segurança: em-pe []
+ok cópia de segurança: mesa []
+ok cópia de segurança: lado-esquerdo []
+ok cópia de segurança: lado-direito []
+ok cópia de segurança: fechado-deitado []
+ok cópia de segurança: fechado []
+ok folha da cópia: fechado []
+ok folha da cópia: aberto []
+ok folha da cópia: mesa []
+ok eclipse em volta do número: aberto {'dx': -0.0, 'dy': -15, 'r': 127, 'texto': True}
+ok eclipse em volta do número: livro {'dx': -0.0, 'dy': -15, 'r': 127, 'texto': True}
+ok eclipse em volta do número: em-pe {'dx': -0.0, 'dy': -16, 'r': 120, 'texto': True}
+ok eclipse em volta do número: mesa {'dx': -0.0, 'dy': -16, 'r': 120, 'texto': True}
+ok eclipse em volta do número: lado-esquerdo {'dx': -1, 'dy': -16, 'r': 89, 'texto': True}
+ok eclipse em volta do número: lado-direito {'dx': -1, 'dy': -16, 'r': 89, 'texto': True}
+ok eclipse em volta do número: fechado-deitado {'dx': -0.0, 'dy': -15, 'r': 73, 'texto': True}
+ok eclipse em volta do número: fechado {'dx': 0, 'dy': -15, 'r': 90, 'texto': True}
+ok eclipse no lugar depois de virar em pé (largura) {'dx': -0.0, 'dy': -16, 'r': 120, 'texto': True}
+ok com a página ainda rolada a altura já sai certa: largura
+ok eclipse no lugar depois de virar em pé (tudo) {'dx': -0.0, 'dy': -16, 'r': 120, 'texto': True}
+ok com a página ainda rolada a altura já sai certa: tudo
+ok eclipse no lugar depois de virar em pé (rolada) {'dx': -0.0, 'dy': -16, 'r': 120, 'texto': True}
+ok com a página ainda rolada a altura já sai certa: rolada
+ok o vigia do eclipse só acusa quando ele sai do número (0, 1)
+ok medidas chegam antes da troca de tamanho
+ok medidas chegam depois da troca de tamanho
+ok rolagem volta para o mesmo lugar (68, 68, 68)
+ok folha aberta continua aberta
+ok pergunta da noite abre à direita, com Hoje à esquerda
+ok pergunta continua no mesmo passo
+ok nenhum erro de tela no Duo []
+ok Começar inteiro em 393x852 (729 de 756)
+ok Começar inteiro em 402x874 (738 de 778)
+ok Começar inteiro em 375x812 (710 de 716)
+ok Começar inteiro em 440x956 (758 de 860)
+222 verificações

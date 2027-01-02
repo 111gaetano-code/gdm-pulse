@@ -1,0 +1,78 @@
+ok aberto pela lista de telas do simulador
+ok as noites inventadas saem
+ok sem erro []
+ok light: a noite simulada sai do costume nos três: {'n': 20, 'falta': 0, 'out': ['hrv', 'rhr', 'temp'], 'tres': True, 'seq': 1}
+ok light: recado em Hoje: Três sinais fora do seu normal  HRV baixa, batimento de repouso alto e pele mais quente. Alivie o treino hoje.
+ok light: a frase da nota combina
+ok light: um aviso só
+ok dark: a noite simulada sai do costume nos três: {'n': 20, 'falta': 0, 'out': ['hrv', 'rhr', 'temp'], 'tres': True, 'seq': 1}
+ok dark: recado em Hoje: Três sinais fora do seu normal  HRV baixa, batimento de repouso alto e pele mais quente. Alivie o treino hoje.
+ok dark: a frase da nota combina
+ok dark: um aviso só
+ok só hrv: sem aviso
+ok light-1-hoje: cabe na largura
+ok dark-1-hoje: cabe na largura
+ok light-2-recado: cabe na largura
+ok dark-2-recado: cabe na largura
+ok light: a folha mostra os três contra o costume: Três sinais fora do seu normal |  | Noite de hoje, contra as suas últimas 20 noites. |  | HRV | 42ms | 23 ms abaixo do seu costume, que é 65 | Repouso | 51bpm | 8 bpm acima do seu costume, que é 43 | Pele à noite | 34,2°C | 0,7 °C acima do seu costume, que é 33,5 |  | Alivie o treino hoje. Se você se sentir mal, ou se isso durar
+ok light: não diz o motivo e pergunta da véspera
+ok dark: a folha mostra os três contra o costume: Três sinais fora do seu normal |  | Noite de hoje, contra as suas últimas 20 noites. |  | HRV | 42ms | 23 ms abaixo do seu costume, que é 65 | Repouso | 51bpm | 8 bpm acima do seu costume, que é 43 | Pele à noite | 34,2°C | 0,7 °C acima do seu costume, que é 33,5 |  | Alivie o treino hoje. Se você se sentir mal, ou se isso durar
+ok dark: não diz o motivo e pergunta da véspera
+ok livro dark []
+ok light-3-folha: cabe na largura
+ok aberto dark []
+ok dark-3-folha: cabe na largura
+ok light: a folha cabe inteira
+ok fechado dark []
+ok dark: a folha cabe inteira
+ok fechado-deitado dark []
+ok light: responder abre a pergunta da véspera
+ok dark: responder abre a pergunta da véspera
+ok light: diz que é a segunda: Três sinais fora do seu normal  HRV baixa, batimento de repouso alto e pele mais quente, pela 2ª noite seguida. Alivie o treino hoje.
+ok dark: diz que é a segunda: Três sinais fora do seu normal  HRV baixa, batimento de repouso alto e pele mais quente, pela 2ª noite seguida. Alivie o treino hoje.
+ok light: mostra o que ele marcou na véspera
+ok dark: mostra o que ele marcou na véspera
+ok light-4-vespera: cabe na largura
+ok dark-4-vespera: cabe na largura
+ok só rhr: sem aviso
+ok light: em outro dia não fala de hoje
+ok dark: em outro dia não fala de hoje
+ok light: nem na folha
+ok light: sem erro []
+ok dark: nem na folha
+ok dark: sem erro []
+ok em-pe dark []
+ok mesa dark []
+ok só temp: sem aviso
+ok lado-direito dark []
+ok lado-esquerdo dark []
+ok dois sinais: recado mais leve, Dois sinais fora do seu normal  HRV baixa e pele mais quente. Toque para ver o que mudou.
+ok e a folha com os dois
+ok 0-dois: cabe na largura
+ok fechado light []
+ok fechado-deitado light []
+ok aberto light []
+ok livro light []
+ok 9 noites: ainda não fala
+ok o ajuste diz quantas faltam: Três sinais juntos Começa com 14 noites da pulseira. Você tem 10
+ok 0-ajuste: cabe na largura
+ok desliga e guarda
+ok em-pe light []
+ok mesa light []
+ok lado-direito light []
+ok lado-esquerdo light []
+
+ok o aviso cabe em todas as posições (0 problemas)
+ok pergunta esperando: Hoje não conta dos sinais
+ok o aviso fica marcado para mais tarde
+ok 0-pergunta: cabe na largura
+ok nem Sono
+ok respondeu: aparece, e o aviso marcado some
+ok sem erro []
+ok a folha continua aberta: aberto
+ok a folha continua aberta: em-pe
+ok a folha continua aberta: mesa
+ok a folha continua aberta: fechado
+ok a folha continua aberta: livro
+ok sem erro ao virar []
+76 verificações

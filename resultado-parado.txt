@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+parado: success (123 ok)
+ok sem nenhum registro: O histórico não chega | Nenhum registro da pulseira chegou até agora. Toque para ver o que fazer.
+ok Histórico parado | Nenhum registro chegou até agora. | A pulseira já ficou 2h12 no pulso e, nas últimas 9 vezes em que pedi, não mandou nada novo. Sem o histórico, noites e atividades não entram. | Bu
+ok []
+ok aberta pela lista de telas, como no simulador
+123 verificações

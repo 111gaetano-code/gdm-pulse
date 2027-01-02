@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+acordado: success (50 ok)
+ok lado-direito light []
+ok lado-esquerdo light []
+
+ok cabe em todas as posições (0 problemas)
+50 verificações

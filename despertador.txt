@@ -1,0 +1,81 @@
+ok começa desligado, dizendo o que faz
+ok começa desligado, dizendo o que faz
+ok light-1-desligado: cabe na largura
+ok dark-1-desligado: cabe na largura
+ok negou a permissão: não finge que ligou, e mostra onde permitir
+ok negou a permissão: não finge que ligou, e mostra onde permitir
+ok light-2-negado: cabe na largura
+ok dark-2-negado: cabe na largura
+ok abre os Ajustes
+ok abre os Ajustes
+ok permitiu: marcado para amanhã, 06:30
+ok o plano da noite diz como ele vai acordar
+ok permitiu: marcado para amanhã, 06:30
+ok o plano da noite diz como ele vai acordar
+ok light-3-ligado: cabe na largura
+ok dark-3-ligado: cabe na largura
+ok 5 minutos depois da pulseira
+ok 5 minutos depois da pulseira
+ok light-4-depois: cabe na largura
+ok dark-4-depois: cabe na largura
+ok testar o som
+ok testar o som
+ok dark-5-teste: cabe na largura
+ok light-5-teste: cabe na largura
+ok tocando com o app aberto: a tela tem Parar
+ok tocando com o app aberto: a tela tem Parar
+ok dark-6-tocando: cabe na largura
+ok light-6-tocando: cabe na largura
+ok parou
+ok parou
+ok dormir sem despertador tira também o do iPhone
+ok dormir sem despertador tira também o do iPhone
+ok Hoje à noite também diz
+ok Hoje à noite também diz
+ok dark-7-hoje: cabe na largura
+ok light-7-hoje: cabe na largura
+ok abriu o app entre a vibração e o som: oferece cancelar
+ok abriu o app entre a vibração e o som: oferece cancelar
+ok dark-8-ja-levantei: cabe na largura
+ok light-8-ja-levantei: cabe na largura
+ok fechou sem escolher: não insiste, e o recado fica em Hoje
+ok fechou sem escolher: não insiste, e o recado fica em Hoje
+ok dark-8b-recado: cabe na largura
+ok light-8b-recado: cabe na largura
+ok cancelou só o de hoje
+ok cancelou só o de hoje
+ok e o iPhone não tocou
+ok e o iPhone não tocou
+ok dark-9-recusou: cabe na largura
+ok light-9-recusou: cabe na largura
+ok recusou, depois aceitou
+ok recusou, depois aceitou
+ok só o iPhone, sem a vibração
+ok só o iPhone, sem a vibração
+ok desligou: nada fica marcado
+ok desligou: nada fica marcado
+ok light: nenhum erro de tela []
+ok dark: nenhum erro de tela []
+ok cochilo não encosta no despertador do iPhone
+ok sem erro []
+ok cochilo não encosta no despertador do iPhone
+ok sem erro []
+ok fechado-deitado dark: sem erro []
+ok livro dark: sem erro []
+ok fechado dark: sem erro []
+ok aberto dark: sem erro []
+ok em-pe dark: sem erro []
+ok mesa dark: sem erro []
+ok lado-direito dark: sem erro []
+ok lado-esquerdo dark: sem erro []
+ok fechado light: sem erro []
+ok fechado-deitado light: sem erro []
+ok aberto light: sem erro []
+ok livro light: sem erro []
+ok em-pe light: sem erro []
+ok mesa light: sem erro []
+ok lado-direito light: sem erro []
+ok lado-esquerdo light: sem erro []
+
+ok despertador cabe em todas as posições (0 problemas)
+79 verificações

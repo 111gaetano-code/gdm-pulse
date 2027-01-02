@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+relogio: success (111 ok)
+ok light: trajeto abre a última atividade com mapa, mesmo havendo uma mais nova sem
+ok light: nenhum erro ao abrir e fechar []
+ok dark: trajeto abre a última atividade com mapa, mesmo havendo uma mais nova sem
+ok dark: nenhum erro ao abrir e fechar []
+111 verificações do Apple Watch

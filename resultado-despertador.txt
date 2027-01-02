@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+despertador: success (79 ok)
+ok lado-direito light: sem erro []
+ok lado-esquerdo light: sem erro []
+
+ok despertador cabe em todas as posições (0 problemas)
+79 verificações

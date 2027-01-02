@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+semana: success (119 ok)
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: mesa
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: fechado
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: livro
+ok sem erro ao virar []
+119 verificações

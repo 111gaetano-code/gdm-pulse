@@ -1,0 +1,132 @@
+ok light: começo vazio explica
+ok dark: começo vazio explica
+ok light-0-vazio: cabe na largura
+ok dark-0-vazio: cabe na largura
+ok Hoje conta o que reconheceu: Corrida a pé: 45 min  15:15, média 160 bpm. Reconheci sozinho, toque para conferir.
+ok o dia mostra a atividade no lugar do esforço: Corrida a pé 45 min 15:15, média 160 bpm, carga 52
+ok Hoje conta o que reconheceu: Corrida a pé: 45 min  15:15, média 160 bpm. Reconheci sozinho, toque para conferir.
+ok o dia mostra a atividade no lugar do esforço: Corrida a pé 45 min 15:15, média 160 bpm, carga 52
+ok light-1-hoje: cabe na largura
+ok página da atividade completa
+ok dark-1-hoje: cabe na largura
+ok página da atividade completa
+ok livro dark: instrumento à esquerda quando cabem duas páginas []
+ok light-2-pagina: cabe na largura
+ok fechado-deitado dark: instrumento à esquerda quando cabem duas páginas []
+ok fechado dark: instrumento à esquerda quando cabem duas páginas []
+ok dark-2-pagina: cabe na largura
+ok números abaixo da cena depois de ler a memória
+ok aberto dark: instrumento à esquerda quando cabem duas páginas []
+ok e depois de trocar a comparação
+ok tocar no gráfico diz o momento: 167 bpm às 15:34
+ok compara med: 160 bpm, igual à média das outras 6.
+ok números abaixo da cena depois de ler a memória
+ok compara carga: 52, 9 acima da média das outras 6.
+ok e depois de trocar a comparação
+ok compara rec: 46 bpm, 18 bpm acima da média das outras 6. É a maior delas.
+ok tocar no gráfico diz o momento: 167 bpm às 15:34
+ok compara dur: 45 min, 9 min acima da média das outras 6.
+ok compara med: 160 bpm, igual à média das outras 6.
+ok compara carga: 52, 9 acima da média das outras 6.
+ok compara rec: 46 bpm, 18 bpm acima da média das outras 6. É a maior delas.
+ok compara dur: 45 min, 9 min acima da média das outras 6.
+ok tocar numa barra abre a outra
+ok volta para Hoje, e o aviso sai depois de visto
+ok tocar numa barra abre a outra
+ok volta para Hoje, e o aviso sai depois de visto
+ok light-1b-hoje-duvida: cabe na largura
+ok dark-1b-hoje-duvida: cabe na largura
+ok lista com a dúvida em cima
+ok os números ficam longe dos botões da dúvida (30)
+ok lista com a dúvida em cima
+ok os números ficam longe dos botões da dúvida (30)
+ok light-3-lista: cabe na largura
+ok dark-3-lista: cabe na largura
+ok sem certeza ele pergunta
+ok sem certeza ele pergunta
+ok light-4-sem-nome: cabe na largura
+ok dark-4-sem-nome: cabe na largura
+ok nome com um toque
+ok nome com um toque
+ok light-5-nomeada: cabe na largura
+ok dark-5-nomeada: cabe na largura
+ok light-6-corrigir: cabe na largura
+ok dark-6-corrigir: cabe na largura
+ok light-7-tipo: cabe na largura
+ok dark-7-tipo: cabe na largura
+ok muda o tipo na folha
+ok mostra quanto fica: Fica com 40 min.
+ok muda o tipo na folha
+ok mostra quanto fica: Fica com 40 min.
+ok light-8-horario: cabe na largura
+ok dark-8-horario: cabe na largura
+ok muda o horário e oferece desfazer
+ok em-pe dark: instrumento à esquerda quando cabem duas páginas []
+ok muda o horário e oferece desfazer
+ok desfaz só o horário
+ok lado-direito dark: instrumento à esquerda quando cabem duas páginas []
+ok fim antes do começo não guarda
+ok desfaz só o horário
+ok lado-esquerdo dark: instrumento à esquerda quando cabem duas páginas []
+ok fim antes do começo não guarda
+ok mesa dark: instrumento à esquerda quando cabem duas páginas []
+ok horário longe responde
+ok horário longe responde
+ok escolhe onde dividir: 09:27 e depois 09:19
+ok light-9-dividir: cabe na largura
+ok escolhe onde dividir: 09:27 e depois 09:19
+ok dark-9-dividir: cabe na largura
+ok dividiu
+ok oferece juntar com a vizinha
+ok dividiu
+ok light-10-juntar: cabe na largura
+ok oferece juntar com a vizinha
+ok dark-10-juntar: cabe na largura
+ok juntou e voltou ao que era
+ok juntou e voltou ao que era
+ok apagou, com desfazer à vista
+ok light-11-apagada: cabe na largura
+ok apagou, com desfazer à vista
+ok dark-11-apagada: cabe na largura
+ok procurar de novo não traz a apagada de volta
+ok desfazer traz de volta
+ok procurar de novo não traz a apagada de volta
+ok "não foi" some
+ok fechado light: instrumento à esquerda quando cabem duas páginas []
+ok fechado-deitado light: instrumento à esquerda quando cabem duas páginas []
+ok desfazer traz de volta
+ok "foi treino" abre e pede o nome
+ok "não foi" some
+ok aberto light: instrumento à esquerda quando cabem duas páginas []
+ok "foi treino" abre e pede o nome
+ok livro light: instrumento à esquerda quando cabem duas páginas []
+ok light-12-nova: cabe na largura
+ok recusa horário sem dado: Não há batimento guardado nesse horário.
+ok dark-12-nova: cabe na largura
+ok recusa horário sem dado: Não há batimento guardado nesse horário.
+ok gravada na mão abre a mesma página
+ok e exporta
+ok light-13-gravada: cabe na largura
+ok gravada na mão abre a mesma página
+ok e exporta
+ok aviso abre a última reconhecida
+ok dark-13-gravada: cabe na largura
+ok dá para desligar
+ok em-pe light: instrumento à esquerda quando cabem duas páginas []
+ok aviso abre a última reconhecida
+ok mesa light: instrumento à esquerda quando cabem duas páginas []
+ok light-14-pulseira: cabe na largura
+ok dá para desligar
+ok lado-direito light: instrumento à esquerda quando cabem duas páginas []
+ok light: nenhum erro de tela []
+ok dark-14-pulseira: cabe na largura
+ok lado-esquerdo light: instrumento à esquerda quando cabem duas páginas []
+
+ok atividades cabem em todas as posições (0 problemas)
+ok dark: nenhum erro de tela []
+ok correção no meio continua ao abrir e fechar: aberto
+ok correção no meio continua ao abrir e fechar: em-pe
+ok correção no meio continua ao abrir e fechar: mesa
+ok correção no meio continua ao abrir e fechar: fechado
+ok nenhum erro ao abrir e fechar []
+130 verificações das atividades

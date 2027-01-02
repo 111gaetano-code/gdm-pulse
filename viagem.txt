@@ -1,0 +1,108 @@
+ok em casa: sem linha, e o fuso de casa anotado
+ok sem: fora de Hoje
+ok aberta pela lista de telas, num iPhone em GMT: Fuso novo | 3 h à frente do fuso de São Paulo. O iPhone mudou na terça-feira, às 14:00. | 30 min de 3 h | Falta cerca de 2h30 para o meio do seu sono ficar na hora de sempre. | horário daqui | horário
+ok a noite de hoje continua com os horários de onde ele dormiu: 51 bpm às 00:3500:3008:30
+ok e a tela diz de que fuso são
+ok a mudança foi anotada
+ok avisos e alarme da pulseira continuam na mesma hora, agora de Roma (-4.0 h) ["Deite até 22:22","Para acordar às 06:30 com 8h00 de sono.",127912.50200009346,""] ["Deite até 22:22","Para acordar às 06:30 com 8h00 de sono.",113450.11400008202,""]
+ok sem: Fuso de Lisboa | 3 h à frente | Faltam noites de casa para eu comparar
+ok chegou: Fuso de Lisboa | 3 h à frente | Se ficar até 2 dias, siga a hora de casa
+ok caso-sem-linha: cabe na largura
+ok chegou: Fuso de Roma | 4 h à frente | Se ficar até 2 dias, siga a hora de casa
+ok caso-chegou-linha: cabe na largura
+ok light: Hoje mostra o ajuste: Fuso de Lisboa | 1 h de 3 h | Quanto o seu sono já se ajustou
+ok pronto: fora de Hoje
+ok dark: Hoje mostra o ajuste: Fuso de Lisboa | 1 h de 3 h | Quanto o seu sono já se ajustou
+ok volta: De volta ao horário de casa | 1 h de 3 h | Quanto o seu sono já se ajustou
+ok light-1-hoje: cabe na largura
+ok dark-1-hoje: cabe na largura
+ok Fuso de Roma | 4 h à frente do fuso de São Paulo. O iPhone mudou hoje, às 14:31. | Em viagem de até 2 dias não vale a pena mudar: durma, coma e treine perto do horário de casa. Se for ficar mais, siga o relógio daqui desde já. | O despertador das 07:00 já toca no horário daqui. | Na nota do sono val
+ok sem erro []
+ok pronto: Fuso de Lisboa | em dia | Seu sono já está no horário daqui
+ok caso-volta-linha: cabe na largura
+ok caso-pronto-linha: cabe na largura
+ok sem: folha: Fuso de Lisboa | 3 h à frente do fuso de São Paulo. O iPhone mudou na terça-feira, às 14:00. | Preciso de 5 noites de casa a mais para saber o seu costume e medir o ajuste. | O despertador das 07:00 já toca no horário daqui. | Pela média das pessoas, 3 h para o leste pedem uns 3 dias. Na nota do son
+ok chegou: folha: Fuso de Lisboa | 3 h à frente do fuso de São Paulo. O iPhone mudou hoje, às 07:30. | Em viagem de até 2 dias não vale a pena mudar: durma, coma e treine perto do horário de casa. Se for ficar mais, siga o relógio daqui desde já. | O despertador das 07:00 já toca no horário daqui. | Na nota do sono v
+ok aovivo-hoje: cabe na largura
+ok light-1-linha: cabe na largura
+ok dark-1-linha: cabe na largura
+ok volta: folha: De volta ao horário de casa | 3 h à frente do fuso de São Paulo. O iPhone mudou na quinta-feira, às 14:00. | 1 h de 3 h | Falta cerca de 2 h para o meio do seu sono ficar na hora de sempre. | horário de casa | horário de lá | 1/1 | 2/1 | Em casa, o meio do seu sono costuma ser às 02:54. Na última no
+ok caso-sem-folha: cabe na largura
+ok caso-chegou-folha: cabe na largura
+ok pronto: folha: Fuso de Lisboa | 3 h à frente do fuso de São Paulo. O iPhone mudou no domingo, às 14:00. | 3 h de 3 h | O meio do seu sono já está perto da hora de sempre, no relógio daqui. | horário daqui | horário de casa | 28/12 | 2/1 | Em casa, o meio do seu sono costuma ser às 04:18. Na última noite foi às 04:
+ok caso-volta-folha: cabe na largura
+ok caso-pronto-folha: cabe na largura
+ok fechou e abriu: continua
+ok sem: sem erro []
+ok chegou: sem erro []
+ok volta: sem erro []
+ok dark: a folha explica: Fuso de Lisboa | 3 h à frente do fuso de São Paulo. O iPhone mudou na terça-feira, às 14:00. | 1 h de 3 h | Falta cerca de 2 h para o meio do seu sono ficar na hora de sempre. | horário daqui | horário de casa | 30/12 | 2/1 | Em casa, o meio do seu sono costuma ser às 02:54. Na última noite foi às 04:30. | O despertador das 07:00 já toca no horário daqui. | Pela média das pessoas, 3 h para o leste pedem uns 3 dias. N
+ok dark: um ponto por noite
+ok light: a folha explica: Fuso de Lisboa | 3 h à frente do fuso de São Paulo. O iPhone mudou na terça-feira, às 14:00. | 1 h de 3 h | Falta cerca de 2 h para o meio do seu sono ficar na hora de sempre. | horário daqui | horário de casa | 30/12 | 2/1 | Em casa, o meio do seu sono costuma ser às 02:54. Na última noite foi às 04:30. | O despertador das 07:00 já toca no horário daqui. | Pela média das pessoas, 3 h para o leste pedem uns 3 dias. N
+ok light: um ponto por noite
+ok pronto: sem erro []
+ok dark-2-folha: cabe na largura
+ok light-2-folha: cabe na largura
+ok dark-2-folha-fim: cabe na largura
+ok light-2-folha-fim: cabe na largura
+ok dark: em outro dia a linha não aparece
+ok light: em outro dia a linha não aparece
+ok dark: noite daqui não precisa dizer o fuso
+ok light: noite daqui não precisa dizer o fuso
+ok dark-3-historico: cabe na largura
+ok light-3-historico: cabe na largura
+ok dark: arquivo das noites: Hoje | 90 | 8h00, 00:30 a 08:30 | Ontem | 81 | 7h27, 01:24 a 09:07 | qui 31/12 | 87 | 7h38, 02:20 a 10:14 | qua 30/12 | 80 | 7h19, 02:47 a 10:22 | ter 29/12 | 89 | 7h30, 23:07 a 06:53 | seg 28/12 | 88
+ok aberto dark: linha da viagem
+ok light: arquivo das noites: Hoje | 90 | 8h00, 00:30 a 08:30 | Ontem | 81 | 7h27, 01:24 a 09:07 | qui 31/12 | 87 | 7h38, 02:20 a 10:14 | qua 30/12 | 80 | 7h19, 02:47 a 10:22 | ter 29/12 | 89 | 7h30, 23:07 a 06:53 | seg 28/12 | 88
+ok fechado-deitado dark: linha da viagem
+ok fechado dark: linha da viagem
+ok dark: noite de antes da viagem diz o fuso dela: Faltaram 1h08 para o que seu corpo pedia. Horários no fuso de São Paulo.
+ok light: noite de antes da viagem diz o fuso dela: Faltaram 1h08 para o que seu corpo pedia. Horários no fuso de São Paulo.
+ok livro dark: linha da viagem
+ok dark-4-noite-de-casa: cabe na largura
+ok light-4-noite-de-casa: cabe na largura
+ok dark: e continua perto das 23h [1373, ['America/Sao_Paulo', -180, -180]]
+ok light: e continua perto das 23h [1373, ['America/Sao_Paulo', -180, -180]]
+ok dark: Agenda também mostra
+ok light: Agenda também mostra
+ok dark-5-agenda: cabe na largura
+ok light-5-agenda: cabe na largura
+ok dark: e abre a mesma folha
+ok dark: olhar não muda nada do que está guardado
+ok dark: sem erro []
+ok dark: nenhum aviso novo no iPhone
+ok light: e abre a mesma folha
+ok light: olhar não muda nada do que está guardado
+ok light: sem erro []
+ok light: nenhum aviso novo no iPhone
+ok aberto dark []
+ok fechado-deitado dark []
+ok fechado dark []
+ok livro dark []
+ok mesa dark: linha da viagem
+ok em-pe dark: linha da viagem
+ok lado-direito dark: linha da viagem
+ok lado-esquerdo dark: linha da viagem
+ok lado-direito dark []
+ok em-pe dark []
+ok mesa dark []
+ok lado-esquerdo dark []
+ok fechado light: linha da viagem
+ok livro light: linha da viagem
+ok aberto light: linha da viagem
+ok fechado-deitado light: linha da viagem
+ok fechado light []
+ok fechado-deitado light []
+ok livro light []
+ok aberto light []
+ok em-pe light: linha da viagem
+ok mesa light: linha da viagem
+ok lado-direito light: linha da viagem
+ok lado-esquerdo light: linha da viagem
+ok em-pe light []
+ok mesa light []
+ok lado-direito light []
+ok lado-esquerdo light []
+
+ok cabe em todas as posições (0 problemas)
+106 verificações

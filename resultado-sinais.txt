@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+sinais: success (76 ok)
+ok a folha continua aberta: mesa
+ok a folha continua aberta: fechado
+ok a folha continua aberta: livro
+ok sem erro ao virar []
+76 verificações

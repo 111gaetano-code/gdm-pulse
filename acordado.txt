@@ -1,0 +1,52 @@
+ok dormiu das 5h30 às 13h: entra a noite de verdade, e a pergunta volta
+ok light: a noite falsa da 0.18.0 saiu sozinha, com a resposta dela
+ok light: Hoje explica: Você ficou parado das 23:32 às 03:58, mas a pulseira não mostrou sono. Quando você dormir, a noite aparece aqui.
+ok light: sem horas de sono e sem "Como você acordou?"
+ok dark: a noite falsa da 0.18.0 saiu sozinha, com a resposta dela
+ok dark: Hoje explica: Você ficou parado das 23:32 às 03:58, mas a pulseira não mostrou sono. Quando você dormir, a noite aparece aqui.
+ok dark: sem horas de sono e sem "Como você acordou?"
+ok fechado dark []
+ok light-1-hoje: cabe na largura
+ok dark-1-hoje: cabe na largura
+ok a nota é a dessa noite: Faltaram 1h10 para o que seu corpo pedia. A prontidão chega com 7 noites, você tem 2. Você acordou bem.
+ok light: Sono diz o mesmo, sem número nem gráfico
+ok dark: Sono diz o mesmo, sem número nem gráfico
+ok 4-sono-de-verdade: cabe na largura
+ok light-2-sono: cabe na largura
+ok dark-2-sono: cabe na largura
+ok livro dark []
+ok fechado-deitado dark []
+ok aberto dark []
+ok light: se for engano, o horário já vem preenchido
+ok dark: se for engano, o horário já vem preenchido
+ok light-3-contar: cabe na largura
+ok dark-3-contar: cabe na largura
+ok light: contar como sono funciona
+ok dark: contar como sono funciona
+ok light: e voltar ao automático tira de novo
+ok dark: e voltar ao automático tira de novo
+ok light: a noite falsa não fica no arquivo
+ok light: sem erro []
+ok dark: a noite falsa não fica no arquivo
+ok dark: sem erro []
+ok pulseira marcou sono por engano: o app não tem como saber
+ok há como dizer que não dormiu
+ok em-pe dark []
+ok 5-nao-dormi: cabe na largura
+ok mesa dark []
+ok saiu, e a tela diz: Você disse que não dormiu até 03:30. Quando você dormir, a noite aparece aqui.
+ok lado-direito dark []
+ok lado-esquerdo dark []
+ok dá para voltar atrás
+ok sem erro []
+ok fechado light []
+ok fechado-deitado light []
+ok aberto light []
+ok livro light []
+ok em-pe light []
+ok mesa light []
+ok lado-direito light []
+ok lado-esquerdo light []
+
+ok cabe em todas as posições (0 problemas)
+50 verificações

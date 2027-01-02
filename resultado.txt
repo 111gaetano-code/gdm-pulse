@@ -1,0 +1,119 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+acordado: success (50 ok)
+ok lado-direito light []
+ok lado-esquerdo light []
+
+ok cabe em todas as posições (0 problemas)
+50 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+acordou: success (109 ok)
+ok gráficos de corpo na largura certa: fechado []
+ok gráficos de corpo na largura certa: em-pe []
+ok gráficos de corpo se refazem quando só a página muda de largura []
+ok sem erro ao virar []
+109 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+ativ: success (130 ok)
+ok correção no meio continua ao abrir e fechar: em-pe
+ok correção no meio continua ao abrir e fechar: mesa
+ok correção no meio continua ao abrir e fechar: fechado
+ok nenhum erro ao abrir e fechar []
+130 verificações das atividades
+FALHOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+cafe: failure (95 ok)
+PAROU: TimeoutError('Page.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator("#v-check [data-cko]").first\n')   File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+PAROU: TimeoutError('Page.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator("#v-check [data-cko]").first\n')   File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+cochilo: success (120 ok)
+ok cochilo continua ao abrir e fechar: em-pe
+ok cochilo continua ao abrir e fechar: mesa
+ok cochilo continua ao abrir e fechar: fechado
+ok nenhum erro ao abrir e fechar []
+120 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+despertador: success (79 ok)
+ok lado-direito light: sem erro []
+ok lado-esquerdo light: sem erro []
+
+ok despertador cabe em todas as posições (0 problemas)
+79 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+luz: success (4 ok)
+ok nenhum erro []
+ok a cena é desenhada com luz de verdade
+ok a mesma nota de manhã, à tarde e à noite
+ok 1166 textos se leem sobre a cena (0 abaixo do limite)
+4 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+parado: success (123 ok)
+ok sem nenhum registro: O histórico não chega | Nenhum registro da pulseira chegou até agora. Toque para ver o que fazer.
+ok Histórico parado | Nenhum registro chegou até agora. | A pulseira já ficou 2h12 no pulso e, nas últimas 9 vezes em que pedi, não mandou nada novo. Sem o histórico, noites e atividades não entram. | Bu
+ok []
+ok aberta pela lista de telas, como no simulador
+123 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+relogio: success (111 ok)
+ok light: trajeto abre a última atividade com mapa, mesmo havendo uma mais nova sem
+ok light: nenhum erro ao abrir e fechar []
+ok dark: trajeto abre a última atividade com mapa, mesmo havendo uma mais nova sem
+ok dark: nenhum erro ao abrir e fechar []
+111 verificações do Apple Watch
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+semana: success (119 ok)
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: mesa
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: fechado
+ok virar mantém a página e a medida, com o gráfico do tamanho certo: livro
+ok sem erro ao virar []
+119 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+sinais: success (76 ok)
+ok a folha continua aberta: mesa
+ok a folha continua aberta: fechado
+ok a folha continua aberta: livro
+ok sem erro ao virar []
+76 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+telas: success (222 ok)
+ok Começar inteiro em 393x852 (729 de 756)
+ok Começar inteiro em 402x874 (738 de 778)
+ok Começar inteiro em 375x812 (710 de 716)
+ok Começar inteiro em 440x956 (758 de 860)
+222 verificações
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+viagem: success (106 ok)
+ok lado-direito light []
+ok lado-esquerdo light []
+
+ok cabe em todas as posições (0 problemas)
+106 verificações

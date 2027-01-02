@@ -1,0 +1,9 @@
+PASSOU
+commit ab5abd41399436f1099d062425a22fb11994bfc6
+página montada: success
+acordou: success (109 ok)
+ok gráficos de corpo na largura certa: fechado []
+ok gráficos de corpo na largura certa: em-pe []
+ok gráficos de corpo se refazem quando só a página muda de largura []
+ok sem erro ao virar []
+109 verificações

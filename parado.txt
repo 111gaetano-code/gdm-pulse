@@ -1,0 +1,125 @@
+ok dark: em dia, nada aparece
+ok livro dark: linha em Hoje
+ok light: em dia, nada aparece
+ok dark: Pulseira em dia: No pulso, dados de agora mesmo
+ok light: Pulseira em dia: No pulso, dados de agora mesmo
+ok aberto dark: linha em Hoje
+ok fechado dark: linha em Hoje
+ok fechado-deitado dark: linha em Hoje
+ok disco: O iPhone não está gravando | Os registros da pulseira não cabem. Toque para ver o que fazer.
+ok dark: Hoje: Histórico parado desde as 07:30 | A pulseira está conectada, mas não entrega nada novo. Toque para ver o que fazer.
+ok light: Hoje: Histórico parado desde as 07:30 | A pulseira está conectada, mas não entrega nada novo. Toque para ver o que fazer.
+ok disco: folha: O iPhone não está gravando | O último registro é de hoje às 07:30. | O iPhone não conseguiu guardar os registros da pulseira. Isso costuma ser falta de espaço. Eles continuam nela até o iPhone gravar. | Buscar agora | Chegue com a pulseira perto do iPhone para eu buscar. | O que fazer | 1 | Libere espaço no iPhone | Em Ajustes, 
+ok disco: reserva só quando existe
+ok dark-1-hoje: cabe na largura
+ok light-1-hoje: cabe na largura
+ok caso-disco: cabe na largura
+ok dark-1-linha: cabe na largura
+ok light-1-linha: cabe na largura
+ok caso-disco-fim: cabe na largura
+ok disco: sem erro []
+ok dark: a folha explica: Histórico parado | O último registro é de hoje às 07:30. | Depois disso ela ficou 2h49 no pulso e, nas últimas 12 vezes em que pedi, não mandou nada novo. Sem o histórico, noites e atividades não entram. | Buscar agora | Se não vier, tente nesta ordem | 1 | Desligue e ligue o Bluetooth | Em Ajustes, não na Central de Controle. Feche outro app que use a pulseira. Ela reconecta sozinha. | 2 | Encaixe o carregador | Deixe uns 15 minutos, tire e espere um pouco com ela no pulso. | 3 | Ainda parado amanhã? | Em Pulseira, copie o Relatório técnico e peça ajuda com ele. | São tentativas, e nem sempre resolvem. A pulseira guarda uns 14 dias: se ela continuou registrando, o que falta chega quando destravar. | Para não perder um treino | Use Começar, em Treino, com o iPhone por perto. Essa gravação é ao vivo e não depende do histórico. | Guardado ao vivo | 155 bpm | 07:30 | 10:30 | 2h49 de batimento, enquanto o iPhone esteve perto. Não vira sono, nota nem carga. | Mandar planilha
+ok dark: não fala da versão da pulseira
+ok light: a folha explica: Histórico parado | O último registro é de hoje às 07:30. | Depois disso ela ficou 2h49 no pulso e, nas últimas 12 vezes em que pedi, não mandou nada novo. Sem o histórico, noites e atividades não entram. | Buscar agora | Se não vier, tente nesta ordem | 1 | Desligue e ligue o Bluetooth | Em Ajustes, não na Central de Controle. Feche outro app que use a pulseira. Ela reconecta sozinha. | 2 | Encaixe o carregador | Deixe uns 15 minutos, tire e espere um pouco com ela no pulso. | 3 | Ainda parado amanhã? | Em Pulseira, copie o Relatório técnico e peça ajuda com ele. | São tentativas, e nem sempre resolvem. A pulseira guarda uns 14 dias: se ela continuou registrando, o que falta chega quando destravar. | Para não perder um treino | Use Começar, em Treino, com o iPhone por perto. Essa gravação é ao vivo e não depende do histórico. | Guardado ao vivo | 155 bpm | 07:30 | 10:30 | 2h49 de batimento, enquanto o iPhone esteve perto. Não vira sono, nota nem carga. | Mandar planilha
+ok light: não fala da versão da pulseira
+ok dark-2-folha: cabe na largura
+ok light-2-folha: cabe na largura
+ok livro dark []
+ok dark-3-folha-fim: cabe na largura
+ok fechado dark []
+ok fechado-deitado dark []
+ok light-3-folha-fim: cabe na largura
+ok aberto dark []
+ok dark: planilha: 'horario;bpm\n2027-01-02 07:30:40;63\n2027-01-02 07:30:50;63\n20'
+ok dark: buscar sem nada novo: Ainda nada novo. Tente o passo 1.
+ok light: planilha: 'horario;bpm\n2027-01-02 07:30:40;63\n2027-01-02 07:30:50;63\n20'
+ok light: buscar sem nada novo: Ainda nada novo. Tente o passo 1.
+ok dark-4-nada: cabe na largura
+ok light-4-nada: cabe na largura
+ok dark: Pulseira: No pulso, sem histórico desde as 07:30
+ok dark: e em Conexão também
+ok light: Pulseira: No pulso, sem histórico desde as 07:30
+ok light: e em Conexão também
+ok dark-5-pulseira: cabe na largura
+ok light-5-pulseira: cabe na largura
+ok dark: dias lidos
+ok light: dias lidos
+ok dark: Voltou a chegar. Último registro: hoje às 10:30.
+ok dark-6-voltou: cabe na largura
+ok mudo: Histórico parado desde as 07:30 | A pulseira não entregou mais nada. Toque para ver o que fazer.
+ok light: Voltou a chegar. Último registro: hoje às 10:30.
+ok light-6-voltou: cabe na largura
+ok mudo: folha: Histórico parado | O último registro é de hoje às 07:30. | Depois disso ela ficou 2h48 no pulso e, nas últimas 11 vezes em que pedi, não respondeu. Sem o histórico, noites e atividades não entram. | Buscar agora | Chegue com a pulseira perto do iPhone para eu buscar. | Se não vier, tente nesta ordem | 1 | Desligue e ligue o Blue
+ok mudo: reserva só quando existe
+ok dark: o aviso some sozinho na Pulseira
+ok dark: a reserva que sobrou fica em Seus dados: Cópia de segurança | Guardado só dentro do app | Batimento de reserva | 2h19 que a pulseira não entregou
+ok caso-mudo: cabe na largura
+ok dark-7-reserva-linha: cabe na largura
+ok light: o aviso some sozinho na Pulseira
+ok light: a reserva que sobrou fica em Seus dados: Cópia de segurança | Guardado só dentro do app | Batimento de reserva | 2h19 que a pulseira não entregou
+ok caso-mudo-fim: cabe na largura
+ok em-pe dark: linha em Hoje
+ok dark: Batimento de reserva | O histórico voltou a chegar, mas a pulseira não entregou tudo. Guardei o batimento que veio ao vivo. | Guardado ao vivo | 155 bpm | 07:30 | 09:59 | 2h19 de batimento, que a pulseira não entregou. Não vira sono, nota nem carga. | Mandar planilha | Apagar
+ok mudo: sem erro []
+ok light-7-reserva-linha: cabe na largura
+ok lado-direito dark: linha em Hoje
+ok lado-esquerdo dark: linha em Hoje
+ok dark-8-reserva: cabe na largura
+ok mesa dark: linha em Hoje
+ok dark: pede para confirmar
+ok light: Batimento de reserva | O histórico voltou a chegar, mas a pulseira não entregou tudo. Guardei o batimento que veio ao vivo. | Guardado ao vivo | 155 bpm | 07:30 | 09:59 | 2h19 de batimento, que a pulseira não entregou. Não vira sono, nota nem carga. | Mandar planilha | Apagar
+ok light-8-reserva: cabe na largura
+ok light: pede para confirmar
+ok dark: apagou
+ok dark: e em Hoje também sumiu
+ok dark: sem erro []
+ok light: apagou
+ok light: e em Hoje também sumiu
+ok light: sem erro []
+ok em-pe dark []
+ok lado-direito dark []
+ok lado-esquerdo dark []
+ok mesa dark []
+ok formato: Histórico parado desde as 07:30 | A pulseira não entregou mais nada. Toque para ver o que fazer.
+ok formato: folha: Histórico parado | O último registro é de hoje às 07:30. | Depois disso ela ficou 2h48 no pulso e, nas últimas 11 vezes em que pedi, mandou registros num formato que o app não lê. Sem o histórico, noites e atividades não entram. | Buscar agora | Chegue com a pulseira perto do iPhone para eu buscar. | Se não vier, tente nesta ord
+ok formato: reserva só quando existe
+ok caso-formato: cabe na largura
+ok caso-formato-fim: cabe na largura
+ok formato: sem erro []
+ok fechado light: linha em Hoje
+ok fechado-deitado light: linha em Hoje
+ok aberto light: linha em Hoje
+ok livro light: linha em Hoje
+ok fechado light []
+ok ontem: Histórico parado desde ontem às 19:30 | A pulseira não entregou mais nada. Toque para ver o que fazer.
+ok fechado-deitado light []
+ok ontem: folha: Histórico parado | O último registro é de ontem às 19:30. | Depois disso ela ficou 14h05 no pulso e, nas últimas 11 vezes em que pedi, não mandou nada novo. Sem o histórico, noites e atividades não entram. | Buscar agora | Chegue com a pulseira perto do iPhone para eu buscar. | Se não vier, tente nesta ordem | 1 | Desligue e lig
+ok ontem: reserva só quando existe
+ok aberto light []
+ok caso-ontem: cabe na largura
+ok livro light []
+ok caso-ontem-fim: cabe na largura
+ok ontem: sem erro []
+ok em-pe light: linha em Hoje
+ok mesa light: linha em Hoje
+ok lado-direito light: linha em Hoje
+ok lado-esquerdo light: linha em Hoje
+ok dias: Histórico parado desde 30/12 às 12:30 | A pulseira não entregou mais nada. Toque para ver o que fazer.
+ok dias: folha: Histórico parado | O último registro é de 30/12 às 12:30. | Depois disso ela ficou uns 3 dias no pulso e, nas últimas 11 vezes em que pedi, não mandou nada novo. Sem o histórico, noites e atividades não entram. | Buscar agora | Chegue com a pulseira perto do iPhone para eu buscar. | Se não vier, tente nesta ordem | 1 | Desligue 
+ok dias: reserva só quando existe
+ok caso-dias: cabe na largura
+ok em-pe light []
+ok caso-dias-fim: cabe na largura
+ok dias: sem erro []
+ok mesa light []
+ok lado-direito light []
+ok lado-esquerdo light []
+
+ok cabe em todas as posições (0 problemas)
+ok aviso tocado tarde: Histórico em dia | A pulseira voltou a entregar. O último registro é de hoje às 10:30.
+ok caso-em-dia: cabe na largura
+ok sem nenhum registro: O histórico não chega | Nenhum registro da pulseira chegou até agora. Toque para ver o que fazer.
+ok Histórico parado | Nenhum registro chegou até agora. | A pulseira já ficou 2h12 no pulso e, nas últimas 9 vezes em que pedi, não mandou nada novo. Sem o histórico, noites e atividades não entram. | Bu
+ok []
+ok aberta pela lista de telas, como no simulador
+123 verificações
