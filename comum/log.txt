@@ -1,0 +1,708 @@
+Filtering the log data using "process == "GDMPulse" AND composedMessage CONTAINS "GDM ""
+Timestamp               Ty Process[PID:TID]
+2027-01-02 10:49:24.196 Df GDMPulse[16963:cbc4] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:49:24.197 Df GDMPulse[16963:cbc4] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:49:44.796 Df GDMPulse[16963:cbc4] (Foundation) GDM tela sem resposta, abrindo de novo
+2027-01-02 10:50:43.479 Df GDMPulse[16963:cbef] (Foundation) GDM motor ligado
+2027-01-02 10:50:44.002 Df GDMPulse[16963:cbef] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:50:44.211 Df GDMPulse[16963:cbef] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:50:44.218 Df GDMPulse[16963:cbef] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:50:44.511 Df GDMPulse[16963:cbef] (Foundation) GDM radio: Conectado
+2027-01-02 10:50:44.518 Df GDMPulse[16963:cbef] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:50:44.565 Df GDMPulse[16963:cbef] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:50:44.568 Df GDMPulse[16963:cbef] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:50:44.606 Df GDMPulse[16963:edfd] (Foundation) GDM relogio: Certo
+2027-01-02 10:50:44.682 Df GDMPulse[16963:cbef] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:50:45.067 Df GDMPulse[16963:edfd] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:50:45.745 Df GDMPulse[16963:cbc4] (Foundation) GDM tela desenhada: puls, 60948 ms
+2027-01-02 10:50:51.032 Df GDMPulse[16963:cbef] (Foundation) GDM histórico {"why":"completo","recs":49851,"chunks":84,"other":0,"first":1798858800,"last":1798908650}
+2027-01-02 10:50:51.044 Df GDMPulse[16963:cbef] (Foundation) GDM hist: 13h51 de dados, de ontem 21:00 a hoje 10:50
+2027-01-02 10:51:05.171 Df GDMPulse[16963:edfc] (Foundation) GDM cópia em aqui: 3 pacotes novos de 3, 214 KB
+2027-01-02 10:51:25.040 Df GDMPulse[21269:f68f] (Foundation) GDM motor ligado
+2027-01-02 10:51:25.093 Df GDMPulse[21269:f68f] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:51:25.194 Df GDMPulse[21269:f692] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:51:25.195 Df GDMPulse[21269:f692] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:51:25.195 Df GDMPulse[21269:f692] (Foundation) GDM radio: Conectado
+2027-01-02 10:51:25.196 Df GDMPulse[21269:f692] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:51:25.225 Df GDMPulse[21269:f68e] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:51:25.229 Df GDMPulse[21269:f68e] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:51:25.242 Df GDMPulse[21269:f68e] (Foundation) GDM relogio: Certo
+2027-01-02 10:51:25.270 Df GDMPulse[21269:f68f] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:51:25.355 Df GDMPulse[21269:f68f] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:51:26.174 Df GDMPulse[21269:f644] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:51:26.174 Df GDMPulse[21269:f644] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:51:30.103 Df GDMPulse[21269:f644] (Foundation) GDM tela desenhada: hoje, 4418 ms
+2027-01-02 10:51:31.414 Df GDMPulse[21269:f6db] (Foundation) GDM histórico {"why":"completo","recs":49891,"chunks":84,"other":0,"first":1798858800,"last":1798908690}
+2027-01-02 10:51:31.438 Df GDMPulse[21269:f6db] (Foundation) GDM hist: 13h52 de dados, de ontem 21:00 a hoje 10:51
+2027-01-02 10:51:54.817 Df GDMPulse[22302:1003d] (Foundation) GDM motor ligado
+2027-01-02 10:51:54.862 Df GDMPulse[22302:1003d] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:51:54.976 Df GDMPulse[22302:1003c] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:51:54.976 Df GDMPulse[22302:1003c] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:51:54.977 Df GDMPulse[22302:1003c] (Foundation) GDM radio: Conectado
+2027-01-02 10:51:54.978 Df GDMPulse[22302:1003c] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:51:54.998 Df GDMPulse[22302:10039] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:51:55.000 Df GDMPulse[22302:10039] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:51:55.011 Df GDMPulse[22302:1003d] (Foundation) GDM relogio: Certo
+2027-01-02 10:51:55.095 Df GDMPulse[22302:1003a] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:51:55.096 Df GDMPulse[22302:1003a] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:51:55.254 Df GDMPulse[22302:10021] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:51:55.254 Df GDMPulse[22302:10021] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:51:58.894 Df GDMPulse[22302:10021] (Foundation) GDM tela desenhada: sono, 3843 ms
+2027-01-02 10:52:00.652 Df GDMPulse[22302:1003c] (Foundation) GDM histórico {"why":"completo","recs":49920,"chunks":84,"other":0,"first":1798858800,"last":1798908719}
+2027-01-02 10:52:00.676 Df GDMPulse[22302:1003c] (Foundation) GDM hist: 13h52 de dados, de ontem 21:00 a hoje 10:51
+2027-01-02 10:52:11.800 Df GDMPulse[23218:108d6] (Foundation) GDM motor ligado
+2027-01-02 10:52:11.860 Df GDMPulse[23218:108d6] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:52:11.965 Df GDMPulse[23218:108db] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:52:11.965 Df GDMPulse[23218:108db] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:52:11.966 Df GDMPulse[23218:108db] (Foundation) GDM radio: Conectado
+2027-01-02 10:52:11.967 Df GDMPulse[23218:108db] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:52:11.988 Df GDMPulse[23218:108dc] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:52:11.991 Df GDMPulse[23218:108dc] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:52:12.002 Df GDMPulse[23218:108db] (Foundation) GDM relogio: Certo
+2027-01-02 10:52:12.099 Df GDMPulse[23218:108da] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:52:12.103 Df GDMPulse[23218:108da] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:52:12.327 Df GDMPulse[23218:10887] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:52:12.328 Df GDMPulse[23218:10887] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:52:16.258 Df GDMPulse[23218:10887] (Foundation) GDM tela desenhada: sono, 4217 ms
+2027-01-02 10:52:18.126 Df GDMPulse[23218:108dd] (Foundation) GDM histórico {"why":"completo","recs":49938,"chunks":84,"other":0,"first":1798858800,"last":1798908737}
+2027-01-02 10:52:18.148 Df GDMPulse[23218:108dd] (Foundation) GDM hist: 13h52 de dados, de ontem 21:00 a hoje 10:52
+2027-01-02 10:52:29.722 Df GDMPulse[23528:10c6c] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:52:29.723 Df GDMPulse[23528:10c6c] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:52:29.947 Df GDMPulse[23528:10c8a] (Foundation) GDM motor ligado
+2027-01-02 10:52:30.100 Df GDMPulse[23528:10c8a] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:52:30.256 Df GDMPulse[23528:10c8a] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:52:30.256 Df GDMPulse[23528:10c8a] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:52:30.257 Df GDMPulse[23528:10c8a] (Foundation) GDM radio: Conectado
+2027-01-02 10:52:30.258 Df GDMPulse[23528:10c8a] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:52:30.276 Df GDMPulse[23528:10c8a] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:52:30.277 Df GDMPulse[23528:10c8a] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:52:30.288 Df GDMPulse[23528:10c96] (Foundation) GDM relogio: Certo
+2027-01-02 10:52:30.314 Df GDMPulse[23528:10c8b] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:52:30.534 Df GDMPulse[23528:10c8b] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:52:33.422 Df GDMPulse[23528:10c6c] (Foundation) GDM tela desenhada: sono, 3878 ms
+2027-01-02 10:52:35.193 Df GDMPulse[23528:10c8c] (Foundation) GDM histórico {"why":"completo","recs":49955,"chunks":84,"other":0,"first":1798858800,"last":1798908754}
+2027-01-02 10:52:35.214 Df GDMPulse[23528:10c8c] (Foundation) GDM hist: 13h53 de dados, de ontem 21:00 a hoje 10:52
+2027-01-02 10:52:45.343 Df GDMPulse[24314:113d8] (Foundation) GDM motor ligado
+2027-01-02 10:52:45.429 Df GDMPulse[24314:113d8] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:52:45.534 Df GDMPulse[24314:113e2] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:52:45.535 Df GDMPulse[24314:113e2] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:52:45.536 Df GDMPulse[24314:113e2] (Foundation) GDM radio: Conectado
+2027-01-02 10:52:45.546 Df GDMPulse[24314:113e2] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:52:45.752 Df GDMPulse[24314:113d5] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:52:45.759 Df GDMPulse[24314:113d5] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:52:45.774 Df GDMPulse[24314:113d5] (Foundation) GDM relogio: Certo
+2027-01-02 10:52:45.811 Df GDMPulse[24314:113d8] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:52:46.068 Df GDMPulse[24314:113b1] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:52:46.069 Df GDMPulse[24314:113b1] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:52:46.080 Df GDMPulse[24314:113d5] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:52:52.829 Df GDMPulse[24314:113b1] (Foundation) GDM tela desenhada: vivo, 7206 ms
+2027-01-02 10:52:53.753 Df GDMPulse[24314:113d8] (Foundation) GDM histórico {"why":"completo","recs":49973,"chunks":84,"other":0,"first":1798858800,"last":1798908772}
+2027-01-02 10:52:53.773 Df GDMPulse[24314:113d8] (Foundation) GDM hist: 13h53 de dados, de ontem 21:00 a hoje 10:52
+2027-01-02 10:53:37.307 Df GDMPulse[25513:12028] (Foundation) GDM motor ligado
+2027-01-02 10:53:37.381 Df GDMPulse[25513:12028] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:53:37.489 Df GDMPulse[25513:12029] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:53:37.489 Df GDMPulse[25513:12029] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:53:37.490 Df GDMPulse[25513:12029] (Foundation) GDM radio: Conectado
+2027-01-02 10:53:37.491 Df GDMPulse[25513:12029] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:53:37.508 Df GDMPulse[25513:12029] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:53:37.509 Df GDMPulse[25513:12029] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:53:37.521 Df GDMPulse[25513:1202a] (Foundation) GDM relogio: Certo
+2027-01-02 10:53:37.564 Df GDMPulse[25513:1202a] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:53:37.916 Df GDMPulse[25513:11ff0] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:53:37.916 Df GDMPulse[25513:11ff0] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:53:38.153 Df GDMPulse[25513:1202c] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:53:42.034 Df GDMPulse[25513:11ff0] (Foundation) GDM tela desenhada: corpo, 4423 ms
+2027-01-02 10:53:43.674 Df GDMPulse[25513:1202c] (Foundation) GDM histórico {"why":"completo","recs":50023,"chunks":84,"other":0,"first":1798858800,"last":1798908822}
+2027-01-02 10:53:43.703 Df GDMPulse[25513:1202c] (Foundation) GDM hist: 13h54 de dados, de ontem 21:00 a hoje 10:53
+2027-01-02 10:54:02.362 Df GDMPulse[26536:12916] (Foundation) GDM motor ligado
+2027-01-02 10:54:02.746 Df GDMPulse[26536:12903] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:54:02.747 Df GDMPulse[26536:12903] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:54:03.069 Df GDMPulse[26536:12916] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:54:03.493 Df GDMPulse[26536:12916] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:54:03.493 Df GDMPulse[26536:12916] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:54:03.494 Df GDMPulse[26536:12916] (Foundation) GDM radio: Conectado
+2027-01-02 10:54:03.495 Df GDMPulse[26536:12916] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:54:03.513 Df GDMPulse[26536:12920] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:54:03.515 Df GDMPulse[26536:12920] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:54:03.526 Df GDMPulse[26536:12916] (Foundation) GDM relogio: Certo
+2027-01-02 10:54:03.558 Df GDMPulse[26536:12916] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:54:03.643 Df GDMPulse[26536:12920] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:54:07.243 Df GDMPulse[26536:12903] (Foundation) GDM tela desenhada: temp, 4656 ms
+2027-01-02 10:54:09.242 Df GDMPulse[26536:1291a] (Foundation) GDM histórico {"why":"completo","recs":50049,"chunks":84,"other":0,"first":1798858800,"last":1798908848}
+2027-01-02 10:54:09.289 Df GDMPulse[26536:1291a] (Foundation) GDM hist: 13h54 de dados, de ontem 21:00 a hoje 10:54
+2027-01-02 10:54:32.275 Df GDMPulse[27234:130b5] (Foundation) GDM motor ligado
+2027-01-02 10:54:32.355 Df GDMPulse[27234:130b5] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:54:32.461 Df GDMPulse[27234:130b5] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:54:32.462 Df GDMPulse[27234:130b5] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:54:32.462 Df GDMPulse[27234:130b5] (Foundation) GDM radio: Conectado
+2027-01-02 10:54:32.464 Df GDMPulse[27234:130b5] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:54:32.501 Df GDMPulse[27234:130b1] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:54:32.504 Df GDMPulse[27234:130b1] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:54:32.516 Df GDMPulse[27234:130b5] (Foundation) GDM relogio: Certo
+2027-01-02 10:54:32.619 Df GDMPulse[27234:130b5] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:54:32.660 Df GDMPulse[27234:130b4] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:54:32.803 Df GDMPulse[27234:13081] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:54:32.804 Df GDMPulse[27234:13081] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:54:36.399 Df GDMPulse[27234:13081] (Foundation) GDM tela desenhada: press, 3846 ms
+2027-01-02 10:54:38.052 Df GDMPulse[27234:130b4] (Foundation) GDM histórico {"why":"completo","recs":50078,"chunks":84,"other":0,"first":1798858800,"last":1798908877}
+2027-01-02 10:54:38.090 Df GDMPulse[27234:130b4] (Foundation) GDM hist: 13h55 de dados, de ontem 21:00 a hoje 10:54
+2027-01-02 10:54:47.720 Df GDMPulse[27794:135df] (Foundation) GDM motor ligado
+2027-01-02 10:54:47.766 Df GDMPulse[27794:135df] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:54:47.869 Df GDMPulse[27794:135df] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:54:47.870 Df GDMPulse[27794:135df] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:54:47.870 Df GDMPulse[27794:135df] (Foundation) GDM radio: Conectado
+2027-01-02 10:54:47.912 Df GDMPulse[27794:135df] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:54:47.931 Df GDMPulse[27794:135df] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:54:47.933 Df GDMPulse[27794:135df] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:54:47.946 Df GDMPulse[27794:135dd] (Foundation) GDM relogio: Certo
+2027-01-02 10:54:48.056 Df GDMPulse[27794:135df] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:54:48.067 Df GDMPulse[27794:135cb] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:54:48.068 Df GDMPulse[27794:135cb] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:54:48.105 Df GDMPulse[27794:135df] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:54:51.933 Df GDMPulse[27794:135cb] (Foundation) GDM tela desenhada: check, 4068 ms
+2027-01-02 10:54:53.528 Df GDMPulse[27794:135d9] (Foundation) GDM histórico {"why":"completo","recs":50093,"chunks":84,"other":0,"first":1798858800,"last":1798908892}
+2027-01-02 10:54:53.566 Df GDMPulse[27794:135d9] (Foundation) GDM hist: 13h55 de dados, de ontem 21:00 a hoje 10:54
+2027-01-02 10:55:03.420 Df GDMPulse[27999:138e1] (Foundation) GDM motor ligado
+2027-01-02 10:55:03.461 Df GDMPulse[27999:138e1] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:55:03.569 Df GDMPulse[27999:138e3] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:55:03.570 Df GDMPulse[27999:138e3] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:55:03.570 Df GDMPulse[27999:138e3] (Foundation) GDM radio: Conectado
+2027-01-02 10:55:03.571 Df GDMPulse[27999:138e3] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:55:03.599 Df GDMPulse[27999:138df] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:55:03.601 Df GDMPulse[27999:138df] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:55:03.612 Df GDMPulse[27999:138ee] (Foundation) GDM relogio: Certo
+2027-01-02 10:55:03.705 Df GDMPulse[27999:138ed] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:55:03.706 Df GDMPulse[27999:138ed] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:55:04.077 Df GDMPulse[27999:138ce] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:55:04.077 Df GDMPulse[27999:138ce] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:55:07.990 Df GDMPulse[27999:138ce] (Foundation) GDM tela desenhada: copia, 4357 ms
+2027-01-02 10:55:09.366 Df GDMPulse[27999:138ed] (Foundation) GDM histórico {"why":"completo","recs":50109,"chunks":84,"other":0,"first":1798858800,"last":1798908908}
+2027-01-02 10:55:09.397 Df GDMPulse[27999:138ed] (Foundation) GDM hist: 13h55 de dados, de ontem 21:00 a hoje 10:55
+2027-01-02 10:55:18.301 Df GDMPulse[28900:140f0] (Foundation) GDM motor ligado
+2027-01-02 10:55:18.370 Df GDMPulse[28900:140f0] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:55:18.478 Df GDMPulse[28900:140fa] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:55:18.478 Df GDMPulse[28900:140fa] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:55:18.478 Df GDMPulse[28900:140fa] (Foundation) GDM radio: Conectado
+2027-01-02 10:55:18.479 Df GDMPulse[28900:140fa] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:55:18.502 Df GDMPulse[28900:140f3] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:55:18.505 Df GDMPulse[28900:140f3] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:55:18.518 Df GDMPulse[28900:140f3] (Foundation) GDM relogio: Certo
+2027-01-02 10:55:18.631 Df GDMPulse[28900:140f3] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:55:18.632 Df GDMPulse[28900:140f3] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:55:18.775 Df GDMPulse[28900:140df] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:55:18.776 Df GDMPulse[28900:140df] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:55:22.509 Df GDMPulse[28900:140df] (Foundation) GDM tela desenhada: hoje, 3938 ms
+2027-01-02 10:55:23.940 Df GDMPulse[28900:140f1] (Foundation) GDM histórico {"why":"completo","recs":50123,"chunks":84,"other":0,"first":1798858800,"last":1798908922}
+2027-01-02 10:55:23.981 Df GDMPulse[28900:140f1] (Foundation) GDM hist: 13h55 de dados, de ontem 21:00 a hoje 10:55
+2027-01-02 10:55:38.459 Df GDMPulse[29710:148a2] (Foundation) GDM motor ligado
+2027-01-02 10:55:38.564 Df GDMPulse[29710:148a2] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:55:38.683 Df GDMPulse[29710:1489f] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:55:38.684 Df GDMPulse[29710:1489f] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:55:38.685 Df GDMPulse[29710:1489f] (Foundation) GDM radio: Conectado
+2027-01-02 10:55:38.759 Df GDMPulse[29710:1489f] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:55:38.813 Df GDMPulse[29710:1489f] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:55:38.815 Df GDMPulse[29710:1489f] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:55:38.827 Df GDMPulse[29710:1489f] (Foundation) GDM relogio: Certo
+2027-01-02 10:55:38.845 Df GDMPulse[29710:1484b] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:55:38.846 Df GDMPulse[29710:1484b] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:55:39.223 Df GDMPulse[29710:14898] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:55:39.354 Df GDMPulse[29710:14898] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:55:43.110 Df GDMPulse[29710:1484b] (Foundation) GDM tela desenhada: sono, 4532 ms
+2027-01-02 10:55:44.794 Df GDMPulse[29710:148a4] (Foundation) GDM histórico {"why":"completo","recs":50144,"chunks":84,"other":0,"first":1798858800,"last":1798908943}
+2027-01-02 10:55:44.824 Df GDMPulse[29710:148a4] (Foundation) GDM hist: 13h56 de dados, de ontem 21:00 a hoje 10:55
+2027-01-02 10:55:58.710 Df GDMPulse[30399:14fdc] (Foundation) GDM motor ligado
+2027-01-02 10:55:58.810 Df GDMPulse[30399:14fdc] (Foundation) GDM noite de 2027-01-01 refeita: 00:25 a 08:25 não era sono
+2027-01-02 10:55:59.019 Df GDMPulse[30399:14fdc] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:55:59.461 Df GDMPulse[30399:14f8e] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:55:59.462 Df GDMPulse[30399:14f8e] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:56:00.676 Df GDMPulse[30399:14fdc] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:56:00.676 Df GDMPulse[30399:14fdc] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:56:00.677 Df GDMPulse[30399:14fdc] (Foundation) GDM radio: Conectado
+2027-01-02 10:56:00.680 Df GDMPulse[30399:14fdc] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:56:01.068 Df GDMPulse[30399:14fdc] (Foundation) GDM sinais: 20 noites inventadas
+2027-01-02 10:56:01.134 Df GDMPulse[30399:14fdc] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:56:01.135 Df GDMPulse[30399:14fdc] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:56:01.152 Df GDMPulse[30399:14fdd] (Foundation) GDM relogio: Certo
+2027-01-02 10:56:01.187 Df GDMPulse[30399:14fdd] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:56:01.265 Df GDMPulse[30399:14fdc] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:56:03.840 Df GDMPulse[30399:14f8e] (Foundation) GDM tela desenhada: hoje, 4699 ms
+2027-01-02 10:56:05.852 Df GDMPulse[30399:14fd9] (Foundation) GDM histórico {"why":"completo","recs":50165,"chunks":84,"other":0,"first":1798858800,"last":1798908964}
+2027-01-02 10:56:05.878 Df GDMPulse[30399:14fd9] (Foundation) GDM hist: 13h56 de dados, de ontem 21:00 a hoje 10:56
+2027-01-02 10:56:32.161 Df GDMPulse[31710:15cf1] (Foundation) GDM motor ligado
+2027-01-02 10:56:32.394 Df GDMPulse[31710:15cf1] (Foundation) GDM noite de 2027-01-01 refeita: 00:25 a 08:25 não era sono
+2027-01-02 10:56:32.482 Df GDMPulse[31710:15cf1] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:56:32.979 Df GDMPulse[31710:15cdf] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:56:32.979 Df GDMPulse[31710:15cdf] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:56:35.005 Df GDMPulse[31710:15cf1] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:56:35.006 Df GDMPulse[31710:15cf1] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:56:35.007 Df GDMPulse[31710:15cf1] (Foundation) GDM radio: Conectado
+2027-01-02 10:56:35.008 Df GDMPulse[31710:15cf1] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:56:35.873 Df GDMPulse[31710:15cf1] (Foundation) GDM sinais: 20 noites inventadas
+2027-01-02 10:56:35.945 Df GDMPulse[31710:15cf1] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:56:35.958 Df GDMPulse[31710:15cf1] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:56:35.978 Df GDMPulse[31710:15cf1] (Foundation) GDM relogio: Certo
+2027-01-02 10:56:36.023 Df GDMPulse[31710:15cf1] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:56:36.087 Df GDMPulse[31710:15cf1] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:56:37.124 Df GDMPulse[31710:15cdf] (Foundation) GDM tela desenhada: hoje, 4595 ms
+2027-01-02 10:56:40.724 Df GDMPulse[31710:15cf2] (Foundation) GDM histórico {"why":"completo","recs":50200,"chunks":84,"other":0,"first":1798858800,"last":1798908999}
+2027-01-02 10:56:40.765 Df GDMPulse[31710:15cf2] (Foundation) GDM hist: 13h57 de dados, de ontem 21:00 a hoje 10:56
+2027-01-02 10:57:04.807 Df GDMPulse[32966:16902] (Foundation) GDM motor ligado
+2027-01-02 10:57:04.879 Df GDMPulse[32966:16902] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:57:05.036 Df GDMPulse[32966:16902] (Foundation) GDM noite de 2027-01-01 refeita: 23:22 a 06:51 não era sono
+2027-01-02 10:57:05.078 Df GDMPulse[32966:16902] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:57:05.082 Df GDMPulse[32966:16902] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:57:05.083 Df GDMPulse[32966:16902] (Foundation) GDM radio: Conectado
+2027-01-02 10:57:05.157 Df GDMPulse[32966:16902] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:57:05.199 Df GDMPulse[32966:168f3] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:57:05.200 Df GDMPulse[32966:168f3] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:57:07.302 Df GDMPulse[32966:16902] (Foundation) GDM semana: 49 noites inventadas
+2027-01-02 10:57:07.360 Df GDMPulse[32966:16902] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:57:07.362 Df GDMPulse[32966:16902] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:57:07.373 Df GDMPulse[32966:16902] (Foundation) GDM relogio: Certo
+2027-01-02 10:57:07.402 Df GDMPulse[32966:16902] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:57:07.482 Df GDMPulse[32966:16902] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:57:09.051 Df GDMPulse[32966:168f3] (Foundation) GDM tela desenhada: semana, 4082 ms
+2027-01-02 10:57:11.946 Df GDMPulse[32966:16901] (Foundation) GDM histórico {"why":"completo","recs":50231,"chunks":84,"other":0,"first":1798858800,"last":1798909030}
+2027-01-02 10:57:11.978 Df GDMPulse[32966:16901] (Foundation) GDM hist: 13h57 de dados, de ontem 21:00 a hoje 10:57
+2027-01-02 10:57:34.056 Df GDMPulse[34553:17915] (Foundation) GDM motor ligado
+2027-01-02 10:57:34.139 Df GDMPulse[34553:17915] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:57:34.221 Df GDMPulse[34553:17915] (Foundation) GDM noite de 2027-01-01 refeita: 23:22 a 06:51 não era sono
+2027-01-02 10:57:34.288 Df GDMPulse[34553:17915] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:57:34.289 Df GDMPulse[34553:17915] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:57:34.292 Df GDMPulse[34553:17915] (Foundation) GDM radio: Conectado
+2027-01-02 10:57:34.294 Df GDMPulse[34553:17915] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:57:34.516 Df GDMPulse[34553:178a1] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:57:34.517 Df GDMPulse[34553:178a1] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:57:35.239 Df GDMPulse[34553:17915] (Foundation) GDM semana: 49 noites inventadas
+2027-01-02 10:57:35.249 Df GDMPulse[34553:17928] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:57:35.250 Df GDMPulse[34553:17928] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:57:35.262 Df GDMPulse[34553:17928] (Foundation) GDM relogio: Certo
+2027-01-02 10:57:35.296 Df GDMPulse[34553:17919] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:57:35.341 Df GDMPulse[34553:17919] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:57:39.091 Df GDMPulse[34553:178a1] (Foundation) GDM tela desenhada: corpo, 4866 ms
+2027-01-02 10:57:39.920 Df GDMPulse[34553:17916] (Foundation) GDM histórico {"why":"completo","recs":50259,"chunks":84,"other":0,"first":1798858800,"last":1798909058}
+2027-01-02 10:57:39.964 Df GDMPulse[34553:17916] (Foundation) GDM hist: 13h58 de dados, de ontem 21:00 a hoje 10:57
+2027-01-02 10:58:06.452 Df GDMPulse[36050:186ef] (Foundation) GDM motor ligado
+2027-01-02 10:58:06.551 Df GDMPulse[36050:186ef] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:58:06.765 Df GDMPulse[36050:186ef] (Foundation) GDM noite de 2027-01-01 refeita: 01:24 a 09:07 não era sono
+2027-01-02 10:58:06.814 Df GDMPulse[36050:186ef] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:58:06.815 Df GDMPulse[36050:186ef] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:58:06.817 Df GDMPulse[36050:186ef] (Foundation) GDM radio: Conectado
+2027-01-02 10:58:06.818 Df GDMPulse[36050:186ef] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:58:07.207 Df GDMPulse[36050:186d8] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:58:07.208 Df GDMPulse[36050:186d8] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:58:08.511 Df GDMPulse[36050:186ef] (Foundation) GDM viagem: 40 noites inventadas
+2027-01-02 10:58:08.556 Df GDMPulse[36050:186ef] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:58:08.560 Df GDMPulse[36050:186ef] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:58:08.575 Df GDMPulse[36050:186ef] (Foundation) GDM relogio: Certo
+2027-01-02 10:58:08.606 Df GDMPulse[36050:186f1] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:58:08.653 Df GDMPulse[36050:186f1] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:58:11.317 Df GDMPulse[36050:186d8] (Foundation) GDM tela desenhada: hoje, 4475 ms
+2027-01-02 10:58:13.313 Df GDMPulse[36050:186fc] (Foundation) GDM histórico {"why":"completo","recs":50293,"chunks":84,"other":0,"first":1798858800,"last":1798909092}
+2027-01-02 10:58:13.353 Df GDMPulse[36050:186fc] (Foundation) GDM hist: 13h58 de dados, de ontem 21:00 a hoje 10:58
+2027-01-02 10:58:38.527 Df GDMPulse[37592:195e5] (Foundation) GDM motor ligado
+2027-01-02 10:58:38.698 Df GDMPulse[37592:195e5] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:58:38.834 Df GDMPulse[37592:195e5] (Foundation) GDM noite de 2027-01-01 refeita: 01:24 a 09:07 não era sono
+2027-01-02 10:58:38.881 Df GDMPulse[37592:195e5] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:58:38.882 Df GDMPulse[37592:195e5] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:58:38.884 Df GDMPulse[37592:195e5] (Foundation) GDM radio: Conectado
+2027-01-02 10:58:38.885 Df GDMPulse[37592:195e5] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:58:38.999 Df GDMPulse[37592:19596] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:58:38.999 Df GDMPulse[37592:19596] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:58:40.647 Df GDMPulse[37592:195e5] (Foundation) GDM viagem: 40 noites inventadas
+2027-01-02 10:58:40.767 Df GDMPulse[37592:195e0] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:58:40.768 Df GDMPulse[37592:195e0] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:58:40.780 Df GDMPulse[37592:195e5] (Foundation) GDM relogio: Certo
+2027-01-02 10:58:40.826 Df GDMPulse[37592:195e0] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:58:40.926 Df GDMPulse[37592:195e5] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:58:43.347 Df GDMPulse[37592:19596] (Foundation) GDM tela desenhada: sono, 4593 ms
+2027-01-02 10:58:44.900 Df GDMPulse[37592:195e6] (Foundation) GDM histórico {"why":"completo","recs":50324,"chunks":84,"other":0,"first":1798858800,"last":1798909123}
+2027-01-02 10:58:44.919 Df GDMPulse[37592:195e6] (Foundation) GDM hist: 13h59 de dados, de ontem 21:00 a hoje 10:58
+2027-01-02 10:59:08.656 Df GDMPulse[39204:1a465] (Foundation) GDM motor ligado
+2027-01-02 10:59:08.816 Df GDMPulse[39204:1a465] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:59:08.920 Df GDMPulse[39204:1a468] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:59:08.920 Df GDMPulse[39204:1a468] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:59:08.921 Df GDMPulse[39204:1a468] (Foundation) GDM radio: Conectado
+2027-01-02 10:59:08.923 Df GDMPulse[39204:1a468] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:59:08.955 Df GDMPulse[39204:1a468] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:59:08.998 Df GDMPulse[39204:1a468] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:59:09.010 Df GDMPulse[39204:1a47a] (Foundation) GDM relogio: Certo
+2027-01-02 10:59:09.105 Df GDMPulse[39204:1a47a] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:59:09.118 Df GDMPulse[39204:1a450] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:59:09.118 Df GDMPulse[39204:1a450] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:59:09.387 Df GDMPulse[39204:1a465] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:59:12.863 Df GDMPulse[39204:1a450] (Foundation) GDM tela desenhada: hoje, 3917 ms
+2027-01-02 10:59:13.217 Df GDMPulse[39204:1a465] (Foundation) GDM histórico {"why":"completo","recs":39548,"chunks":66,"other":0,"first":1798858800,"last":1798898347}
+2027-01-02 10:59:13.247 Df GDMPulse[39204:1a465] (Foundation) GDM hist: 10h59 de dados, de ontem 21:00 a hoje 07:59
+2027-01-02 10:59:38.166 Df GDMPulse[40604:1b140] (Foundation) GDM motor ligado
+2027-01-02 10:59:38.820 Df GDMPulse[40604:1b118] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 10:59:38.820 Df GDMPulse[40604:1b118] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 10:59:39.117 Df GDMPulse[40604:1b140] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 10:59:39.352 Df GDMPulse[40604:1b140] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 10:59:39.352 Df GDMPulse[40604:1b140] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 10:59:39.354 Df GDMPulse[40604:1b140] (Foundation) GDM radio: Conectado
+2027-01-02 10:59:39.357 Df GDMPulse[40604:1b140] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 10:59:39.377 Df GDMPulse[40604:1b14a] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 10:59:39.379 Df GDMPulse[40604:1b14a] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 10:59:39.392 Df GDMPulse[40604:1b14a] (Foundation) GDM relogio: Certo
+2027-01-02 10:59:39.422 Df GDMPulse[40604:1b14a] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 10:59:39.500 Df GDMPulse[40604:1b149] (Foundation) GDM vivo: Chegando agora
+2027-01-02 10:59:42.732 Df GDMPulse[40604:1b118] (Foundation) GDM tela desenhada: hoje, 4252 ms
+2027-01-02 10:59:43.000 Df GDMPulse[40604:1b146] (Foundation) GDM histórico {"why":"completo","recs":39578,"chunks":66,"other":0,"first":1798858800,"last":1798898377}
+2027-01-02 10:59:43.041 Df GDMPulse[40604:1b146] (Foundation) GDM hist: 10h60 de dados, de ontem 21:00 a hoje 07:59
+2027-01-02 11:00:07.313 Df GDMPulse[42358:1c16d] (Foundation) GDM motor ligado
+2027-01-02 11:00:07.364 Df GDMPulse[42358:1c16d] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:00:07.475 Df GDMPulse[42358:1c16d] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:00:07.475 Df GDMPulse[42358:1c16d] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:00:07.476 Df GDMPulse[42358:1c16d] (Foundation) GDM radio: Conectado
+2027-01-02 11:00:07.476 Df GDMPulse[42358:1c16d] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:00:07.496 Df GDMPulse[42358:1c16a] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:00:07.497 Df GDMPulse[42358:1c16a] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:00:07.508 Df GDMPulse[42358:1c16a] (Foundation) GDM relogio: Certo
+2027-01-02 11:00:07.538 Df GDMPulse[42358:1c168] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:00:07.654 Df GDMPulse[42358:1c16d] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:00:07.794 Df GDMPulse[42358:1c155] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:00:07.794 Df GDMPulse[42358:1c155] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:00:11.269 Df GDMPulse[42358:1c155] (Foundation) GDM tela desenhada: puls, 3679 ms
+2027-01-02 11:00:11.389 Df GDMPulse[42358:1c17e] (Foundation) GDM histórico {"why":"completo","recs":39607,"chunks":67,"other":0,"first":1798858800,"last":1798898406}
+2027-01-02 11:00:11.404 Df GDMPulse[42358:1c17e] (Foundation) GDM hist: 11h00 de dados, de ontem 21:00 a hoje 08:00
+2027-01-02 11:00:36.962 Df GDMPulse[44133:1d19a] (Foundation) GDM motor ligado
+2027-01-02 11:00:37.028 Df GDMPulse[44133:1d19a] (Foundation) GDM modo corrida: 0 de 3000 s com batimento, histórico não veio
+2027-01-02 11:00:37.058 Df GDMPulse[44133:1d19a] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:00:37.167 Df GDMPulse[44133:1d19c] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:00:37.167 Df GDMPulse[44133:1d19c] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:00:37.168 Df GDMPulse[44133:1d19c] (Foundation) GDM radio: Conectado
+2027-01-02 11:00:37.170 Df GDMPulse[44133:1d19c] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:00:37.197 Df GDMPulse[44133:1d19c] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:00:37.200 Df GDMPulse[44133:1d19c] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:00:37.218 Df GDMPulse[44133:1d19c] (Foundation) GDM relogio: Certo
+2027-01-02 11:00:37.249 Df GDMPulse[44133:1d19c] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:00:37.325 Df GDMPulse[44133:1d19a] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:00:37.773 Df GDMPulse[44133:1d12e] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:00:37.774 Df GDMPulse[44133:1d12e] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:00:41.634 Df GDMPulse[44133:1d12e] (Foundation) GDM tela desenhada: corrida, 4293 ms
+2027-01-02 11:00:42.772 Df GDMPulse[44133:1d19c] (Foundation) GDM histórico {"why":"completo","recs":50442,"chunks":85,"other":0,"first":1798858800,"last":1798909241}
+2027-01-02 11:00:42.791 Df GDMPulse[44133:1d19c] (Foundation) GDM o histórico voltou a chegar
+2027-01-02 11:00:42.794 Df GDMPulse[44133:1d19c] (Foundation) GDM hist: 14h01 de dados, de ontem 21:00 a hoje 11:00
+2027-01-02 11:00:43.126 Df GDMPulse[44133:1d19c] (Foundation) GDM modo corrida: 2840 de 3000 s com batimento
+2027-01-02 11:01:06.082 Df GDMPulse[45570:1df7c] (Foundation) GDM motor ligado
+2027-01-02 11:01:06.188 Df GDMPulse[45570:1df7c] (Foundation) GDM modo corrida: 2840 de 3000 s com batimento
+2027-01-02 11:01:06.200 Df GDMPulse[45570:1df7c] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:01:06.308 Df GDMPulse[45570:1df7a] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:01:06.308 Df GDMPulse[45570:1df7a] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:01:06.308 Df GDMPulse[45570:1df7a] (Foundation) GDM radio: Conectado
+2027-01-02 11:01:06.309 Df GDMPulse[45570:1df7a] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:01:06.331 Df GDMPulse[45570:1df7a] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:01:06.335 Df GDMPulse[45570:1df7a] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:01:06.348 Df GDMPulse[45570:1df7f] (Foundation) GDM relogio: Certo
+2027-01-02 11:01:06.425 Df GDMPulse[45570:1df7c] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:01:06.585 Df GDMPulse[45570:1df7c] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:01:06.621 Df GDMPulse[45570:1df63] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:01:06.622 Df GDMPulse[45570:1df63] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:01:09.689 Df GDMPulse[45570:1df63] (Foundation) GDM tela desenhada: corrida, 3326 ms
+2027-01-02 11:01:10.841 Df GDMPulse[45570:1df7d] (Foundation) GDM histórico {"why":"completo","recs":50470,"chunks":85,"other":0,"first":1798858800,"last":1798909269}
+2027-01-02 11:01:10.847 Df GDMPulse[45570:1df7d] (Foundation) GDM hist: 14h01 de dados, de ontem 21:00 a hoje 11:01
+2027-01-02 11:01:11.185 Df GDMPulse[45570:1df7d] (Foundation) GDM modo corrida: 2840 de 3000 s com batimento
+2027-01-02 11:01:33.499 Df GDMPulse[47433:1ef95] (Foundation) GDM motor ligado
+2027-01-02 11:01:33.617 Df GDMPulse[47433:1ef95] (Foundation) GDM modo corrida: 2840 de 3000 s com batimento
+2027-01-02 11:01:33.639 Df GDMPulse[47433:1ef95] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:01:33.802 Df GDMPulse[47433:1ef94] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:01:33.802 Df GDMPulse[47433:1ef94] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:01:33.803 Df GDMPulse[47433:1ef94] (Foundation) GDM radio: Conectado
+2027-01-02 11:01:33.805 Df GDMPulse[47433:1ef94] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:01:33.826 Df GDMPulse[47433:1ef94] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:01:33.830 Df GDMPulse[47433:1ef94] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:01:33.844 Df GDMPulse[47433:1ef8c] (Foundation) GDM relogio: Certo
+2027-01-02 11:01:33.974 Df GDMPulse[47433:1ef8c] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:01:33.975 Df GDMPulse[47433:1ef8c] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:01:34.224 Df GDMPulse[47433:1ef7a] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:01:34.225 Df GDMPulse[47433:1ef7a] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:01:39.398 Df GDMPulse[47433:1ef7a] (Foundation) GDM tela desenhada: vivo, 5703 ms
+2027-01-02 11:01:40.032 Df GDMPulse[47433:1ef95] (Foundation) GDM histórico {"why":"completo","recs":50500,"chunks":85,"other":0,"first":1798858800,"last":1798909299}
+2027-01-02 11:01:40.040 Df GDMPulse[47433:1ef95] (Foundation) GDM hist: 14h02 de dados, de ontem 21:00 a hoje 11:01
+2027-01-02 11:01:40.429 Df GDMPulse[47433:1ef95] (Foundation) GDM modo corrida: 2840 de 3000 s com batimento
+2027-01-02 11:02:04.035 Df GDMPulse[48896:1fcfe] (Foundation) GDM motor ligado
+2027-01-02 11:02:04.693 Df GDMPulse[48896:1fccc] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:02:04.694 Df GDMPulse[48896:1fccc] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:02:05.258 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-13: atividade 10:01 a 11:01
+2027-01-02 11:02:05.259 Df GDMPulse[48896:1fcfe] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:02:05.415 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-14: Corrida a pé 21:00 a 21:31
+2027-01-02 11:02:05.416 Df GDMPulse[48896:1fcfe] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:02:05.416 Df GDMPulse[48896:1fcfe] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:02:05.417 Df GDMPulse[48896:1fcfe] (Foundation) GDM radio: Conectado
+2027-01-02 11:02:05.418 Df GDMPulse[48896:1fcfe] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:02:05.449 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-16: atividade 10:06 a 11:12
+2027-01-02 11:02:05.464 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-18: Caminhada 20:00 a 20:36
+2027-01-02 11:02:05.481 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-19: Corrida a pé 21:12 a 21:54
+2027-01-02 11:02:05.494 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-21: atividade 10:00 a 10:54
+2027-01-02 11:02:05.512 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-23: Corrida a pé 20:49 a 21:31
+2027-01-02 11:02:05.512 Df GDMPulse[48896:1fcfe] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:02:05.514 Df GDMPulse[48896:1fcfe] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:02:05.539 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-25: atividade 10:12 a 11:18
+2027-01-02 11:02:05.556 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-26: Corrida a pé 21:07 a 21:36
+2027-01-02 11:02:05.581 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-28: atividade 12:00 a 13:12
+2027-01-02 11:02:05.599 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-29: atividade 10:00 a 11:06
+2027-01-02 11:02:05.599 Df GDMPulse[48896:1fcfe] (Foundation) GDM relogio: Certo
+2027-01-02 11:02:05.612 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-30: Corrida a pé 18:01 a 18:48
+2027-01-02 11:02:05.633 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2026-12-31: Caminhada 12:24 a 12:48, Caminhada 13:18 a 13:42
+2027-01-02 11:02:05.684 Df GDMPulse[48896:1fcfe] (Foundation) GDM atividades em 2027-01-01: atividade 07:07 a 08:00, Corrida a pé 18:00 a 18:24
+2027-01-02 11:02:05.802 Df GDMPulse[48896:1fcfe] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:02:05.888 Df GDMPulse[48896:1fcfe] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:02:07.104 Df GDMPulse[48896:1fcf5] (Foundation) GDM Apple Watch: 14 treinos
+2027-01-02 11:02:09.517 Df GDMPulse[48896:1fccc] (Foundation) GDM tela desenhada: hoje, 5226 ms
+2027-01-02 11:02:10.838 Df GDMPulse[48896:1fcf6] (Foundation) GDM histórico {"why":"completo","recs":50530,"chunks":85,"other":0,"first":1798858800,"last":1798909329}
+2027-01-02 11:02:10.850 Df GDMPulse[48896:1fcf6] (Foundation) GDM hist: 14h02 de dados, de ontem 21:00 a hoje 11:02
+2027-01-02 11:02:11.442 Df GDMPulse[48896:1fcf6] (Foundation) GDM atividades em 2027-01-02: atividade (dúvida) 07:52 a 08:19
+2027-01-02 11:02:33.258 Df GDMPulse[49772:2067f] (Foundation) GDM motor ligado
+2027-01-02 11:02:33.433 Df GDMPulse[49772:2067f] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:02:33.452 Df GDMPulse[49772:20680] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:02:33.453 Df GDMPulse[49772:20680] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:02:33.608 Df GDMPulse[49772:2067f] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:02:33.609 Df GDMPulse[49772:2067f] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:02:33.609 Df GDMPulse[49772:2067f] (Foundation) GDM radio: Conectado
+2027-01-02 11:02:33.611 Df GDMPulse[49772:2067f] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:02:33.741 Df GDMPulse[49772:2067f] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:02:33.745 Df GDMPulse[49772:2067f] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:02:33.981 Df GDMPulse[49772:2067f] (Foundation) GDM relogio: Certo
+2027-01-02 11:02:34.495 Df GDMPulse[49772:2068a] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:02:34.597 Df GDMPulse[49772:2069b] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:02:34.763 Df GDMPulse[49772:20610] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:02:34.764 Df GDMPulse[49772:20610] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:02:39.117 Df GDMPulse[49772:20610] (Foundation) GDM tela desenhada: vivo, 5223 ms
+2027-01-02 11:02:39.263 Df GDMPulse[49772:206ae] (Foundation) GDM histórico {"why":"completo","recs":50559,"chunks":85,"other":0,"first":1798858800,"last":1798909358}
+2027-01-02 11:02:39.275 Df GDMPulse[49772:206ae] (Foundation) GDM hist: 14h03 de dados, de ontem 21:00 a hoje 11:02
+2027-01-02 11:02:58.116 Df GDMPulse[50835:21010] (Foundation) GDM motor ligado
+2027-01-02 11:02:58.255 Df GDMPulse[50835:21010] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:02:58.262 Df GDMPulse[50835:21025] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:02:58.263 Df GDMPulse[50835:21025] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:02:58.360 Df GDMPulse[50835:21010] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:02:58.361 Df GDMPulse[50835:21010] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:02:58.393 Df GDMPulse[50835:21010] (Foundation) GDM radio: Conectado
+2027-01-02 11:02:58.394 Df GDMPulse[50835:21010] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:02:58.702 Df GDMPulse[50835:20fa1] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:02:58.703 Df GDMPulse[50835:20fa1] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:02:59.239 Df GDMPulse[50835:21010] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:02:59.256 Df GDMPulse[50835:21010] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:02:59.371 Df GDMPulse[50835:21010] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:02:59.510 Df GDMPulse[50835:21010] (Foundation) GDM relogio: Certo
+2027-01-02 11:02:59.543 Df GDMPulse[50835:21010] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:02:59.609 Df GDMPulse[50835:21010] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:03:03.461 Df GDMPulse[50835:20fa1] (Foundation) GDM tela desenhada: ativ, 4995 ms
+2027-01-02 11:03:03.737 Df GDMPulse[50835:2101d] (Foundation) GDM histórico {"why":"completo","recs":50583,"chunks":85,"other":0,"first":1798858800,"last":1798909382}
+2027-01-02 11:03:03.754 Df GDMPulse[50835:2101d] (Foundation) GDM hist: 14h03 de dados, de ontem 21:00 a hoje 11:03
+2027-01-02 11:03:22.693 Df GDMPulse[52235:21c2f] (Foundation) GDM motor ligado
+2027-01-02 11:03:22.990 Df GDMPulse[52235:21c2f] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:03:23.094 Df GDMPulse[52235:21c27] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:03:23.167 Df GDMPulse[52235:21c27] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:03:23.197 Df GDMPulse[52235:21c2f] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:03:23.197 Df GDMPulse[52235:21c2f] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:03:23.197 Df GDMPulse[52235:21c2f] (Foundation) GDM radio: Conectado
+2027-01-02 11:03:23.198 Df GDMPulse[52235:21c2f] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:03:23.226 Df GDMPulse[52235:21be1] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:03:23.227 Df GDMPulse[52235:21be1] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:03:23.661 Df GDMPulse[52235:21c2f] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:03:23.909 Df GDMPulse[52235:21c2f] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:03:23.911 Df GDMPulse[52235:21c2f] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:03:23.981 Df GDMPulse[52235:21c2f] (Foundation) GDM relogio: Certo
+2027-01-02 11:03:24.080 Df GDMPulse[52235:21c2e] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:03:24.129 Df GDMPulse[52235:21c2f] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:03:26.492 Df GDMPulse[52235:21be1] (Foundation) GDM tela desenhada: ativ, 3497 ms
+2027-01-02 11:03:27.789 Df GDMPulse[52235:21c2d] (Foundation) GDM histórico {"why":"completo","recs":50607,"chunks":85,"other":0,"first":1798858800,"last":1798909406}
+2027-01-02 11:03:27.795 Df GDMPulse[52235:21c2d] (Foundation) GDM hist: 14h03 de dados, de ontem 21:00 a hoje 11:03
+2027-01-02 11:03:48.551 Df GDMPulse[53703:229c4] (Foundation) GDM motor ligado
+2027-01-02 11:03:48.557 Df GDMPulse[53703:229cc] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:03:48.557 Df GDMPulse[53703:229c4] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:03:49.296 Df GDMPulse[53703:2297d] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:03:49.296 Df GDMPulse[53703:2297d] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:03:49.781 Df GDMPulse[53703:229c4] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:03:52.834 Df GDMPulse[53703:2297d] (Foundation) GDM tela desenhada: hoje, 3955 ms
+2027-01-02 11:04:08.189 Df GDMPulse[54848:2343a] (Foundation) GDM motor ligado
+2027-01-02 11:04:08.247 Df GDMPulse[54848:2343a] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:04:08.257 Df GDMPulse[54848:23439] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:04:08.257 Df GDMPulse[54848:23437] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:04:08.355 Df GDMPulse[54848:23438] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:04:08.355 Df GDMPulse[54848:23438] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:04:08.357 Df GDMPulse[54848:23438] (Foundation) GDM radio: Conectado
+2027-01-02 11:04:08.358 Df GDMPulse[54848:23438] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:04:08.383 Df GDMPulse[54848:23438] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:04:08.386 Df GDMPulse[54848:23438] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:04:08.398 Df GDMPulse[54848:23457] (Foundation) GDM relogio: Certo
+2027-01-02 11:04:08.465 Df GDMPulse[54848:23457] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:04:08.597 Df GDMPulse[54848:233c0] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:04:08.597 Df GDMPulse[54848:233c0] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:04:08.894 Df GDMPulse[54848:23437] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:04:09.155 Df GDMPulse[54848:23437] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:04:12.880 Df GDMPulse[54848:233c0] (Foundation) GDM tela desenhada: puls, 4477 ms
+2027-01-02 11:04:13.991 Df GDMPulse[54848:23434] (Foundation) GDM histórico {"why":"completo","recs":50653,"chunks":85,"other":0,"first":1798858800,"last":1798909452}
+2027-01-02 11:04:14.000 Df GDMPulse[54848:23434] (Foundation) GDM hist: 14h04 de dados, de ontem 21:00 a hoje 11:04
+2027-01-02 11:06:36.286 Df GDMPulse[61336:2701b] (Foundation) GDM motor ligado
+2027-01-02 11:06:36.414 Df GDMPulse[61336:2701b] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:06:36.565 Df GDMPulse[61336:27279] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:06:36.566 Df GDMPulse[61336:27279] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:06:36.569 Df GDMPulse[61336:27279] (Foundation) GDM radio: Conectado
+2027-01-02 11:06:36.573 Df GDMPulse[61336:27279] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:06:36.699 Df GDMPulse[61336:2701b] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:06:36.701 Df GDMPulse[61336:27279] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:06:36.706 Df GDMPulse[61336:27279] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:06:36.711 Df GDMPulse[61336:27279] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:06:36.727 Df GDMPulse[61336:2727c] (Foundation) GDM relogio: Certo
+2027-01-02 11:06:36.864 Df GDMPulse[61336:2701b] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:06:37.001 Df GDMPulse[61336:26ff7] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:06:37.002 Df GDMPulse[61336:26ff7] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:06:37.062 Df GDMPulse[61336:27019] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:06:39.313 Df GDMPulse[61336:27019] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:06:44.583 Df GDMPulse[61336:27015] (Foundation) GDM histórico {"why":"completo","recs":50804,"chunks":85,"other":0,"first":1798858800,"last":1798909603}
+2027-01-02 11:06:44.595 Df GDMPulse[61336:27015] (Foundation) GDM hist: 14h07 de dados, de ontem 21:00 a hoje 11:06
+2027-01-02 11:06:49.813 Df GDMPulse[61336:26ff7] (Foundation) GDM tela desenhada: sono, 13473 ms
+2027-01-02 11:07:04.997 Df GDMPulse[61336:27278] (Foundation) GDM pedindo a permissão de alarmes
+2027-01-02 11:07:05.441 Df GDMPulse[61336:2726f] (Foundation) GDM permissão de alarmes: nao
+2027-01-02 11:07:07.880 Df GDMPulse[61336:2726f] [com.apple.dt.xctest:Default] Checking 'GDM Pulse' for privileged AX value slot attributes
+2027-01-02 11:07:07.884 Df GDMPulse[61336:2726f] [com.apple.dt.xctest:Default] Finding all matches with input Application, pid: 61336, label: 'GDM Pulse' using transformers 
+↪︎ Descendants matching type WebView
+    ↪︎ Descendants matching type Button
+        ↪︎ Elements matching predicate '"Abrir os Ajustes do iPhone" IN identifiers'
+2027-01-02 11:07:07.885 Df GDMPulse[61336:2726f] [com.apple.dt.xctest:Default] [Match All] applied transformer `Descendants matching type WebView` to input {(
+    Application, pid: 61336, label: 'GDM Pulse'
+)}, found {(
+    WebView,
+    WebView,
+    WebView
+)}
+2027-01-02 11:07:07.887 Df GDMPulse[61336:2726f] [com.apple.dt.xctest:Default] Current tree:
+Application, 0x16a98ebc0, pid: 61336, label: 'GDM Pulse' <App element pid: 61336>
+  Window (Main), 0x16a98ea80 <AX element pid: 61336, elementOrHash.elementID: 4326096896.3>
+    Other, 0x16a98e940 <AX element pid: 61336, elementOrHash.elementID: 4372582144.4>
+      Other, 0x16a98e800 <AX element pid: 61336, elementOrHash.elementID: 4372582784.5>
+        Other, 0x16a98e6c0 <AX element pid: 61336, elementOrHash.elementID: 4326164992.6>
+          Other, 0x16a98e580 <AX element pid: 61336, elementOrHash.elementID: 5186223584.7>
+            WebView, 0x16a98e440 <AX element pid: 61336, elementOrHash.elementID: 4325294080.8>
+              WebView, 0x16a98c780 <AX element pid: 61336, elementOrHash.elementID: 4325296640.9>
+                Other, 0x16a98c3c0 <AX element pid: 61336, elementOrHash.elementID: 4327739328.10>
+                  Other, 0x16a98cc80 <AX element pid: 61336, elementOrHash.elementID: 4327745600.13>
+                WebView, 0x16a98d040 <AX element pid: 61336, elementOrHash.elementID: 43266
+2027-01-02 11:08:18.862 Df GDMPulse[61336:29442] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:08:27.528 Df GDMPulse[61336:2942b] [com.apple.dt.xctest:Default] Checking 'GDM Pulse' for privileged AX value slot attributes
+2027-01-02 11:08:27.529 Df GDMPulse[61336:2942b] [com.apple.dt.xctest:Default] Finding all matches with input Application, pid: 61336, label: 'GDM Pulse' using transformers 
+↪︎ Descendants matching type WebView
+    ↪︎ Descendants matching type Button
+        ↪︎ Elements matching predicate '"Abrir os Ajustes do iPhone" IN identifiers'
+2027-01-02 11:08:27.529 Df GDMPulse[61336:2942b] [com.apple.dt.xctest:Default] [Match All] applied transformer `Descendants matching type WebView` to input {(
+    Application, pid: 61336, label: 'GDM Pulse'
+)}, found {(
+    WebView,
+    WebView,
+    WebView
+)}
+2027-01-02 11:08:27.529 Df GDMPulse[61336:2942b] [com.apple.dt.xctest:Default] Current tree:
+Application, 0x16ab10dc0, pid: 61336, label: 'GDM Pulse' <App element pid: 61336>
+  Window (Main), 0x16ab11040 <AX element pid: 61336, elementOrHash.elementID: 4326096896.3>
+    Other, 0x16ab13200 <AX element pid: 61336, elementOrHash.elementID: 4372582144.4>
+      Other, 0x16ab11f40 <AX element pid: 61336, elementOrHash.elementID: 4372582784.5>
+        Other, 0x16ab13340 <AX element pid: 61336, elementOrHash.elementID: 4326164992.6>
+          Other, 0x16ab11b80 <AX element pid: 61336, elementOrHash.elementID: 5186223584.7>
+            WebView, 0x16ab10c80 <AX element pid: 61336, elementOrHash.elementID: 4325294080.8>
+              WebView, 0x16ab11540 <AX element pid: 61336, elementOrHash.elementID: 4325296640.9>
+                Other, 0x16ab12940 <AX element pid: 61336, elementOrHash.elementID: 4327739328.10>
+                  Other, 0x16ab13ac0 <AX element pid: 61336, elementOrHash.elementID: 4327745600.13>
+                WebView, 0x16ab12080 <AX element pid: 61336, elementOrHash.elementID: 43266
+2027-01-02 11:09:42.195 Df GDMPulse[61336:29d80] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:09:55.514 Df GDMPulse[68380:2b618] (Foundation) GDM motor ligado
+2027-01-02 11:09:55.617 Df GDMPulse[68380:2b618] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:09:55.620 Df GDMPulse[68380:2b618] (Foundation) GDM prova despertador: permissão no começo: sim
+2027-01-02 11:09:55.621 Df GDMPulse[68380:2b618] (Foundation) GDM prova despertador: este iOS tem o alarme
+2027-01-02 11:09:55.621 Df GDMPulse[68380:2b618] (Foundation) GDM pedindo a permissão de alarmes
+2027-01-02 11:09:55.638 Df GDMPulse[68380:2b618] (Foundation) GDM permissão de alarmes: sim
+2027-01-02 11:09:55.641 Df GDMPulse[68380:2b618] (Foundation) GDM prova despertador: permitido
+2027-01-02 11:09:55.657 Df GDMPulse[68380:2b61c] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:09:55.662 Df GDMPulse[68380:2b61c] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:09:55.730 Df GDMPulse[68380:2b618] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:09:55.730 Df GDMPulse[68380:2b618] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:09:55.731 Df GDMPulse[68380:2b618] (Foundation) GDM radio: Conectado
+2027-01-02 11:09:55.733 Df GDMPulse[68380:2b618] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:09:55.763 Df GDMPulse[68380:2b61d] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:09:55.765 Df GDMPulse[68380:2b61d] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:09:55.776 Df GDMPulse[68380:2b61c] (Foundation) GDM relogio: Certo
+2027-01-02 11:09:55.810 Df GDMPulse[68380:2b61d] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:09:55.973 Df GDMPulse[68380:2b618] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:09:55.975 Df GDMPulse[68380:2b618] (Foundation) GDM iPhone vai tocar hoje 14:09, 7 marcados
+2027-01-02 11:09:56.775 Df GDMPulse[68380:2b5da] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:09:56.775 Df GDMPulse[68380:2b5da] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:09:57.749 Df GDMPulse[68380:2b61c] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:09:58.226 Df GDMPulse[68380:2b61a] (Foundation) GDM prova despertador: o iPhone confirmou 7 manhãs
+2027-01-02 11:09:58.227 Df GDMPulse[68380:2b61a] (Foundation) GDM prova despertador: a primeira é na hora certa
+2027-01-02 11:10:00.853 Df GDMPulse[68380:2b618] (Foundation) GDM prova despertador: acertar de novo não repete nenhum
+2027-01-02 11:10:01.003 Df GDMPulse[68380:2b618] (Foundation) GDM alarme armado para hoje 14:09
+2027-01-02 11:10:01.119 Df GDMPulse[68380:2b61c] (Foundation) GDM iPhone vai tocar hoje 14:14, 7 marcados
+2027-01-02 11:10:02.481 Df GDMPulse[68380:2b5da] (Foundation) GDM tela desenhada: sono, 6145 ms
+2027-01-02 11:10:03.025 Df GDMPulse[68380:2b61e] (Foundation) GDM histórico {"why":"completo","recs":51003,"chunks":86,"other":0,"first":1798858800,"last":1798909802}
+2027-01-02 11:10:03.038 Df GDMPulse[68380:2b61e] (Foundation) GDM hist: 14h10 de dados, de ontem 21:00 a hoje 11:10
+2027-01-02 11:10:03.768 Df GDMPulse[68380:2b61e] (Foundation) GDM prova despertador: com 5 minutos de espera, todos mudam
+2027-01-02 11:10:03.899 Df GDMPulse[68380:2b61a] (Foundation) GDM iPhone vai tocar 3/1 14:09, 7 marcados
+2027-01-02 11:10:06.473 Df GDMPulse[68380:2b61d] (Foundation) GDM prova despertador: noite sem despertador tira só a dela
+2027-01-02 11:10:06.515 Df GDMPulse[68380:2b61d] (Foundation) GDM iPhone sem despertador marcado
+2027-01-02 11:10:09.155 Df GDMPulse[68380:2b61d] (Foundation) GDM prova despertador: desligar tira todos
+2027-01-02 11:10:09.162 Df GDMPulse[68380:2b61e] (Foundation) GDM prova despertador: teste marcado
+2027-01-02 11:10:19.153 Df GDMPulse[68380:2b61e] (Foundation) GDM prova despertador: TOCANDO
+2027-01-02 11:10:25.023 Df GDMPulse[68380:2b61e] (Foundation) GDM prova despertador: o app para o som
+2027-01-02 11:10:25.023 Df GDMPulse[68380:2b61e] (Foundation) GDM prova despertador: PASSOU
+2027-01-02 11:10:28.796 Df GDMPulse[70028:2c532] (Foundation) GDM motor ligado
+2027-01-02 11:10:28.889 Df GDMPulse[70028:2c532] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:10:28.898 Df GDMPulse[70028:2c534] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:10:28.900 Df GDMPulse[70028:2c531] (Foundation) GDM prova saude: estado recusou com sem
+2027-01-02 11:10:28.903 Df GDMPulse[70028:2c535] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:10:28.904 Df GDMPulse[70028:2c531] (Foundation) GDM prova saude: lista recusou com sem
+2027-01-02 11:10:28.908 Df GDMPulse[70028:2c535] (Foundation) GDM prova saude: treino recusou com sem
+2027-01-02 11:10:28.909 Df GDMPulse[70028:2c535] (Foundation) GDM prova saude: vigia respondeu true
+2027-01-02 11:10:28.910 Df GDMPulse[70028:2c535] (Foundation) GDM prova saude: pronto respondeu true
+2027-01-02 11:10:28.910 Df GDMPulse[70028:2c535] (Foundation) GDM prova saude: solta respondeu true
+2027-01-02 11:10:28.910 Df GDMPulse[70028:2c535] (Foundation) GDM prova saude: FIM
+2027-01-02 11:10:28.998 Df GDMPulse[70028:2c52f] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:10:28.998 Df GDMPulse[70028:2c52f] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:10:28.999 Df GDMPulse[70028:2c52f] (Foundation) GDM radio: Conectado
+2027-01-02 11:10:29.001 Df GDMPulse[70028:2c52f] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:10:29.029 Df GDMPulse[70028:2c533] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:10:29.031 Df GDMPulse[70028:2c533] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:10:29.044 Df GDMPulse[70028:2c52f] (Foundation) GDM relogio: Certo
+2027-01-02 11:10:29.078 Df GDMPulse[70028:2c533] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:10:29.227 Df GDMPulse[70028:2c533] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:10:29.592 Df GDMPulse[70028:2c502] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:10:29.592 Df GDMPulse[70028:2c502] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:10:30.150 Df GDMPulse[70028:2c530] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:10:33.882 Df GDMPulse[70028:2c502] (Foundation) GDM tela desenhada: puls, 4741 ms
+2027-01-02 11:10:34.853 Df GDMPulse[70028:2c535] (Foundation) GDM histórico {"why":"completo","recs":51034,"chunks":86,"other":0,"first":1798858800,"last":1798909833}
+2027-01-02 11:10:34.864 Df GDMPulse[70028:2c535] (Foundation) GDM hist: 14h11 de dados, de ontem 21:00 a hoje 11:10
+2027-01-02 11:10:42.255 Df GDMPulse[70960:2ce14] (Foundation) GDM motor ligado
+2027-01-02 11:10:42.321 Df GDMPulse[70960:2ce14] (Foundation) GDM radio: Procurando a pulseira (teste)
+2027-01-02 11:10:42.328 Df GDMPulse[70960:2ce15] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:10:42.329 Df GDMPulse[70960:2ce10] (Foundation) GDM Saúde sem aviso em segundo plano: Missing com.apple.developer.healthkit entitlement.
+2027-01-02 11:10:42.430 Df GDMPulse[70960:2ce19] (Foundation) GDM fw: Firmware 50.42.1.0
+2027-01-02 11:10:42.430 Df GDMPulse[70960:2ce19] (Foundation) GDM fw: Firmware 50.42.1.0, WS50_r00. Parece ser a WHOOP MG
+2027-01-02 11:10:42.431 Df GDMPulse[70960:2ce19] (Foundation) GDM radio: Conectado
+2027-01-02 11:10:42.431 Df GDMPulse[70960:2ce19] (Foundation) GDM par: Aceite o pedido de emparelhar, se aparecer
+2027-01-02 11:10:42.449 Df GDMPulse[70960:2ce14] (Foundation) GDM par: Pareada e respondendo
+2027-01-02 11:10:42.451 Df GDMPulse[70960:2ce14] (Foundation) GDM assinatura na pulseira: livre, contador 38 dias
+2027-01-02 11:10:42.463 Df GDMPulse[70960:2ce19] (Foundation) GDM relogio: Certo
+2027-01-02 11:10:42.556 Df GDMPulse[70960:2ce11] (Foundation) GDM hist: Pedindo à pulseira
+2027-01-02 11:10:42.562 Df GDMPulse[70960:2ce11] (Foundation) GDM vivo: Chegando agora
+2027-01-02 11:10:42.882 Df GDMPulse[70960:2cded] (Foundation) GDM tela medidas: {"b":0,"h":874,"k":"espaco","l":0,"r":0,"t":0,"w":402}
+2027-01-02 11:10:42.883 Df GDMPulse[70960:2cded] (Foundation) GDM tela medidas: {"b":34,"h":874,"k":"espaco","l":0,"r":0,"t":62,"w":402}
+2027-01-02 11:10:43.379 Df GDMPulse[70960:2ce0f] (Foundation) GDM Apple Watch: sem
+2027-01-02 11:10:46.433 Df GDMPulse[70960:2cded] (Foundation) GDM tela desenhada: copia, 3959 ms
+2027-01-02 11:10:47.534 Df GDMPulse[70960:2ce0f] (Foundation) GDM histórico {"why":"completo","recs":51047,"chunks":86,"other":0,"first":1798858800,"last":1798909846}
+2027-01-02 11:10:47.542 Df GDMPulse[70960:2ce0f] (Foundation) GDM hist: 14h11 de dados, de ontem 21:00 a hoje 11:10
+2027-01-02 11:10:47.906 Df GDMPulse[70960:2ce0f] (Foundation) GDM radio: Teste. Reconecta sozinha quando chegar perto
+2027-01-02 11:10:49.763 Df GDMPulse[70960:2ce19] (Foundation) GDM cópia em aqui: 24 pacotes novos de 24, 732 KB
+2027-01-02 11:10:50.278 Df GDMPulse[70960:2ce13] (Foundation) GDM cópia em fora: 24 pacotes novos de 24, 732 KB
+2027-01-02 11:10:50.281 Df GDMPulse[70960:2ce13] (Foundation) GDM prova copia: copiou dentro e fora, 58 horas em 732 KB
+2027-01-02 11:10:50.296 Df GDMPulse[70960:2ce0f] (Foundation) GDM cópia em aqui: 0 pacotes novos de 24, 732 KB
+2027-01-02 11:10:50.344 Df GDMPulse[70960:2ce13] (Foundation) GDM cópia em fora: 0 pacotes novos de 24, 732 KB
+2027-01-02 11:10:50.361 Df GDMPulse[70960:2ce0f] (Foundation) GDM prova copia: segunda cópia não repete pacote
+2027-01-02 11:10:50.378 Df GDMPulse[70960:2ce0f] (Foundation) GDM prova copia: as duas cópias aparecem juntas
+2027-01-02 11:10:50.418 Df GDMPulse[70960:2ce0f] (Foundation) GDM prova copia: app esvaziado
+2027-01-02 11:10:50.730 Df GDMPulse[70960:2ce0f] (Foundation) GDM restaurou {"horas":58,"dias":2,"ses":1,"ecg":0,"gps":14}
+2027-01-02 11:10:50.766 Df GDMPulse[70960:2ce0f] (Foundation) GDM prova copia: restaurou tudo igual, byte a byte
+2027-01-02 11:10:50.951 Df GDMPulse[70960:2ce0f] (Foundation) GDM restaurar: estragada
+2027-01-02 11:10:50.962 Df GDMPulse[70960:2ce13] (Foundation) GDM prova copia: recusou a cópia estragada sem mexer no app
+2027-01-02 11:10:51.140 Df GDMPulse[70960:2ce13] (Foundation) GDM restaurou {"horas":58,"dias":2,"ses":1,"ecg":0,"gps":14}
+2027-01-02 11:10:51.187 Df GDMPulse[70960:2ce13] (Foundation) GDM prova copia: a cópia de dentro continuou boa
+2027-01-02 11:10:51.187 Df GDMPulse[70960:2ce13] (Foundation) GDM prova copia: PASSOU

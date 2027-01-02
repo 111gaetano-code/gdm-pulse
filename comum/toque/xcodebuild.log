@@ -1,0 +1,804 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test -project ios/Toque/Toque.xcodeproj -scheme Toque -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath ios/toque-dd CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'Toque' in project 'Toque' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 30602c842d63edc485df89a8b9d58ed8
+Build description path: /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/XCBuildData/30602c842d63edc485df89a8b9d58ed8.xcbuilddata
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/CompilationCache.noindex
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/CompilationCache.noindex
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-9aa026f88bf9ed31cff8761912ac5bd1414ec6ff3c837c3a1760e1fb4ff3fe25.sdkstatcache
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -o /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-9aa026f88bf9ed31cff8761912ac5bd1414ec6ff3c837c3a1760e1fb4ff3fe25.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque-6bfa595d387e00056acd62063b69dd2e-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque-6bfa595d387e00056acd62063b69dd2e-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.xcodeproj
+    builtin-create-build-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/empty-Toque.plist (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/empty-Toque.plist
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.hmap (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.hmap
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.DependencyStaticMetadataFileList (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.DependencyMetadataFileList (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-project-headers.hmap (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-own-target-headers.hmap (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-generated-files.hmap (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-all-target-headers.hmap (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-all-non-framework-target-headers.hmap (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/ProductTypeInfoPlistAdditions.plist (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque_const_extract_protocols.json (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftFileList (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftConstValuesFileList (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.LinkFileList (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-OutputFileMap.json (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    write-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-OutputFileMap.json
+
+MkDir /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    /bin/mkdir -p /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest
+
+ProcessInfoPlistFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Info.plist /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/empty-Toque.plist (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-infoPlistUtility /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/empty-Toque.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Info.plist
+
+SwiftDriver Toque normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-SwiftDriver -- /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Toque -Onone @/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios26.1-simulator -g -module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-9aa026f88bf9ed31cff8761912ac5bd1414ec6ff3c837c3a1760e1fb4ff3fe25.sdkstatcache -output-file-map /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-generated-files.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-own-target-headers.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-project-headers.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-Swift.h -working-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_stddef-31XGX6JQKVSGVZTHWE10QGDO2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/ptrcheck-4SR9TQGWO2OEVXX0GXXXES6LD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_stdbool-D2Z1H3BUNP98YT2CDJ6OWN4QN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/DeveloperToolsSupport-22URSOEWRDMT4N1HE02FI0491.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_stdarg-7AFKB58YLL5U46Z1GMX67RQUW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_float-89HK7XREKFQNOYK3H9GPDAKJT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/SwiftShims-9UQ9RS40O4AXTQ2XVKLX1X04L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_AvailabilityInternal-973MZ8D4BRDRZRNBPWP4O3U71.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/ptrauth-DXT48964ITDSN0KPZAV2QU1CQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-EXWCO7ID0TKF8HZFDVD3GS8FJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_DarwinFoundation1-5MF54VBUV8I1BEXP59ZLLN0HH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_DarwinFoundation2-7UXJEBASAUQ1LRMPPRGI8KINO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_limits-EQTX4DJSG7TAKCS93XQC64G5N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_stdint-3Z1MPR5U1PQI7JEONK6UDZARY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/string_h-7P371GVYROP8N8KSYXNUJ2KNN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/sys_types-EL0J414JSPOXZ7B7LC5Z1E9GU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_tgmath-BNR20WV6MYQ8K8M2TWTGL0NSQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_intrinsics-6ZJ84SZECUFREQ145NH8Q556E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_DarwinFoundation3-EZ9AC2NUSY9GW44TM56RQR8D8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_stdatomic-EDBDVTHB6OQJMHFFDMW5HQMMV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_Builtin_inttypes-1Y5M9P98T4WXH8652ONO6D0A1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/Darwin-AWGQDG09PEAJYL9UUH29WL9I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/simd-9W2M8ZOS8WW4R24RSDH5XPV17.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/ObjectiveC-1UDODZ3Z8AMV605ZPWTM9ARFH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/MachO-6W1Z5VKY9LOVSK2MJQNQIUC1O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/os_object-66NCE3LCFBBZVSB8FKEBSJODI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/os_workgroup-10EQBB8OWPSJBEUOIHW107LXR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/Dispatch-AA0KEGZEFBIFVEZZQF5PFEXWB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/Spatial-6LSI7JDQ4VZOTOI4OH9LBN70V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CoreFoundation-CD2U130TPVQXY0H0DD0MGXU5K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/XPC-F0CJP9SAXB2TQHHZ2WNGSNYQE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/os-6WL1EQXDNMKPZZYCK3KDUMSD3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CoreGraphics-8VH2ZSDRQVE9B1TZDQTZI4WLH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/Security-CQP9LDB8FSX9NGL0VBIXUW1MY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CFNetwork-AOOU0GV283JNQZ3PRTOGY65MD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/ImageIO-1SA6NNGRMT9EQX6LAHCK258RG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CoreText-CAZKGHPM7YD7HH9S1MFCG70LT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/Foundation-43CZLO11K1L1ZE0GGWMO1YI1R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/Symbols-PM8MB8RS8DRL1Q2SS0AYU1OE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/OpenGLES-35QYXPK5S1NIS52AVPE9O7E3Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/_LocationEssentials-1L0S5N6XGQI4U0GY0ZRULLLO4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/UIUtilities-5UWDJ49G7B3TBEN500S761B2G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/UserNotifications-5EHKSUYCC7HCJF9ZLOHJF89GZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CoreLocation-7TB1W2I53J34HF0LG93GQNQEK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/Accessibility-5PYAAMYTT6XEWU6L9ZWWI8IRN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CoreTransferable-2QS4TL57DTQ6B63Z1SU469AYI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-AIXDCZHAF4VB4YCLE2LVZR8JP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/OSLog-100L0DKBC4URR0KB7YSWGRCQS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/DataDetection-4XI9EJ4E6UNJTYTERVXHT8NU9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CoreMotion-ECNRXL7KG9HAAQH9CY2V05RRN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/FileProvider-8ZZH8ZK5K4BQ0MJRQ14CHBLV9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/IOSurface-2E17PL4J5KAISJAAB9WUETXPO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/Metal-27YSUHL6IYK4PU5U720FKJDC9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CoreVideo-EQ4R0SQDBRHAKIVTBGXWD54PA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/QuartzCore-6VDXT5BBNLTT7PWSNOSQG1C5S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/CoreImage-AKP0BV78NFGSA6W9J4A6XYDG6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/SwiftUICore-6MIFV8JTC9E303CABO9EOB4NR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules/UIKit-2Y4ZAIBCU2WBDUABRUQM9T7BQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-CWDLX6GMXS0R2RX4632XFCGOW.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-3LQI9T9828RPC.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-4I7A39XJEZ5DPONWNT30HMGW1.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-1DP8SK5LD3CWK.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Toque (in target 'Toque' from project 'Toque')
+
+SwiftCompile normal arm64 (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    
+
+SwiftCompile normal arm64 Compiling\ Toque.swift /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.swift (in target 'Toque' from project 'Toque')
+
+SwiftCompile normal arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque/Toque.swift (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-SwiftPerFileCompile Toque.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Toque (in target 'Toque' from project 'Toque')
+
+SwiftDriver\ Compilation\ Requirements Toque normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Toque -Onone @/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios26.1-simulator -g -module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-9aa026f88bf9ed31cff8761912ac5bd1414ec6ff3c837c3a1760e1fb4ff3fe25.sdkstatcache -output-file-map /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-generated-files.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-own-target-headers.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-project-headers.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-Swift.h -working-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources/Toque-Swift.h /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-Swift.h (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-Swift.h -o /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources/Toque-Swift.h
+
+Copy /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftmodule (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftmodule /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftdoc (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftdoc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.abi.json (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.abi.json /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftsourceinfo (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftsourceinfo /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Toque.swift (in target 'Toque' from project 'Toque')
+
+SwiftDriver\ Compilation Toque normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-Swift-Compilation -- /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Toque -Onone @/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios26.1-simulator -g -module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-9aa026f88bf9ed31cff8761912ac5bd1414ec6ff3c837c3a1760e1fb4ff3fe25.sdkstatcache -output-file-map /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-generated-files.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-own-target-headers.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque-project-headers.hmap -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque-Swift.h -working-directory /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Toque normal (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.1-simulator -bundle -isysroot /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Toque
+
+CopySwiftLibs /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Toque --scan-folder /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Frameworks --scan-folder /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/PlugIns --scan-folder /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/SystemExtensions --scan-folder /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.2.47.0.oT56tf/Metal.xctoolchain --toolchain /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.2.47.0.oT56tf/Metal.xctoolchain --module-name Toque --sdk-root /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk --xcode-version 27B52 --platform-family iOS --deployment-target 26.1 --bundle-identifier br.gdm.toque.Toque --output /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest --target-triple arm64-apple-ios26.1-simulator --binary-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Toque --dependency-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque_dependency_info.dat --stringsdata-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftFileList --metadata-file-list /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Objects-normal/arm64/Toque.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2027-01-02 11:05:51.204 appintentsmetadataprocessor[60165:156625] Starting App Intents metadata extraction
+2027-01-02 11:05:51.218 appintentsmetadataprocessor[60165:156625] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Info.plist --temp-dir-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/ssu --bundle-id br.gdm.toque.Toque --product-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest --extracted-metadata-path /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/Toque.build/Debug-iphonesimulator/Toque.build/Toque.DependencyMetadataFileList --source-file /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Info.plist --archive-ssu-assets
+2027-01-02 11:05:51.295 appintentsnltrainingprocessor[60166:156626] Parsing options for appintentsnltrainingprocessor
+2027-01-02 11:05:51.296 appintentsnltrainingprocessor[60166:156626] Starting AppIntents SSU YAML Generation
+2027-01-02 11:05:51.300 appintentsnltrainingprocessor[60166:156626] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    /bin/mkdir -p /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app
+
+CopyAndPreserveArchs /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/Toque-Runner (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/Toque-Runner -extract arm64
+
+CopyPlistFile /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/Info.plist /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME Toque-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER br.gdm.toque.Toque.xctrunner --macro-expansion TESTPRODUCTNAME Toque --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER br.gdm.toque.Toque --copy-value UIDeviceFamily /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest/Info.plist --outdir /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app -- /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+Copy /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PkgInfo /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app
+
+RegisterExecutionPolicyException /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    builtin-RegisterExecutionPolicyException /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest
+
+Touch /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest (in target 'Toque' from project 'Toque')
+    cd /Users/runner/work/gdm-pulse/gdm-pulse/ios/Toque
+    /usr/bin/touch -c /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Products/Debug-iphonesimulator/Toque-Runner.app/PlugIns/Toque.xctest
+
+PruneExplicitPrecompiledModules /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+2027-01-02 11:06:04.246801-0600 Toque-Runner[60272:157086] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2027-01-02 11:06:25.209.
+Test Suite 'Toque.xctest' started at 2027-01-02 11:06:25.213.
+Test Suite 'Toque' started at 2027-01-02 11:06:25.213.
+Test Case '-[Toque.Toque testDespertador]' started.
+    t =     0.01s Start Test at 2027-01-02 11:06:25.226
+objc[60272]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.5MNClF/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x108028310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.5MNClF/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107bac398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.28s Set Up
+    t =     1.28s Open br.gdm.pulse
+    t =     1.28s     Launch br.gdm.pulse
+    t =     1.28s         Terminate br.gdm.pulse:54848
+    t =     4.03s         Setting up automation session
+    t =    10.59s         Wait for br.gdm.pulse to idle
+    t =    13.57s Waiting 300.0s for "Vibração" Button to exist
+    t =    14.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    14.68s         Checking existence of `"Vibração" Button`
+    t =    14.85s         Capturing element debug description
+    t =    15.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    15.73s         Checking existence of `"Vibração" Button`
+    t =    15.77s         Capturing element debug description
+    t =    16.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    16.74s         Checking existence of `"Vibração" Button`
+    t =    16.81s         Capturing element debug description
+    t =    17.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    17.68s         Checking existence of `"Vibração" Button`
+    t =    17.74s         Capturing element debug description
+    t =    18.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    18.68s         Checking existence of `"Vibração" Button`
+    t =    18.71s         Capturing element debug description
+    t =    19.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    19.66s         Checking existence of `"Vibração" Button`
+    t =    19.75s         Capturing element debug description
+    t =    20.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    20.68s         Checking existence of `"Vibração" Button`
+    t =    20.89s         Capturing element debug description
+    t =    21.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    21.69s         Checking existence of `"Vibração" Button`
+    t =    22.28s         Capturing element debug description
+    t =    22.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =    22.69s         Checking existence of `"Vibração" Button`
+    t =    35.28s Requesting snapshot of accessibility hierarchy for app with pid 61336
+    t =    36.83s Requesting snapshot of accessibility hierarchy for app with pid 61336
+    t =    36.93s Waiting 60.0s for Switch (First Match) to exist
+    t =    37.96s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    37.97s         Checking existence of `Switch (First Match)`
+    t =    38.04s Tap Switch (First Match)[0.93, 0.50]
+    t =    38.04s     Wait for br.gdm.pulse to idle
+    t =    38.04s     Find the Switch (First Match)
+    t =    38.09s     Check for interrupting elements affecting "Tocar no iPhone Mesmo no silencioso e com Foco ligado" Switch
+    t =    38.24s     Synthesize event
+    t =    38.26s         Find the "Tocar no iPhone Mesmo no silencioso e com Foco ligado" Switch
+    t =    38.33s         Find the "Tocar no iPhone Mesmo no silencioso e com Foco ligado" Switch
+    t =    38.44s         Find the "Tocar no iPhone Mesmo no silencioso e com Foco ligado" Switch
+    t =    39.00s     Wait for br.gdm.pulse to idle
+    t =    39.92s Checking existence of `Button (First Match)`
+    t =    40.90s Checking existence of `"Som" Button`
+    t =    42.44s Checking existence of `"Abrir os Ajustes do iPhone" Button`
+    t =    43.26s Checking existence of `Button (First Match)`
+2027-01-02 11:07:08.659131-0600 Toque-Runner[60272:157086] TOQUE pergunta do iPhone: false
+    t =    43.45s Checking existence of `Button (First Match)`
+    t =    43.59s Waiting 60.0s for "Abrir os Ajustes do iPhone" Button to exist
+    t =    44.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Abrir os Ajustes do iPhone" Button`
+    t =    44.68s         Checking existence of `"Abrir os Ajustes do iPhone" Button`
+    t =    44.78s Tap "Abrir os Ajustes do iPhone" Button
+    t =    44.78s     Wait for br.gdm.pulse to idle
+    t =    44.78s     Find the "Abrir os Ajustes do iPhone" Button
+    t =    44.86s     Check for interrupting elements affecting "Abrir os Ajustes do iPhone" Button
+    t =    45.06s     Synthesize event
+    t =    45.81s     Wait for br.gdm.pulse to idle
+    t =    46.33s Wait for com.apple.Preferences to become Running Foreground
+    t =    46.33s Waiting 120.0s for StaticText (First Match) to exist
+    t =    47.34s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    47.34s         Checking existence of `StaticText (First Match)`
+    t =    53.34s         Capturing element debug description
+    t =    54.39s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    54.39s         Checking existence of `StaticText (First Match)`
+    t =    63.23s Requesting snapshot of accessibility hierarchy for app with pid 62557
+    t =    64.22s Requesting snapshot of accessibility hierarchy for app with pid 62557
+    t =    64.34s Waiting 20.0s for Switch (First Match) to exist
+    t =    65.35s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    65.35s         Checking existence of `Switch (First Match)`
+    t =    65.49s         Capturing element debug description
+    t =    66.41s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    66.41s         Checking existence of `Switch (First Match)`
+    t =    66.59s         Capturing element debug description
+    t =    67.39s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    67.39s         Checking existence of `Switch (First Match)`
+    t =    67.60s         Capturing element debug description
+    t =    68.39s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    68.39s         Checking existence of `Switch (First Match)`
+    t =    68.49s         Capturing element debug description
+    t =    69.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    69.34s         Checking existence of `Switch (First Match)`
+    t =    69.49s         Capturing element debug description
+    t =    70.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    70.34s         Checking existence of `Switch (First Match)`
+    t =    70.47s         Capturing element debug description
+    t =    71.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    71.34s         Checking existence of `Switch (First Match)`
+    t =    71.54s         Capturing element debug description
+    t =    72.40s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    72.40s         Checking existence of `Switch (First Match)`
+    t =    72.59s         Capturing element debug description
+    t =    73.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    73.34s         Checking existence of `Switch (First Match)`
+    t =    73.50s         Capturing element debug description
+    t =    74.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    74.34s         Checking existence of `Switch (First Match)`
+    t =    74.46s         Capturing element debug description
+    t =    75.41s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    75.41s         Checking existence of `Switch (First Match)`
+    t =    75.52s         Capturing element debug description
+    t =    76.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    76.34s         Checking existence of `Switch (First Match)`
+    t =    76.48s         Capturing element debug description
+    t =    77.40s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    77.40s         Checking existence of `Switch (First Match)`
+    t =    77.57s         Capturing element debug description
+    t =    78.39s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    78.39s         Checking existence of `Switch (First Match)`
+    t =    78.52s         Capturing element debug description
+    t =    79.35s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    79.35s         Checking existence of `Switch (First Match)`
+    t =    79.48s         Capturing element debug description
+    t =    80.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    80.34s         Checking existence of `Switch (First Match)`
+    t =    80.56s         Capturing element debug description
+    t =    81.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    81.35s         Checking existence of `Switch (First Match)`
+    t =    81.51s         Capturing element debug description
+    t =    82.35s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    82.35s         Checking existence of `Switch (First Match)`
+    t =    82.54s         Capturing element debug description
+    t =    83.35s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    83.35s         Checking existence of `Switch (First Match)`
+    t =    83.53s         Capturing element debug description
+    t =    84.34s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    84.34s         Checking existence of `Switch (First Match)`
+    t =    84.47s         Capturing element debug description
+    t =    84.47s     Checking existence of `Switch (First Match)`
+    t =    84.62s Collecting debug information to assist test failure triage
+    t =    84.62s     Requesting snapshot of accessibility hierarchy for app with pid 62557
+    t =    84.80s Checking existence of `Any (First Match)`
+    t =    84.93s Checking existence of `Any (First Match)`
+    t =    85.07s Swipe up Application 'com.apple.Preferences'
+    t =    85.07s     Wait for com.apple.Preferences to idle
+    t =    85.07s     Find the Application 'com.apple.Preferences'
+    t =    85.14s     Check for interrupting elements affecting "Settings" Application
+    t =    85.22s     Synthesize event
+    t =    85.69s     Wait for com.apple.Preferences to idle
+    t =    88.06s Checking existence of `Any (First Match)`
+    t =    88.22s Find the Any (First Match)
+    t =    88.40s Tap "com.apple.settings.apps" Button
+    t =    88.40s     Wait for com.apple.Preferences to idle
+    t =    88.41s     Find the "com.apple.settings.apps" Button
+    t =    88.58s     Check for interrupting elements affecting "com.apple.settings.apps" Button
+    t =    88.76s     Synthesize event
+    t =    89.08s     Wait for com.apple.Preferences to idle
+2027-01-02 11:08:00.427517-0600 Toque-Runner[60272:157086] TOQUE Apps: true
+    t =    95.49s Requesting snapshot of accessibility hierarchy for app with pid 62557
+    t =    96.50s Requesting snapshot of accessibility hierarchy for app with pid 62557
+    t =    96.63s Checking existence of `Any (First Match)`
+    t =    96.75s Find the Any (First Match)
+    t =    96.90s Tap "br.gdm.pulse" Button
+    t =    96.90s     Wait for com.apple.Preferences to idle
+    t =    96.91s     Find the "br.gdm.pulse" Button
+    t =    97.06s     Check for interrupting elements affecting "br.gdm.pulse" Button
+    t =    97.22s     Synthesize event
+    t =    97.64s     Wait for com.apple.Preferences to idle
+2027-01-02 11:08:10.499092-0600 Toque-Runner[60272:157086] TOQUE GDM Pulse: true
+    t =   105.55s Requesting snapshot of accessibility hierarchy for app with pid 62557
+    t =   106.04s Requesting snapshot of accessibility hierarchy for app with pid 62557
+    t =   106.14s Waiting 30.0s for Switch (First Match) to exist
+    t =   107.15s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =   107.15s         Checking existence of `Switch (First Match)`
+    t =   107.19s Tap Switch (First Match)[0.93, 0.50]
+    t =   107.19s     Wait for com.apple.Preferences to idle
+    t =   107.19s     Find the Switch (First Match)
+    t =   107.25s     Check for interrupting elements affecting "Alarms" Switch
+    t =   107.29s     Synthesize event
+    t =   107.29s         Find the "Alarms" Switch
+    t =   107.35s         Find the "Alarms" Switch
+    t =   107.41s         Find the "Alarms" Switch
+    t =   107.95s     Wait for com.apple.Preferences to idle
+    t =   112.55s Open br.gdm.pulse
+    t =   112.55s     Activate br.gdm.pulse
+    t =   114.94s         Wait for br.gdm.pulse to idle
+    t =   114.94s Waiting 120.0s for "Vibração" Button to exist
+    t =   115.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Vibração" Button`
+    t =   115.99s         Checking existence of `"Vibração" Button`
+    t =   122.30s Checking existence of `"Abrir os Ajustes do iPhone" Button`
+2027-01-02 11:08:27.579384-0600 Toque-Runner[60272:157086] TOQUE a tela percebeu a permissão: true
+    t =   122.37s Waiting 60.0s for Switch (First Match) to exist
+    t =   123.41s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =   123.41s         Checking existence of `Switch (First Match)`
+    t =   123.47s Tap Switch (First Match)[0.93, 0.50]
+    t =   123.47s     Wait for br.gdm.pulse to idle
+    t =   123.48s     Find the Switch (First Match)
+    t =   123.54s     Check for interrupting elements affecting "Tocar no iPhone Mesmo no silencioso e com Foco ligado" Switch
+    t =   123.74s     Synthesize event
+    t =   123.76s         Find the "Tocar no iPhone Mesmo no silencioso e com Foco ligado" Switch
+    t =   123.92s         Find the "Tocar no iPhone Mesmo no silencioso e com Foco ligado" Switch
+    t =   124.02s         Find the "Tocar no iPhone Mesmo no silencioso e com Foco ligado" Switch
+    t =   124.46s     Wait for br.gdm.pulse to idle
+    t =   124.48s Checking existence of `Button (First Match)`
+    t =   124.53s Checking existence of `"Som" Button`
+    t =   124.75s Waiting 30.0s for "Som" Button to exist
+    t =   125.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Som" Button`
+    t =   125.79s         Checking existence of `"Som" Button`
+    t =   126.12s Requesting snapshot of accessibility hierarchy for app with pid 61336
+    t =   126.97s Requesting snapshot of accessibility hierarchy for app with pid 61336
+    t =   127.17s Open br.gdm.pulse
+    t =   127.17s     Activate br.gdm.pulse
+    t =   127.22s         Wait for br.gdm.pulse to idle
+    t =   127.23s Waiting 60.0s for "Som" Button to exist
+    t =   128.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Som" Button`
+    t =   128.27s         Checking existence of `"Som" Button`
+    t =   128.35s Tap "Som" Button
+    t =   128.35s     Wait for br.gdm.pulse to idle
+    t =   128.35s     Find the "Som" Button
+    t =   128.42s     Check for interrupting elements affecting "Som" Button
+    t =   128.49s     Synthesize event
+    t =   128.81s     Wait for br.gdm.pulse to idle
+    t =   128.82s Waiting 10.0s for Any (First Match) to exist
+    t =   129.82s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   129.82s         Checking existence of `Any (First Match)`
+    t =   129.92s Pressing lock button
+    t =   132.05s Waiting 30.0s for Any (First Match) to exist
+    t =   133.08s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   133.08s         Checking existence of `Any (First Match)`
+    t =   133.93s         Capturing element debug description
+    t =   134.05s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   134.06s         Checking existence of `Any (First Match)`
+    t =   134.28s         Capturing element debug description
+    t =   135.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   135.14s         Checking existence of `Any (First Match)`
+    t =   135.34s         Capturing element debug description
+    t =   136.08s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   136.09s         Checking existence of `Any (First Match)`
+    t =   136.39s         Capturing element debug description
+    t =   137.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   137.11s         Checking existence of `Any (First Match)`
+    t =   137.30s         Capturing element debug description
+    t =   138.05s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   138.06s         Checking existence of `Any (First Match)`
+    t =   138.29s         Capturing element debug description
+    t =   139.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   139.11s         Checking existence of `Any (First Match)`
+    t =   139.28s         Capturing element debug description
+    t =   140.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   140.22s         Checking existence of `Any (First Match)`
+    t =   141.09s         Capturing element debug description
+    t =   142.06s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   142.06s         Checking existence of `Any (First Match)`
+    t =   142.24s         Capturing element debug description
+    t =   143.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   143.10s         Checking existence of `Any (First Match)`
+    t =   143.17s         Capturing element debug description
+    t =   144.06s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   144.06s         Checking existence of `Any (First Match)`
+    t =   144.13s         Capturing element debug description
+    t =   145.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   145.13s         Checking existence of `Any (First Match)`
+    t =   145.24s         Capturing element debug description
+    t =   146.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   146.13s         Checking existence of `Any (First Match)`
+    t =   146.24s         Capturing element debug description
+    t =   147.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   147.07s         Checking existence of `Any (First Match)`
+2027-01-02 11:08:55.684188-0600 Toque-Runner[60272:157086] TOQUE bloqueado: o iPhone mostrou SIM
+    t =   150.47s Requesting snapshot of accessibility hierarchy for app with pid 14837
+    t =   152.01s Requesting snapshot of accessibility hierarchy for app with pid 14837
+    t =   152.18s Pressing Home button
+    t =   153.70s Open br.gdm.pulse
+    t =   153.70s     Activate br.gdm.pulse
+    t =   154.88s         Wait for br.gdm.pulse to idle
+    t =   154.88s Waiting 10.0s for "Parar" Button to exist
+    t =   155.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Parar" Button`
+    t =   155.90s         Checking existence of `"Parar" Button`
+    t =   156.14s Tap "Parar" Button
+    t =   156.14s     Wait for br.gdm.pulse to idle
+    t =   156.15s     Find the "Parar" Button
+    t =   156.19s     Check for interrupting elements affecting "Parar" Button
+    t =   156.24s     Synthesize event
+    t =   156.61s     Wait for br.gdm.pulse to idle
+2027-01-02 11:09:01.953994-0600 Toque-Runner[60272:157086] TOQUE bloqueado: parou pelo app
+    t =   158.75s Checking existence of `Any (First Match)`
+    t =   158.84s Open br.gdm.pulse
+    t =   158.84s     Activate br.gdm.pulse
+    t =   158.86s         Wait for br.gdm.pulse to idle
+    t =   158.87s Waiting 60.0s for "Som" Button to exist
+    t =   159.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Som" Button`
+    t =   159.91s         Checking existence of `"Som" Button`
+    t =   160.01s Tap "Som" Button
+    t =   160.01s     Wait for br.gdm.pulse to idle
+    t =   160.01s     Find the "Som" Button
+    t =   160.07s     Check for interrupting elements affecting "Som" Button
+    t =   160.13s     Synthesize event
+    t =   160.44s     Wait for br.gdm.pulse to idle
+    t =   160.45s Waiting 10.0s for Any (First Match) to exist
+    t =   161.49s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   161.49s         Checking existence of `Any (First Match)`
+    t =   161.58s Waiting 30.0s for Any (First Match) to exist
+    t =   162.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   162.61s         Checking existence of `Any (First Match)`
+    t =   162.70s         Capturing element debug description
+    t =   163.64s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   163.65s         Checking existence of `Any (First Match)`
+    t =   163.73s         Capturing element debug description
+    t =   164.66s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   164.66s         Checking existence of `Any (First Match)`
+    t =   164.75s         Capturing element debug description
+    t =   165.58s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   165.58s         Checking existence of `Any (First Match)`
+    t =   165.78s         Capturing element debug description
+    t =   166.67s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   166.67s         Checking existence of `Any (First Match)`
+    t =   166.81s         Capturing element debug description
+    t =   167.64s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   167.65s         Checking existence of `Any (First Match)`
+    t =   167.77s         Capturing element debug description
+    t =   168.59s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   168.59s         Checking existence of `Any (First Match)`
+    t =   168.68s         Capturing element debug description
+    t =   169.64s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   169.64s         Checking existence of `Any (First Match)`
+    t =   169.75s         Capturing element debug description
+    t =   170.62s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   170.62s         Checking existence of `Any (First Match)`
+    t =   170.75s         Capturing element debug description
+    t =   171.59s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   171.59s         Checking existence of `Any (First Match)`
+    t =   171.94s         Capturing element debug description
+    t =   172.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   172.61s         Checking existence of `Any (First Match)`
+2027-01-02 11:09:20.202837-0600 Toque-Runner[60272:157086] TOQUE aberto: o iPhone mostrou SIM
+    t =   174.99s Requesting snapshot of accessibility hierarchy for app with pid 14837
+    t =   175.47s Requesting snapshot of accessibility hierarchy for app with pid 14837
+    t =   175.55s Open br.gdm.pulse
+    t =   175.55s     Activate br.gdm.pulse
+    t =   175.63s         Wait for br.gdm.pulse to idle
+    t =   175.64s Waiting 10.0s for "Parar" Button to exist
+    t =   176.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Parar" Button`
+    t =   176.68s         Checking existence of `"Parar" Button`
+    t =   176.95s Tap "Parar" Button
+    t =   176.95s     Wait for br.gdm.pulse to idle
+    t =   176.96s     Find the "Parar" Button
+    t =   177.00s     Check for interrupting elements affecting "Parar" Button
+    t =   177.09s     Synthesize event
+    t =   177.51s     Wait for br.gdm.pulse to idle
+2027-01-02 11:09:22.784010-0600 Toque-Runner[60272:157086] TOQUE aberto: parou pelo app
+    t =   179.59s Checking existence of `Any (First Match)`
+    t =   179.69s Open br.gdm.pulse
+    t =   179.69s     Activate br.gdm.pulse
+    t =   179.71s         Wait for br.gdm.pulse to idle
+    t =   179.72s Waiting 60.0s for "Som" Button to exist
+    t =   180.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Som" Button`
+    t =   180.76s         Checking existence of `"Som" Button`
+    t =   180.92s Tap "Som" Button
+    t =   180.92s     Wait for br.gdm.pulse to idle
+    t =   180.93s     Find the "Som" Button
+    t =   181.03s     Check for interrupting elements affecting "Som" Button
+    t =   181.10s     Synthesize event
+    t =   181.44s     Wait for br.gdm.pulse to idle
+    t =   181.45s Waiting 10.0s for Any (First Match) to exist
+    t =   182.47s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   182.47s         Checking existence of `Any (First Match)`
+    t =   182.59s Pressing Home button
+    t =   183.07s Waiting 30.0s for Any (First Match) to exist
+    t =   184.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   184.07s         Checking existence of `Any (First Match)`
+    t =   184.36s         Capturing element debug description
+    t =   185.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   185.10s         Checking existence of `Any (First Match)`
+    t =   185.29s         Capturing element debug description
+    t =   186.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   186.13s         Checking existence of `Any (First Match)`
+    t =   186.28s         Capturing element debug description
+    t =   187.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   187.13s         Checking existence of `Any (First Match)`
+    t =   187.27s         Capturing element debug description
+    t =   188.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   188.09s         Checking existence of `Any (First Match)`
+    t =   188.22s         Capturing element debug description
+    t =   189.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   189.14s         Checking existence of `Any (First Match)`
+    t =   189.32s         Capturing element debug description
+    t =   190.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   190.07s         Checking existence of `Any (First Match)`
+    t =   190.23s         Capturing element debug description
+    t =   191.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   191.07s         Checking existence of `Any (First Match)`
+    t =   191.24s         Capturing element debug description
+    t =   192.12s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   192.13s         Checking existence of `Any (First Match)`
+2027-01-02 11:09:39.923173-0600 Toque-Runner[60272:157086] TOQUE inicio: o iPhone mostrou SIM
+    t =   194.71s Requesting snapshot of accessibility hierarchy for app with pid 14837
+    t =   196.01s Requesting snapshot of accessibility hierarchy for app with pid 14837
+    t =   196.15s Open br.gdm.pulse
+    t =   196.15s     Activate br.gdm.pulse
+    t =   197.11s         Wait for br.gdm.pulse to idle
+    t =   197.11s Waiting 10.0s for "Parar" Button to exist
+    t =   198.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Parar" Button`
+    t =   198.19s         Checking existence of `"Parar" Button`
+    t =   198.58s Tap "Parar" Button
+    t =   198.59s     Wait for br.gdm.pulse to idle
+    t =   198.60s     Find the "Parar" Button
+    t =   198.64s     Check for interrupting elements affecting "Parar" Button
+    t =   198.68s     Synthesize event
+    t =   199.00s     Wait for br.gdm.pulse to idle
+2027-01-02 11:09:44.221857-0600 Toque-Runner[60272:157086] TOQUE inicio: parou pelo app
+    t =   201.02s Checking existence of `Any (First Match)`
+    t =   201.25s Tear Down
+Test Case '-[Toque.Toque testDespertador]' passed (201.854 seconds).
+Test Suite 'Toque' passed at 2027-01-02 11:09:47.081.
+	 Executed 1 test, with 0 failures (0 unexpected) in 201.854 (201.868) seconds
+Test Suite 'Toque.xctest' passed at 2027-01-02 11:09:47.085.
+	 Executed 1 test, with 0 failures (0 unexpected) in 201.854 (201.873) seconds
+Test Suite 'All tests' passed at 2027-01-02 11:09:47.086.
+	 Executed 1 test, with 0 failures (0 unexpected) in 201.854 (201.877) seconds
+2027-01-02 11:09:48.219 xcodebuild[58173:151969] [MT] IDETestOperationsObserverDebug: 236.741 elapsed -- Testing started completed.
+2027-01-02 11:09:48.220 xcodebuild[58173:151969] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 11:09:48.220 xcodebuild[58173:151969] [MT] IDETestOperationsObserverDebug: 236.741 sec, +236.741 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/gdm-pulse/gdm-pulse/ios/toque-dd/Logs/Test/Test-Toque-2027.01.02_11-05-19--0600.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

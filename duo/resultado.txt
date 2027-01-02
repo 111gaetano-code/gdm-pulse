@@ -1,0 +1,4 @@
+PASSOU
+commit c972f291d30825e5cb79e29e5523eb56d822c491
+Duo no simulador: success
+fotos:      198
