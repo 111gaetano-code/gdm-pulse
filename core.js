@@ -598,6 +598,23 @@ function readiness(day, days, cfg) {
   return { base: b, z, parts, score, n: b.hrv.n, tag: score >= 70 ? 'forcar' : score >= 45 ? 'manter' : 'leve' };
 }
 
+/* ---------- histórico parado: a pulseira conectada, no pulso, e nada novo chega ----------
+   Conta tempo provado no pulso, e não hora do relógio: batimento ao vivo chegando, ou a própria pulseira dizendo que está no pulso. Por isso fora do pulso, no carregador, sem bateria e longe do iPhone não contam.
+   e = { ult, fim, p, n, t1, on, como }. ult: último registro guardado no iPhone. fim: o mais novo que a pulseira já mandou. p: trechos [de, até] no pulso depois de ult. n e t1: quantas vezes pedi sem vir nada novo, e desde quando.
+   Só avisa com 1h30 no pulso sem registro, sem contar os últimos 20 minutos (a pulseira grava em blocos), 4 pedidos seguidos sem nada e 1 hora entre o primeiro e o de agora. Qualquer registro novo zera tudo. */
+const PARADO = { pulso: 5400, pedidos: 4, span: 3600, folga: 1200 }, ZERADO = { ult: 0, fim: 0, p: [], n: 0, t1: 0, on: 0, como: '' };
+function somaPulso(p, t, corta) { const u = p[p.length - 1]; if (u && t < u[1]) return p; if (u && !corta && t - u[1] <= 1200) u[1] = t; else p.push([t, t]); if (p.length > 200) p.splice(0, p.length - 200); return p; }
+const semRegistro = (p, ult, agora) => p.reduce((a, [x, y]) => a + Math.max(0, Math.min(y, agora - PARADO.folga) - Math.max(x, ult)), 0);
+// r: o que a pulseira respondeu { why, recs, last, other, err }. ult: último registro guardado depois disso.
+function histParado(e, r, ult, agora) {
+  e = { ...ZERADO, ...e }; if (ult > e.ult || (r.recs > 0 && r.last > e.fim)) return { ...ZERADO, ult, fim: Math.max(e.fim, r.last || 0), p: e.p.filter(x => x[1] > ult).map(x => [Math.max(x[0], ult), x[1]]) };
+  if (!['completo', 'parou', 'recusado', 'erro'].includes(r.why) || /desconect/.test(r.err || '')) return e; // caiu no meio ou parou para o ECG: não é resposta
+  const n = e.n + 1, t1 = e.t1 && e.t1 <= agora ? e.t1 : agora, como = r.why === 'erro' && /não gravou/.test(r.err || '') ? 'disco' : r.other > 0 && !r.recs ? 'outro' : r.why === 'parou' || r.why === 'erro' ? 'mudo' : 'vazio';
+  return { ...e, n, t1, como, on: e.on || (n >= PARADO.pedidos && agora - t1 >= PARADO.span && semRegistro(e.p, ult, agora) >= PARADO.pulso ? Math.round(agora) : 0) };
+}
+// "as 14:10", "ontem às 23:40", "24/12 às 23:40": para vir depois de "desde"
+function desde(t, agora) { const d = diaEm(t), h = isoDe(new Date(agora * 1000)), m = minDia(t), hm = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0'); return d === h ? `as ${hm}` : `${d === daysAgo(h, 1) ? 'ontem' : `${+d.slice(8)}/${+d.slice(5, 7)}`} às ${hm}`; }
+
 /* ---------- conversa com a pulseira (não sabe de rádio nem de tela) ---------- */
 class Strap {
   // write(bytes) envia; save(regs) só resolve com os dados gravados; on(evento, dado)
@@ -644,5 +661,5 @@ class Strap {
   finish(why, err) { if (!this.hist) return; clearTimeout(this.timer); const h = this.hist; this.hist = null; h({ why, err: err && String(err.message || err), ...this.tot }); }
   async history() { this.reset(); const done = new Promise(r => { this.hist = r; }); this.beat(); const a = await this.ask(22, [0]); if (a && (a.result === 0 || a.result === 3)) this.finish('recusado'); return done; }
 }
-root.Pulse = { fusos, fusoVe, juntaFusos, carimbo, diaEm, horaN, meioN, fusoN, desvio, curto, viagem, juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, cafe, fundo, fundoDe, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, procuraSono, marcaDe, MARCA, dormindo, stages, naps, drop, training, signals, tension, effects, acordar, week, resumo, licao, falaLicao, segunda, minDia, volta24, MINSEM, KSEM, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
+root.Pulse = { histParado, somaPulso, semRegistro, desde, PARADO, ZERADO, fusos, fusoVe, juntaFusos, carimbo, diaEm, horaN, meioN, fusoN, desvio, curto, viagem, juntos, noitesBase, falaSinais, JUNTAS, empacota, desempacota, metros, linha, subida, parado, passoTrecho, trechos, deriva, compara, doRelogio, casaRel, porSegundo, cochilo, juntaCochilos, noite, passoMin, perfil, atividades, parecida, cobre, encaixa, uneAtiv, recupera, resumoAtiv, fwRuim, montar, treinoDe, nextWake, plan, META, cafe, fundo, fundoDe, isoDe, naHora, diaDaNoite, nightStudy, doses, autoHabits, tempMin, pressClass, pressMean, pressLinks, quant, sleepScore, sleepNeed, pack151, SVC, CH, command, Assembler, parse, hello, heartRate, crc16, crc32, pack, unpack, merge, SZ, rmssd, breaths, minutes, findSleep, procuraSono, marcaDe, MARCA, dormindo, stages, naps, drop, training, signals, tension, effects, acordar, week, resumo, licao, falaLicao, segunda, minDia, volta24, MINSEM, KSEM, daysAgo, summarize, baseline, readiness, efforts, coach, autonomy, load, mean, median, clamp, Strap };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,6 @@
 # O texto se lê sobre a cena? Desenha as telas com luz de verdade (WebGL), tira a foto com e sem o texto e mede o contraste de cada texto no pior ponto do fundo.
 # A foto só sai depois que uma cena termina de dar lugar à outra: com a máquina cheia ela pegava as duas misturadas.
-# Também confere que a hora muda só a luz, nunca a nota. Uso: python3 testes_luz.py pasta. METADE=0 ou METADE=1 roda só metade, para dividir o tempo.
+# Também confere que a hora muda só a luz, nunca a nota. Uso: python3 testes_luz.py pasta. METADE=0 ou METADE=1 roda só metade, para dividir o tempo; METADE=2/8 roda um oitavo. LADO=1 abre uma tela por vez, para máquina lenta.
 import asyncio,sys,os,json,io
 from testes_tela import MOTOR,POS,U
 from playwright.async_api import async_playwright
@@ -19,7 +19,7 @@ def ok(c,t):
 async def main():
     os.makedirs(F,exist_ok=True); itens=[]; erros=[]; notas=set(); semluz=0
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=A); fila=asyncio.Semaphore(4)
+        b=await p.chromium.launch(args=A); fila=asyncio.Semaphore(int(os.environ.get('LADO') or 4))
         async def uma(pos,h,modo,nota,cor):
           nonlocal semluz
           async with fila:
@@ -39,10 +39,11 @@ async def main():
                     itens.append((round(min(C([z*a+q*(1-a) for z,q in zip(v,x)],x) for x in px),2),fs,pos,h,modo,t,nota,cor,s))
             await c.close()
         J=[(q,h,'dark',v,'ameixa') for q in('comum','aberto','em-pe') for h in(7,13,17) for v in(20,60,95)]+[('fechado',13,'light',v,cor) for v in(20,95) for cor in('papaia','gelo','carbono')]+[(q,13,'light',None,'ameixa') for q in('comum','fechado','aberto')]+[(q,h,m,'?','ameixa') for q in('comum','fechado','aberto','em-pe') for h,m in((7,'dark'),(12,'light'))]
-        if os.environ.get('METADE'): J=J[int(os.environ['METADE'])::2]
+        pouco='/' in os.environ.get('METADE','')
+        if os.environ.get('METADE'): k,_,z=os.environ['METADE'].partition('/'); J=J[int(k)::int(z or 2)]
         await asyncio.gather(*[uma(*j) for j in J]); await b.close()
-    ok(not erros,f'nenhum erro {erros[:3]}'); ok(not semluz,'a cena é desenhada com luz de verdade'); ok(len(notas)==1,'a mesma nota de manhã, à tarde e à noite')
+    ok(not erros,f'nenhum erro {erros[:3]}'); ok(not semluz,'a cena é desenhada com luz de verdade'); ok(len(notas)==1 or (pouco and not notas),'a mesma nota de manhã, à tarde e à noite')
     ruins=sorted(x for x in itens if x[0]<(3 if x[1]>=24 else 4.5))
     for x in ruins[:40]: print(x)
-    ok(len(itens)>200 and not ruins,f'{len(itens)} textos se leem sobre a cena ({len(ruins)} abaixo do limite)'); print(n,'verificações')
+    ok(len(itens)>(0 if pouco else 200) and not ruins,f'{len(itens)} textos se leem sobre a cena ({len(ruins)} abaixo do limite)'); print(n,'verificações')
 if __name__=='__main__': asyncio.run(main())

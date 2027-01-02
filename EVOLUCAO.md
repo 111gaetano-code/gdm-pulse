@@ -4,6 +4,16 @@ Diário do app. Ler antes de começar, continuar de onde parou e atualizar no fi
 
 ## Feito
 
+- **0.21.0** (2/1/2027): aviso quando o histórico da pulseira para de chegar, e reserva do batimento ao vivo. Ideia A do estudo de 30/12.
+  - Defeito: se a pulseira conectava e o histórico parava, a tela dizia "Em dia, nada novo", e noites e atividades sumiam sem aviso. Só havia aviso se nunca tivesse chegado nada.
+  - Agora Hoje diz desde quando parou. O toque abre o que fazer, com "Buscar agora". Em Pulseira o texto e um botão dizem o mesmo. No iPhone sai um aviso só por parada, entre 8h e 23h. Tudo some sozinho quando chega registro novo.
+  - Critério: 1h30 provada no pulso sem registro (fora os últimos 20 minutos), 4 pedidos seguidos sem nada novo e 1 hora entre o primeiro e o último. Na prática, umas 2 horas depois de parar.
+  - Por que tempo no pulso, e não hora do relógio: fora do pulso, carregando, sem bateria ou longe do iPhone é normal não chegar nada. A prova é o batimento ao vivo chegando ou a própria pulseira dizendo que está no pulso. Baixar dias atrasados também não conta, porque cada pedaço que chega zera a conta.
+  - Reconhece quando a culpa é do iPhone (sem espaço para gravar) e diz isso.
+  - Reserva: enquanto o histórico não vem, o batimento ao vivo fica guardado à parte, um valor a cada 10 segundos. Não entra em sono, nota, prontidão, carga nem atividade. Quando a pulseira entrega, a reserva some; se um trecho nunca vier, ela continua em Pulseira > Seus dados, com planilha e apagar. Vai na cópia de segurança.
+  - Formato: o que já estava guardado não mudou. Entraram `kv/parado` e `kv/reserva`. Conexão e comandos são os mesmos.
+  - Os passos (Bluetooth, carregador) vêm de relatos de usuários na comunidade da WHOOP e do projeto NOOP. Nenhum é garantido, e a tela diz. Os 14 dias de memória vêm de resposta da WHOOP na comunidade.
+  - Conserto de teste: `testa-corrida.mjs` falhava à tarde, porque baixar o dia todo passava do tempo da sessão de mentira.
 - **0.20.0** (1/1/2027): modo viagem, com o fuso guardado em cada noite. Ideia dele, e o conserto R do estudo de 31/12.
   - Defeito: o app lia toda noite, mesmo antiga, no fuso em que o iPhone estava agora. Depois de um voo, o costume, a nota (parte do horário), a hora de deitar, a semana e os gráficos mudavam sozinhos. Agora cada noite é lida no relógio do lugar em que ele dormiu, e a tela diz quando é de outro fuso.
   - Entrou também no mesmo conserto: batimento mais baixo, "Como você acordou?", telas à noite, pressão pela hora do dia, limite do café, a data de cada dia e a hora dos pontos no arquivo de noites.
@@ -150,7 +160,6 @@ Ordem de 30/12/2026, depois que ele pediu para fazer o que foi estudado e focar 
 
 1. I. Widget e tela bloqueada (espera o ok dele: pede registro novo na conta da Apple).
 2. J. Histórico da posição do pulso (muda os dados guardados, só com ok dele).
-3. A. Aviso de histórico parado fora do modo corrida e batimento ao vivo guardado como reserva.
 
 Pequena, do modo corrida: trazer os horários da agenda do iPhone (pede permissão nova; digitar à mão continua sendo o principal).
 
@@ -216,6 +225,12 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - O primeiro aviso de domingo às 19h, com o app fechado, e se a lição faz sentido para ele.
 - Quanto as noites dele variam de verdade. Se nunca aparecer mudança clara, ou se aparecer demais, mexer no `CLARO` do `core.js`.
 - Semana com troca de fuso de 1 hora ou mais, ou com "Viagem" marcada na pergunta da noite, não dá lição de horário.
+
+## Esperando teste na pulseira: histórico parado
+
+- Nunca vi o histórico parar de verdade neste app: a parada foi só simulada. Falta saber como a pulseira responde nessa hora e se algum passo resolve.
+- Se aparecer aviso com o histórico em dia, anotar a hora e o que ele estava fazendo, e mexer em `PARADO` no `core.js`.
+- Se a pulseira disser "fora do pulso" por engano, o aviso não sai: há relato disso na comunidade.
 
 ## Esperando teste numa viagem de verdade
 
@@ -329,6 +344,14 @@ Guardado: app do GDM Pulse no próprio Apple Watch. Ele respondeu "Ainda não" e
 - `P.fundo(dia)` acha os 10 minutos seguidos mais calmos, os mesmos do batimento de repouso; `P.fundoDe(dia, dias)` compara com as últimas noites inteiras da pulseira. `jeito`: igual, tarde, cedo, largo (noite plana) ou parte (noite que não veio inteira).
 - Tela: `linhaCafe()`, `folhaCafe()`, `perCafe()`, `linhaFundo()` e `folhaFundo()` no `src/app.js`. Nada é guardado além do `cafeA` na resposta.
 - Testes: `ios/testa-cafe.mjs` (roda no `testa-motor.mjs`) e `testes_cafe.py` (`PARTE=comum|duo`).
+
+## Como o histórico parado funciona aqui
+
+- `P.histParado(e, r, ult, agora)` no `core.js` decide, com os números em `PARADO`. `e` é o que fica em `kv/parado`, só deste aparelho.
+- No `motor.js`: `noPulso()` junta o tempo provado no pulso, `olhaHist()` roda depois de cada resposta da pulseira, `avisaPa()` avisa. `pa.como`: vazio (respondeu sem nada), mudo (não respondeu), outro (formato que o app não lê), disco (o iPhone não gravou).
+- Reserva: `RV` na memória, 360 valores por hora. Só vai para `kv/reserva` com mais de 30 minutos sem registro; `rvLimpa()` tira o que a pulseira entregou. Ninguém além da folha lê isso, e deve continuar assim: reserva nunca vira sono.
+- Tela: `cartaoH()`, `linhaPa()` e `folhaPar()` no `src/app.js`.
+- Testes: `ios/testa-parado.mjs` (no `testa-motor.mjs`; aceita conta, volta, falso ou aviso), `testes_parado.py` (`PARTE=comum|duo`) e, no simulador, `-simular -parado -aba parado`.
 
 ## Como o fuso e a viagem funcionam aqui
 
